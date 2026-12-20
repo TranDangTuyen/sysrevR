@@ -20,11 +20,17 @@ Each stage is also a function: [sr_config()], [sr_check_keys()], [sr_search()], 
 Set `options(sysrevR.lang = "vi")` (or `language: vi` in sysrev.yml) for Vietnamese messages.
 }
 \author{
-\strong{Maintainer}: Dang Tuyen Tran \email{maintainer@example.org} [copyright holder]
+\strong{Maintainer}: Dang Tuyen Tran \email{tuyenp1525004@gstudent.ctu.edu.vn} (\href{https://orcid.org/0009-0000-1493-067X}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Dang Tuyen Tran \email{maintainer@example.org} [copyright holder]
+  \item Dang Tuyen Tran \email{tuyenp1525004@gstudent.ctu.edu.vn} (\href{https://orcid.org/0009-0000-1493-067X}{ORCID}) [copyright holder]
+  \item Dinh Khoi Phan \email{pdkhoi@ctu.edu.vn} (\href{https://orcid.org/0000-0001-9097-1043}{ORCID}) [thesis advisor]
+}
+
+Other contributors:
+\itemize{
+  \item Can Tho University [copyright holder, funder]
 }
 
 }

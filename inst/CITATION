@@ -1,0 +1,11 @@
+bibentry(
+  bibtype = "Manual",
+  title   = "{sysrevR}: Multi-Database Literature Searches, De-Duplication and {PRISMA} 2020 Flows",
+  author  = c(person("Dang Tuyen", "Tran", comment = c(ORCID = "0009-0000-1493-067X")),
+              person("Dinh Khoi", "Phan", comment = c(ORCID = "0000-0001-9097-1043"))),
+  organization = "Can Tho University",
+  year    = "2026",
+  note    = paste("R package version", meta$Version),
+  textVersion = paste0("Tran, D. T., & Phan, D. K. (2026). sysrevR: Multi-database literature searches, ",
+                       "de-duplication and PRISMA 2020 flows (R package version ", meta$Version, "). Can Tho University.")
+)
