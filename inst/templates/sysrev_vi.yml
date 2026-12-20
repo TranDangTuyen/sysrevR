@@ -1,0 +1,99 @@
+# =====================================================================================
+# sysrev.yml — cấu hình một dự án tìm kiếm tài liệu nhiều nguồn (gói R sysrevR)
+# -------------------------------------------------------------------------------------
+# * Tệp này là DỮ LIỆU (YAML), không phải code R: sysrevR đọc và kiểm tra từng trường,
+#   không chạy lệnh nào trong tệp. Có thể gửi cho người khác hoặc nộp kèm bài để tái lập.
+# * KHÔNG dán khoá API vào đây. Khoá lưu riêng bằng:
+#     sysrevR::sr_set_key("scopus")   # khoá Elsevier
+#     sysrevR::sr_set_key("wos")      # khoá Web of Science Starter API
+#     sysrevR::sr_set_key("openalex") # khoá OpenAlex (không bắt buộc nhưng nên có)
+# * Ví dụ dưới đây là thiết kế tìm kiếm của bài paper8 (JBEF), ghi trước ngày 17/12/2026.
+# =====================================================================================
+
+project: paper8_JBEF
+title: "When sentiment enters the state: A controlled test of sentiment-dependent prospect theory in reinforcement-learning portfolios"
+language: vi                 # vi | en — ngôn ngữ thông báo khi chạy
+
+sources: [openalex, wos, scopus]   # bớt nguồn để xem trước, ví dụ [openalex, scopus]
+from_date: 1990-01-01
+# to_date: 2026-12-18        # bỏ trống = ngày tải
+
+# Thư mục (tính từ vị trí tệp này). Dữ liệu thô WoS/Scopus chỉ nằm trong cache_dir trên máy này:
+# điều khoản của Clarivate/Elsevier không cho phân phối lại.
+output_dir: sysrev_output
+cache_dir: sysrev_cache
+
+# Loại tài liệu (tên chung; sysrevR tự đổi sang mã của từng nguồn):
+#   article, proceedings, review, book-chapter, book, preprint, editorial, letter
+doc_types:
+  blocks: [article, proceedings]
+  intersections: [article, proceedings, preprint, book-chapter]
+
+# KHỐI tìm kiếm: hợp các khối (sau bỏ trùng) là corpus phân tích.
+# Chỉ viết chuỗi boolean LÕI (AND, OR, NOT, ngoặc, "cụm từ"); sysrevR tự thêm
+#   WoS: TS=(...) AND DT=(...) | Scopus: TITLE-ABS-KEY(...) AND DOCTYPE(...) | OpenAlex: title_and_abstract.search
+# Không dùng dấu phẩy (OpenAlex dùng dấu phẩy để ngăn các bộ lọc).
+blocks:
+  B1_cpt:
+    label: Prospect theory in finance
+    queries:
+      - '("prospect theory" OR "loss aversion") AND (portfolio OR "asset pricing" OR "stock returns")'
+      - '"probability weighting" AND (portfolio OR "asset pricing" OR "stock returns")'
+  B2_sentiment:
+    label: Investor sentiment
+    queries:
+      - '"investor sentiment" AND ("stock returns" OR "asset pricing" OR "sentiment index")'
+  B3_rlport:
+    label: RL for portfolios and trading
+    queries:
+      - '"reinforcement learning" AND ("portfolio management" OR "portfolio optimization" OR "asset allocation")'
+      - '"reinforcement learning" AND ("stock trading" OR "algorithmic trading")'
+  B4_vietnam:
+    label: "Vietnam: sentiment and behaviour"
+    queries:
+      - 'Vietnam AND ("investor sentiment" OR "behavioral finance" OR "behavioural finance" OR herding) AND stock'
+
+# Tìm kiếm GIAO (không bắt buộc): đo mức các nhánh gặp nhau; kết quả được sàng lọc tiêu đề (mục screening).
+intersections:
+  X_cpt_rl:
+    label: Prospect theory x RL
+    query: '("prospect theory" OR "loss aversion") AND "reinforcement learning"'
+  X_sent_rl:
+    label: Sentiment x RL
+    query: 'sentiment AND "reinforcement learning" AND (portfolio OR trading)'
+  X_cpt_sent:
+    label: Prospect theory x sentiment
+    query: '("prospect theory" OR "loss aversion") AND "investor sentiment"'
+  X_all3:
+    label: All three
+    query: '("prospect theory" OR "loss aversion") AND sentiment AND "reinforcement learning"'
+
+# Sàng lọc tiêu đề cho kết quả giao: giữ khi tiêu đề khớp `include` và không khớp `exclude`
+# (biểu thức chính quy, không phân biệt hoa thường). Quyết định đọc tay ghi vào tệp overrides
+# (cột id, query, decision = 1 giữ / 0 loại, note) — PRISMA 2020 mục 8.
+screening:
+  include: '\b(portfolio\w*|stocks?|trading|traders?|financ\w*|invest\w*|assets?|equit(?:y|ies)|forex|crypto\w*|bitcoin|hedg\w*|funds?|option pricing|retirement|markets?)\b'
+  exclude: '\b(energy|electric\w*|power|P2P|carbon|spectrum|vehic\w*|IoT|edge computing|wireless|traffic|crowdsourc\w*|cloud|rats?|monkeys?|humans?|patients?|addicts?)\b'
+  include_label: no financial object in the title
+  exclude_label: non-financial domain
+  overrides: screening_overrides.csv
+
+# Quy tắc bỏ trùng và làm giàu (giữ mặc định nếu không có lý do đổi; ghi lý do vào phần phương pháp)
+merge:
+  title_min_chars: 20             # tiêu đề ngắn hơn không dùng để khớp
+  year_tolerance: 1               # năm lệch tối đa khi khớp theo tiêu đề
+  enrich_title_similarity: 0.95   # ngưỡng tương đồng khi tìm bản ghi OpenAlex theo tiêu đề
+
+wos:
+  db: WOS                         # Web of Science Core Collection
+  editions: ""                    # "" = mọi edition thuê bao cho phép; ví dụ "WOS+SSCI,WOS+SCI"
+  requests_per_second: 1          # gói Free Trial: 1; gói Institutional: tới 5
+
+scopus:
+  count: 200                      # tự giảm còn 25 nếu mức dịch vụ của khoá không cho 200
+
+# Phần dành cho bản sau (v0.3: kiểm tra trích dẫn của bản thảo) — hiện chưa dùng.
+# manuscripts:
+#   paper8_JBEF:
+#     tex: [manuscript_JBEF.tex, "tables/*.tex"]
+#     bib: references.bib

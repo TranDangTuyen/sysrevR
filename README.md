@@ -1,0 +1,84 @@
+# sysrevR (v0.1.0, đang phát triển)
+
+Gói R chạy **cùng một thiết kế tìm kiếm ghi trước** trên OpenAlex, Web of Science (Starter API) và
+Scopus (Search API), gộp kết quả theo quy tắc bỏ trùng công bố trước, nối mọi bản ghi với OpenAlex để
+có siêu dữ liệu đầy đủ, sàng lọc tiêu đề theo quy tắc khai báo + quyết định đọc tay, và xuất **mọi con số
+của sơ đồ PRISMA 2020 nhiều cơ sở dữ liệu** (vẽ bằng gói PRISMA2020).
+
+*English summary below.*
+
+## Cài đặt (trên máy có R ≥ 4.1)
+
+```r
+install.packages(c("httr2", "jsonlite", "yaml", "keyring", "PRISMA2020", "rsvg", "testthat", "devtools"))
+devtools::document("~/PycharmProjects/REnEPM/packages/sysrevR")   # sinh trang trợ giúp (man/)
+devtools::install("~/PycharmProjects/REnEPM/packages/sysrevR")
+```
+
+## Dùng
+
+```r
+library(sysrevR)
+sr_init("~/NghienCuu/luoc_khao_moi", language = "vi")  # tạo sysrev.yml mẫu (có chú thích)
+sr_set_key("scopus")     # hỏi khoá bằng ô nhập ẩn, lưu vào Keychain của macOS — chỉ làm 1 lần
+sr_set_key("wos")
+sr_set_key("openalex")
+sr_run("~/NghienCuu/luoc_khao_moi/sysrev.yml")
+```
+
+Đã có tệp khoá dạng cũ (`# Khoá Scopus` / khoá / `# Khoá OpenAlex` / …)? Chuyển một lần rồi xoá tệp:
+
+```r
+sr_import_keys("~/.../ELSEVIER_API_KEY.txt")
+```
+
+Từng bước riêng: `sr_config()`, `sr_check_keys()`, `sr_search()`, `sr_progress()`, `sr_merge()`,
+`sr_screen()`, `sr_prisma()`, `sr_report()`.
+
+| Việc | Nơi lưu |
+|---|---|
+| Thiết kế tìm kiếm, bộ lọc, quy tắc gộp | `sysrev.yml` (văn bản, chia sẻ/nộp kèm bài được) |
+| Khoá API | Keychain/keyring của hệ điều hành, hoặc `~/.Renviron`, hoặc `.env` — **không** nằm trong `sysrev.yml` |
+| Dữ liệu thô của từng chuỗi tìm kiếm (tải tiếp được khi hết hạn mức) | `sysrev_cache/` — chỉ trên máy này |
+| Kết quả theo tổ hợp nguồn | `sysrev_output/<openalex_wos_scopus>/merge/`, `…/prisma/`, `REPORT.md` |
+
+## Quy tắc (ghi trước, giống bộ script của paper8)
+
+1. Trong mỗi nguồn: một dòng cho mỗi mã bản ghi (W / UT / EID).
+2. Giữa các nguồn: khớp DOI chuẩn hoá; nếu một bên thiếu DOI thì khớp tiêu đề chuẩn hoá (≥ 20 ký tự) và năm lệch ≤ 1.
+3. Làm giàu: (a) đã có bản ghi OpenAlex trong nhóm, (b) tra DOI, (c) tra tiêu đề (tương đồng ≥ 0,95, năm lệch ≤ 1).
+4. Nhóm không nối được với OpenAlex = "Reports not retrieved" trong PRISMA.
+
+Dữ liệu thô của Clarivate/Elsevier chỉ lưu cục bộ, không phân phối lại (điều khoản nhà cung cấp).
+
+## Kiểm định v0.1 bằng dữ liệu paper8
+
+```r
+LEGACY <- "~/PycharmProjects/REnEPM/papers/paper8-vn-csi-cpt/JBEF_submission/20261219_Paper8_JBEF_PDK_Review/03_Bibliometrix_Luoc_khao"
+source(system.file("validation", "tai_lap_paper8.R", package = "sysrevR"))
+```
+
+Script dựng lại cache từ dữ liệu OpenAlex + Scopus đã tải, gộp bằng sysrevR và so từng con số với
+`luong_gop.csv` / `prisma_counts.csv` của bộ script cũ. Mục tiêu: mọi dòng `khop = TRUE`.
+
+## Lộ trình
+
+* v0.1 — cấu hình yml, khoá, tìm 3 nguồn, gộp, sàng lọc, PRISMA, báo cáo ngắn.
+* v0.2 — bibliometrix (convert2df từ `works.rds`), hình F01–F11 tổng quát, `sr_latex_macros()`.
+* v0.3 — kiểm tra trích dẫn của bản thảo (.tex/.bib, có thể .docx), vignette vi/en.
+* v1.0 — GitHub công khai → CRAN; bài phần mềm (JOSS / SoftwareX).
+
+---
+
+## English summary
+
+sysrevR runs one pre-registered boolean search design in OpenAlex, Web of Science (Starter API) and
+Scopus (Search API) with resumable, quota-aware caches; merges the hits with documented rules (record ID,
+DOI, normalised title + year); links every merged record to an OpenAlex work; screens titles with a
+declared rule plus hand decisions; and reports every count of a multi-database PRISMA 2020 flow, drawn
+with the PRISMA2020 package. Searches live in a plain YAML file that can be archived with the paper;
+API keys live in the system keyring or environment variables, never in the configuration.
+Related packages: synthesisr / ASySD (de-duplication of exported files), LitFetchR (saved searches in
+WoS, Scopus and PubMed), openalexR and rscopus (single-source clients), bibliometrix (analysis),
+PRISMA2020 (diagrams). sysrevR adds OpenAlex as the enrichment hub, pre-registered merge rules and the
+complete multi-database PRISMA bookkeeping.

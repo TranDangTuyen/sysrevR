@@ -1,0 +1,36 @@
+Package: sysrevR
+Type: Package
+Title: Multi-Database Literature Searches, De-Duplication and 'PRISMA 2020' Flows
+Version: 0.1.0
+Authors@R: c(
+    person("Dang Tuyen", "Tran", role = c("aut", "cre", "cph"),
+           email = "maintainer@example.org"))
+Description: Runs the same pre-registered boolean searches in 'OpenAlex',
+    'Web of Science' (Starter API) and 'Scopus' (Search API), keeps a resumable
+    local cache that respects each provider's rate limits, merges the results
+    with documented de-duplication rules (identifier, DOI, then normalised title
+    and year), links every merged record to an 'OpenAlex' work for full metadata,
+    screens titles with a declared rule plus hand decisions, and reports every
+    count of a multi-database 'PRISMA 2020' flow diagram (Page et al. 2021
+    <doi:10.1136/bmj.n71>), drawn with the 'PRISMA2020' package (Haddaway et al.
+    2022 <doi:10.1002/cl2.1230>). Searches are declared in a plain 'YAML' file
+    that can be shared and archived; API keys are kept apart in the system
+    keyring or environment variables.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-GB
+Depends: R (>= 4.1.0)
+Imports:
+    httr2 (>= 1.0.0),
+    jsonlite,
+    stats,
+    tools,
+    utils,
+    yaml
+Suggests:
+    keyring,
+    PRISMA2020,
+    rsvg,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

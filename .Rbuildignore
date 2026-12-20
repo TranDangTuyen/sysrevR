@@ -1,0 +1,8 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^sysrev_cache$
+^sysrev_output$
+^\.env$
+^.*_API_KEY\.txt$
+^.*INSTTOKEN.*\.txt$
+^HUONG_DAN_.*\.md$

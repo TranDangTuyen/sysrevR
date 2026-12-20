@@ -1,0 +1,99 @@
+# =====================================================================================
+# sysrev.yml — configuration of a multi-database literature search (R package sysrevR)
+# -------------------------------------------------------------------------------------
+# * This file is DATA (YAML), not R code: sysrevR reads and validates each field and runs
+#   nothing from it. Share it or archive it with the paper for reproducibility.
+# * Do NOT paste API keys here. Store them once with:
+#     sysrevR::sr_set_key("scopus")   # Elsevier key
+#     sysrevR::sr_set_key("wos")      # Web of Science Starter API key
+#     sysrevR::sr_set_key("openalex") # OpenAlex key (optional but recommended)
+# * The example below is the pre-registered search design of paper8 (JBEF), 17/12/2026.
+# =====================================================================================
+
+project: paper8_JBEF
+title: "When sentiment enters the state: A controlled test of sentiment-dependent prospect theory in reinforcement-learning portfolios"
+language: en                 # en | vi — language of messages
+
+sources: [openalex, wos, scopus]   # drop a source for a preview, e.g. [openalex, scopus]
+from_date: 1990-01-01
+# to_date: 2026-12-18        # empty = date of the search
+
+# Folders (relative to this file). Raw WoS/Scopus data stay in cache_dir on this computer:
+# Clarivate/Elsevier terms do not allow redistribution.
+output_dir: sysrev_output
+cache_dir: sysrev_cache
+
+# Document types (generic names; sysrevR maps them to each database):
+#   article, proceedings, review, book-chapter, book, preprint, editorial, letter
+doc_types:
+  blocks: [article, proceedings]
+  intersections: [article, proceedings, preprint, book-chapter]
+
+# BLOCK searches: their union (after de-duplication) is the analysed corpus.
+# Write only the CORE boolean string (AND, OR, NOT, parentheses, "phrases"); sysrevR adds
+#   WoS: TS=(...) AND DT=(...) | Scopus: TITLE-ABS-KEY(...) AND DOCTYPE(...) | OpenAlex: title_and_abstract.search
+# No commas (OpenAlex separates filters with commas).
+blocks:
+  B1_cpt:
+    label: Prospect theory in finance
+    queries:
+      - '("prospect theory" OR "loss aversion") AND (portfolio OR "asset pricing" OR "stock returns")'
+      - '"probability weighting" AND (portfolio OR "asset pricing" OR "stock returns")'
+  B2_sentiment:
+    label: Investor sentiment
+    queries:
+      - '"investor sentiment" AND ("stock returns" OR "asset pricing" OR "sentiment index")'
+  B3_rlport:
+    label: RL for portfolios and trading
+    queries:
+      - '"reinforcement learning" AND ("portfolio management" OR "portfolio optimization" OR "asset allocation")'
+      - '"reinforcement learning" AND ("stock trading" OR "algorithmic trading")'
+  B4_vietnam:
+    label: "Vietnam: sentiment and behaviour"
+    queries:
+      - 'Vietnam AND ("investor sentiment" OR "behavioral finance" OR "behavioural finance" OR herding) AND stock'
+
+# INTERSECTION searches (optional): how far the strands meet; their hits are title-screened (see screening).
+intersections:
+  X_cpt_rl:
+    label: Prospect theory x RL
+    query: '("prospect theory" OR "loss aversion") AND "reinforcement learning"'
+  X_sent_rl:
+    label: Sentiment x RL
+    query: 'sentiment AND "reinforcement learning" AND (portfolio OR trading)'
+  X_cpt_sent:
+    label: Prospect theory x sentiment
+    query: '("prospect theory" OR "loss aversion") AND "investor sentiment"'
+  X_all3:
+    label: All three
+    query: '("prospect theory" OR "loss aversion") AND sentiment AND "reinforcement learning"'
+
+# Title screening of intersection hits: keep when the title matches `include` and not `exclude`
+# (regular expressions, case-insensitive). Hand decisions go to the overrides file
+# (columns id, query, decision = 1 keep / 0 exclude, note) — PRISMA 2020 item 8.
+screening:
+  include: '\b(portfolio\w*|stocks?|trading|traders?|financ\w*|invest\w*|assets?|equit(?:y|ies)|forex|crypto\w*|bitcoin|hedg\w*|funds?|option pricing|retirement|markets?)\b'
+  exclude: '\b(energy|electric\w*|power|P2P|carbon|spectrum|vehic\w*|IoT|edge computing|wireless|traffic|crowdsourc\w*|cloud|rats?|monkeys?|humans?|patients?|addicts?)\b'
+  include_label: no financial object in the title
+  exclude_label: non-financial domain
+  overrides: screening_overrides.csv
+
+# De-duplication and enrichment rules (keep the defaults unless you report why in the methods)
+merge:
+  title_min_chars: 20             # shorter titles are not used for matching
+  year_tolerance: 1               # maximum year difference for title matches
+  enrich_title_similarity: 0.95   # similarity threshold for OpenAlex title look-ups
+
+wos:
+  db: WOS                         # Web of Science Core Collection
+  editions: ""                    # "" = every edition of the subscription; e.g. "WOS+SSCI,WOS+SCI"
+  requests_per_second: 1          # Free Trial plan: 1; Institutional plan: up to 5
+
+scopus:
+  count: 200                      # lowered to 25 automatically if the key's service level does not allow 200
+
+# For a later version (v0.3: manuscript citation audit) — not used yet.
+# manuscripts:
+#   paper8_JBEF:
+#     tex: [manuscript_JBEF.tex, "tables/*.tex"]
+#     bib: references.bib

@@ -1,0 +1,10 @@
+.Rproj.user
+.Rhistory
+.RData
+sysrev_cache/
+sysrev_output/
+.env
+*_API_KEY.txt
+*INSTTOKEN*.txt
+*.tar.gz
+sysrevR.Rcheck/
