@@ -1,4 +1,4 @@
-# sysrevR (v0.2.0, đang phát triển)
+# sysrevR (v0.2.1, đang phát triển)
 
 Gói R chạy **cùng một thiết kế tìm kiếm ghi trước** trên OpenAlex, Web of Science (Starter API) và
 Scopus (Search API), gộp kết quả theo quy tắc bỏ trùng công bố trước, nối mọi bản ghi với OpenAlex để
@@ -74,8 +74,8 @@ source(system.file("validation", "tai_lap_paper8_v02.R", package = "sysrevR"))
 ## Lộ trình
 
 * v0.1 — cấu hình yml, khoá, tìm 3 nguồn, gộp, sàng lọc, PRISMA, báo cáo ngắn. **Xong (45/45 khớp paper8).**
-* v0.2 — `sr_biblio()` (bibliometrix), `sr_figures()` F01–F11, `sr_latex()` macro + bảng. **Đang kiểm định.**
-* v0.2.x — chuyển câu tiếng Việt ra tệp dịch (yêu cầu ASCII của CRAN).
+* v0.2 — `sr_biblio()` (bibliometrix), `sr_figures()` F01–F11, `sr_latex()` macro + bảng. **Xong (46/46 khớp Phần D paper8).**
+* v0.2.1 — câu thông báo tiếng Việt chuyển ra `inst/i18n/vi.json`; mã R chỉ còn ký tự ASCII (yêu cầu của CRAN). **Xong.**
 * v0.3 — kiểm tra trích dẫn của bản thảo (.tex/.bib, có thể .docx), vignette vi/en.
 * v1.0 — GitHub công khai → CRAN; bài phần mềm (JOSS / SoftwareX).
 

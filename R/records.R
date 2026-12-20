@@ -43,12 +43,11 @@ sr_records <- function(cfg, sources = cfg$sources, allow_incomplete = FALSE) {
     r <- cfg$searches[i, ]; f <- state_file(cfg, s, r$qid)
     if (!file.exists(f)) {
       if (allow_incomplete) next
-      sr_abort("%s %s has not been downloaded yet (run sr_search()).", "%s %s chưa được tải (chạy sr_search()).", SOURCE_SHORT[[s]], r$qid)
+      sr_abort("%s %s has not been downloaded yet (run sr_search()).", SOURCE_SHORT[[s]], r$qid)
     }
     st <- readRDS(f)
     if (!isTRUE(st$done) && !allow_incomplete)
       sr_abort("%s %s is incomplete (%d/%s): run sr_search() again when the quota resets.",
-               "%s %s chưa tải đủ (%d/%s): chạy lại sr_search() khi hạn mức được đặt lại.",
                SOURCE_SHORT[[s]], r$qid, n_got(st), st$total)
     d <- norm_records(st$records, s)
     if (!is.null(d)) {

@@ -21,7 +21,7 @@ http_get_json <- function(url, headers = character(0), label = "", tries = 6, ma
     resp <- tryCatch(httr2::req_perform(req), error = function(e) e)
     if (inherits(resp, "error")) {
       wait <- 2^k
-      say("  %s network error (%s) - retrying in %ds", "  %s lỗi mạng (%s) - thử lại sau %ds",
+      say("  %s network error (%s) - retrying in %ds",
           label, substr(conditionMessage(resp), 1, 80), wait)
       sleep(wait); next
     }
@@ -34,10 +34,10 @@ http_get_json <- function(url, headers = character(0), label = "", tries = 6, ma
       if (n429 > max_429) stop(sr_http_error(label, st, body, class = "sr_quota_error"))
     }
     wait <- if (st == 429) 15 * k else 2^k
-    say("  %s HTTP %d - retrying in %ds", "  %s HTTP %d - thử lại sau %ds", label, st, wait)
+    say("  %s HTTP %d - retrying in %ds", label, st, wait)
     sleep(wait)
   }
-  stop(sr_http_error(label, "?", tr(paste("no answer after", tries, "attempts"), paste("không có phản hồi sau", tries, "lần thử"))))
+  stop(sr_http_error(label, "?", sprintf(tr("no answer after %d attempts"), tries)))
 }
 
 # One request, status code only (key checks).

@@ -1,3 +1,12 @@
+# sysrevR 0.2.1 (development, 2026-12-21)
+
+* Messages: the R code is now ASCII only (CRAN portability). Messages are written in English and translated at
+  run time from `inst/i18n/vi.json` (106 messages; keys are the English templates). `tr()`, `say()` and
+  `sr_abort()` take the English text only; a missing translation falls back to English.
+* Tests: placeholders (`%s`, `%d`, ...) are identical in every translation; language switch; ASCII-only R code.
+* Authors: Tran DT (maintainer) and Phan DK (author, thesis advisor), Can Tho University (copyright holder,
+  funder); `inst/CITATION`; GitHub URL/BugReports; R-CMD-check workflow.
+
 # sysrevR 0.2.0 (development, 2026-12-21)
 
 * `sr_biblio()`: bibliometric description of the merged corpus with bibliometrix (`convert2df(dbsource =

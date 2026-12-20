@@ -25,10 +25,9 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
   pr <- if (search) sr_search(cfg, refresh = refresh) else sr_progress(cfg, cfg$sources)
   p <- pr[pr$source %in% cfg$sources, ]
   if (!all(p$done)) {
-    say("\nNot every query is downloaded yet; merge postponed. Progress:", "\nChưa tải đủ mọi chuỗi; chưa gộp. Tiến độ:")
+    say("\nNot every query is downloaded yet; merge postponed. Progress:")
     print(stats::aggregate(cbind(done = p$done, queries = 1, records = p$retrieved) ~ source, data = p, FUN = sum), row.names = FALSE)
-    say("Run sr_run() again when the quota resets, or preview complete sources with sr_run(path, sources = c(...)).",
-        "Chạy lại sr_run() khi hạn mức được đặt lại, hoặc xem trước các nguồn đã đủ bằng sr_run(path, sources = c(...)).")
+    say("Run sr_run() again when the quota resets, or preview complete sources with sr_run(path, sources = c(...)).")
     return(invisible(list(cfg = cfg, progress = pr)))
   }
   m <- sr_merge(cfg)
@@ -36,18 +35,18 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
   b <- NULL
   if ("biblio" %in% steps) {
     if (requireNamespace("bibliometrix", quietly = TRUE)) b <- tryCatch(sr_biblio(m, cfg, screening = s), error = function(e) {
-      say("Bibliometric description skipped: %s", "Bỏ qua mô tả trắc lượng: %s", conditionMessage(e)); NULL })
-    else say("Package 'bibliometrix' not installed: bibliometric description skipped.", "Chưa cài 'bibliometrix': bỏ qua mô tả trắc lượng.")
+      say("Bibliometric description skipped: %s", conditionMessage(e)); NULL })
+    else say("Package 'bibliometrix' not installed: bibliometric description skipped.")
   }
   pc <- sr_prisma(m, cfg, screening = s, analysed = if (!is.null(b)) nrow(b$M) else NULL, draw = draw)
   fg <- NULL
   if ("figures" %in% steps && !is.null(b)) {
     if (requireNamespace("ggplot2", quietly = TRUE)) fg <- sr_figures(cfg, m, b, screening = s)
-    else say("Package 'ggplot2' not installed: figures skipped.", "Chưa cài 'ggplot2': bỏ qua hình.")
+    else say("Package 'ggplot2' not installed: figures skipped.")
   }
   lx <- if ("latex" %in% steps) sr_latex(cfg, m, pc, b) else NULL
   f <- sr_report(cfg, m, pc)
-  say("Done. Results in %s (report: %s).", "Xong. Kết quả trong %s (báo cáo: %s).", cfg$output_dir, basename(f))
+  say("Done. Results in %s (report: %s).", cfg$output_dir, basename(f))
   invisible(list(cfg = cfg, progress = pr, merge = m, screening = s, biblio = b, prisma = pc, figures = fg, latex = lx))
 }
 

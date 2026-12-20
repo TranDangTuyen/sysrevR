@@ -1,7 +1,7 @@
 Package: sysrevR
 Type: Package
 Title: Multi-Database Literature Searches, De-Duplication and 'PRISMA 2020' Flows
-Version: 0.2.0
+Version: 0.2.1
 Authors@R: c(
     person("Dang Tuyen", "Tran", role = c("aut", "cre", "cph"),
            email = "tuyenp1525004@gstudent.ctu.edu.vn",

@@ -36,7 +36,7 @@ title_case <- function(x) src_case(ascii_punct(x))
 #' @export
 sr_figures <- function(cfg, m, b, screening = NULL, which = sprintf("F%02d", 1:11)) {
   if (!requireNamespace("ggplot2", quietly = TRUE))
-    sr_abort("Package 'ggplot2' is needed for the figures.", "Cần gói 'ggplot2' để vẽ hình.")
+    sr_abort("Package 'ggplot2' is needed for the figures.")
   stopifnot(inherits(m, "sr_merge"), inherits(b, "sr_biblio"))
   gg <- asNamespace("ggplot2")
   d <- sr_dirs(cfg); od <- d$figures
@@ -76,7 +76,7 @@ sr_figures <- function(cfg, m, b, screening = NULL, which = sprintf("F%02d", 1:1
                      paste(unlist(m$meta$sources), collapse = " + "), m$meta$retrieved, fmt_int(nrow(rec)), nb, m$meta$sysrevR), "")
   note <- function(...) notes <<- c(notes, paste0(...))
   step <- function(id, expr) if (id %in% which) tryCatch(expr, error = function(e)
-    say("  ! %s skipped: %s", "  ! bỏ qua %s: %s", id, conditionMessage(e)))
+    say("  ! %s skipped: %s", id, conditionMessage(e)))
   X <- screening$hits
   if (is.null(X) && length(cfg$intersections) && !is.null(m$intersections)) X <- sr_screen(m, cfg, write = FALSE)$hits
 
@@ -284,6 +284,6 @@ sr_figures <- function(cfg, m, b, screening = NULL, which = sprintf("F%02d", 1:1
   })
 
   writeLines(notes, file.path(od, "F_notes.md"), useBytes = TRUE)
-  say("Figures: %d PNG files in %s", "Hình: %d tệp PNG trong %s", length(out), od)
+  say("Figures: %d PNG files in %s", length(out), od)
   invisible(out)
 }

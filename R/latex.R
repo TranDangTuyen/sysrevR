@@ -155,9 +155,9 @@ sr_latex <- function(cfg, m, counts, b = NULL) {
   if (!is.null(cfg$latex$copy_to)) {
     dir.create(cfg$latex$copy_to, showWarnings = FALSE, recursive = TRUE)
     file.copy(files, cfg$latex$copy_to, overwrite = TRUE)
-    say("LaTeX files copied to %s", "Đã chép các tệp LaTeX vào %s", cfg$latex$copy_to)
+    say("LaTeX files copied to %s", cfg$latex$copy_to)
   }
-  say("LaTeX: %d files, %d macros (prefix \\%s...) in %s", "LaTeX: %d tệp, %d macro (tiền tố \\%s...) trong %s",
+  say("LaTeX: %d files, %d macros (prefix \\%s...) in %s",
       length(files), nrow(ix), P, od)
   invisible(files)
 }

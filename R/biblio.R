@@ -10,7 +10,7 @@
 #   keyword_clusters.csv, thematic_clusters.csv, keywords.pdf, thematic.pdf   (bibliometrix maps; descriptive only)
 
 safely <- function(label, expr) tryCatch(expr, error = function(e) {
-  say("  %s skipped: %s", "  bỏ qua %s: %s", label, conditionMessage(e)); NULL })
+  say("  %s skipped: %s", label, conditionMessage(e)); NULL })
 
 # Source names in title case, keeping common acronyms.
 src_case <- function(x) vapply(strsplit(tolower(ifelse(is.na(x), "", x)), " "), function(w) {
@@ -36,8 +36,7 @@ src_case <- function(x) vapply(strsplit(tolower(ifelse(is.na(x), "", x)), " "), 
 sr_biblio <- function(m, cfg, screening = NULL, maps = TRUE, write = TRUE) {
   stopifnot(inherits(m, "sr_merge"))
   if (!requireNamespace("bibliometrix", quietly = TRUE))
-    sr_abort("Package 'bibliometrix' is needed: install.packages('bibliometrix').",
-             "Cần gói 'bibliometrix': install.packages('bibliometrix').")
+    sr_abort("Package 'bibliometrix' is needed: install.packages('bibliometrix').")
   d <- sr_dirs(cfg)
   bp <- cfg$biblio
   B <- cfg$blocks
@@ -54,7 +53,7 @@ sr_biblio <- function(m, cfg, screening = NULL, maps = TRUE, write = TRUE) {
   key <- toupper(m$corpus$W)
   M$blk <- unname(stats::setNames(m$corpus$blocks, key)[M$W])
   M$dbs <- unname(stats::setNames(m$corpus$dbs, key)[M$W])
-  say("bibliometrix data frame: %s documents (%s dropped without year).", "bibliometrix: %s tài liệu (%s bị bỏ vì thiếu năm).",
+  say("bibliometrix data frame: %s documents (%s dropped without year).",
       fmt_int(nrow(M)), fmt_int(length(works) - nrow(M)))
 
   col <- function(f) if (f %in% names(M)) M[[f]] else rep(NA, nrow(M))
@@ -174,7 +173,7 @@ sr_biblio <- function(m, cfg, screening = NULL, maps = TRUE, write = TRUE) {
 
 #' @export
 print.sr_biblio <- function(x, ...) {
-  cat(tr("sysrevR bibliometric description: ", "Mô tả trắc lượng thư mục sysrevR: "), fmt_int(nrow(x$M)), tr(" documents\n", " tài liệu\n"), sep = "")
+  cat(tr("sysrevR bibliometric description: "), fmt_int(nrow(x$M)), tr(" documents\n"), sep = "")
   print(x$profiles[, c("block", "n", "med_year", "recent", "med_tc")], row.names = FALSE)
   invisible(x)
 }

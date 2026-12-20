@@ -4,7 +4,7 @@
 # A finished query is never requested again unless refresh = TRUE.
 #
 # State: list(source, qid, search, role, query, sent, date, total, records, done, page, cursor, start, count)
-#   sent    the exact string (WoS, Scopus) or filter (OpenAlex) sent to the API — reported in the methods
+#   sent    the exact string (WoS, Scopus) or filter (OpenAlex) sent to the API - reported in the methods
 #   date    date of the first request; also the end of the publication window when to_date is empty
 #   records raw records as returned by the provider (kept locally only)
 
@@ -24,7 +24,6 @@ load_state <- function(cfg, source, row, refresh = FALSE) {
     st <- readRDS(f)
     if (!identical(st$query, row$query))
       sr_abort("%s/%s: the query in sysrev.yml differs from the one already downloaded. Use a new search name, or refresh = TRUE to download again.",
-               "%s/%s: truy vấn trong sysrev.yml khác truy vấn đã tải. Đặt tên tìm kiếm mới, hoặc refresh = TRUE để tải lại.",
                source, row$qid)
     return(st)
   }
@@ -101,15 +100,13 @@ search_scopus_one <- function(cfg, st) {
     if (inherits(res, "sr_http_error")) {
       em <- conditionMessage(res)
       if (grepl("Exceeds the maximum number allowed", em) && st$count > 25) {
-        say("  [Scopus] the key's service level allows at most 25 records per page - switching to 25.",
-            "  [Scopus] mức dịch vụ của khoá chỉ cho tối đa 25 bản ghi/trang - chuyển sang 25.")
+        say("  [Scopus] the key's service level allows at most 25 records per page - switching to 25.")
         st$count <- 25L; .sr$scopus_count <- 25L; next
       }
       if ((grepl("cursor parameter is restricted", em, ignore.case = TRUE) || res$status %in% c(400, 403)) &&
           !is.na(st$cursor) && !length(st$records)) {
         if (isTRUE(.sr$scopus_cursor))
-          say("  [Scopus] the key's service level does not allow cursor paging - using start (at most 5,000 records per query).",
-              "  [Scopus] mức dịch vụ của khoá không cho dùng cursor - phân trang bằng start (tối đa 5.000 bản ghi/chuỗi).")
+          say("  [Scopus] the key's service level does not allow cursor paging - using start (at most 5,000 records per query).")
         .sr$scopus_cursor <- FALSE; st$cursor <- NA_character_; st$start <- 0L; next
       }
       stop(res)
@@ -124,8 +121,7 @@ search_scopus_one <- function(cfg, st) {
     saveRDS(st, f)
     if (length(st$records) >= st$total || !length(got)) { st$done <- TRUE; saveRDS(st, f); break }
     if (is.na(st$cursor) && st$start >= 5000) {
-      warning(sprintf(tr("[Scopus] %s: more than 5,000 hits without cursor paging - only the first 5,000 were retrieved; split the query.",
-                         "[Scopus] %s: hơn 5.000 kết quả mà không dùng được cursor - chỉ lấy được 5.000 bản ghi đầu; hãy tách truy vấn."),
+      warning(sprintf(tr("[Scopus] %s: more than 5,000 hits without cursor paging - only the first 5,000 were retrieved; split the query."),
                       st$qid), call. = FALSE)
       st$done <- TRUE; st$truncated <- TRUE; saveRDS(st, f); break
     }
@@ -146,18 +142,16 @@ SEARCHERS <- list(openalex = search_openalex_one, wos = search_wos_one, scopus =
 sr_check_keys <- function(cfg, print = TRUE) {
   src <- if (inherits(cfg, "sr_config")) cfg$sources else intersect(SOURCES, cfg)
   meaning <- function(s, code) {
-    if (is.na(code)) return(tr("no connection (check the Internet connection)", "không kết nối được (kiểm tra mạng Internet)"))
+    if (is.na(code)) return(tr("no connection (check the Internet connection)"))
     switch(as.character(code),
-      "200" = tr("usable", "dùng được"),
-      "401" = tr("wrong key or incomplete paste - store it again with sr_set_key()", "khoá sai hoặc dán thiếu ký tự - lưu lại bằng sr_set_key()"),
+      "200" = tr("usable"),
+      "401" = tr("wrong key or incomplete paste - store it again with sr_set_key()"),
       "403" = if (s == "scopus")
-        tr("valid key WITHOUT data entitlement: run inside the institution's network or add an institutional token (sr_set_key(\"scopus_insttoken\")); the institution must subscribe to Scopus",
-           "khoá đúng nhưng CHƯA CÓ QUYỀN dữ liệu: chạy trong mạng của trường, hoặc thêm Institutional Token (sr_set_key(\"scopus_insttoken\")); trường phải có thuê bao Scopus")
-        else tr("key not allowed for this API", "khoá không được phép dùng API này"),
-      "429" = if (s == "wos") tr("quota used up for today (Free Trial plan: 50 requests/day) - run again tomorrow",
-                                 "HẾT HẠN MỨC hôm nay (gói Free Trial: 50 yêu cầu/ngày) - chạy lại ngày mai")
-        else tr("quota used up or too many requests - run again later", "hết hạn mức hoặc gọi quá nhanh - chạy lại sau"),
-      sprintf(tr("server error, try later (HTTP %s)", "lỗi máy chủ, thử lại sau (HTTP %s)"), code))
+        tr("valid key WITHOUT data entitlement: run inside the institution's network or add an institutional token (sr_set_key(\"scopus_insttoken\")); the institution must subscribe to Scopus")
+        else tr("key not allowed for this API"),
+      "429" = if (s == "wos") tr("quota used up for today (Free Trial plan: 50 requests/day) - run again tomorrow")
+        else tr("quota used up or too many requests - run again later"),
+      sprintf(tr("server error, try later (HTTP %s)"), code))
   }
   rows <- lapply(src, function(s) {
     code <- switch(s,
@@ -169,7 +163,7 @@ sr_check_keys <- function(cfg, print = TRUE) {
         hd <- c(`X-ELS-APIKey` = k, Accept = "application/json"); if (nzchar(t)) hd <- c(hd, `X-ELS-Insttoken` = t)
         if (!nzchar(k)) -1L else
           http_status("https://api.elsevier.com/content/search/scopus?query=TITLE-ABS-KEY(%22loss%20aversion%22)&count=1", hd) })
-    concl <- if (isTRUE(code == -1L)) sprintf(tr("NO KEY - run sr_set_key(\"%s\")", "CHƯA CÓ KHOÁ - chạy sr_set_key(\"%s\")"), s) else meaning(s, code)
+    concl <- if (isTRUE(code == -1L)) sprintf(tr("NO KEY - run sr_set_key(\"%s\")"), s) else meaning(s, code)
     data.frame(source = s, status = code, conclusion = concl, usable = isTRUE(code == 200L), stringsAsFactors = FALSE)
   })
   out <- do.call(rbind, rows)
@@ -217,40 +211,38 @@ sr_search <- function(cfg, sources = cfg$sources, refresh = FALSE, check_keys = 
   sources <- intersect(c("openalex", "scopus", "wos"), sources)   # Scopus before WoS (weekly vs daily quota)
   skip <- character(0)
   if (check_keys) {
-    say("Key check (one request per source):", "Kiểm tra khoá (mỗi nguồn 1 yêu cầu):")
+    say("Key check (one request per source):")
     kc <- sr_check_keys(sources)
     skip <- kc$source[!kc$usable & !(kc$source == "openalex" & kc$status %in% c(401, 403))]
     if ("openalex" %in% kc$source[kc$status %in% c(401, 403)]) {
-      say("  OpenAlex key rejected - continuing without it.", "  Khoá OpenAlex bị từ chối - tiếp tục không dùng khoá.")
+      say("  OpenAlex key rejected - continuing without it.")
       .sr$openalex_nokey <- TRUE
     }
   }
   for (s in sources) {
     if (s %in% skip) {
-      say("!! %s: skipped today (see the key check); downloaded data are kept.",
-          "!! %s: hôm nay bỏ qua (xem dòng kiểm tra khoá); phần đã tải được giữ.", SOURCE_SHORT[[s]]); next
+      say("!! %s: skipped today (see the key check); downloaded data are kept.", SOURCE_SHORT[[s]]); next
     }
     rf <- isTRUE(refresh) || s %in% refresh
-    say("%s - %d queries", "%s - %d chuỗi tìm kiếm", SOURCE_LABEL[[s]], nrow(cfg$searches))
+    say("%s - %d queries", SOURCE_LABEL[[s]], nrow(cfg$searches))
     for (i in seq_len(nrow(cfg$searches))) {
       row <- cfg$searches[i, ]
       st <- load_state(cfg, s, row, refresh = rf)
       if (isTRUE(st$done)) {
-        say("  [%s] %-16s %d/%s (%s)", "  [%s] %-16s đã có %d/%s (tải %s)", SOURCE_SHORT[[s]], row$qid, n_got(st), st$total, st$date)
+        say("  [%s] %-16s %d/%s (%s)", SOURCE_SHORT[[s]], row$qid, n_got(st), st$total, st$date)
         next
       }
       res <- tryCatch(SEARCHERS[[s]](cfg, st), error = function(e) e)
       if (!inherits(res, "error")) {
-        say("  [%s] %-16s %d/%d", "  [%s] %-16s %d/%d", SOURCE_SHORT[[s]], row$qid, n_got(res), res$total)
+        say("  [%s] %-16s %d/%d", SOURCE_SHORT[[s]], row$qid, n_got(res), res$total)
         next
       }
       message("  !! ", conditionMessage(res))
       if (inherits(res, "sr_quota_error")) {
-        say("  !! %s: quota used up (day/week). Progress saved - run again when the quota resets.",
-            "  !! %s: hết hạn mức (ngày/tuần). Tiến độ đã lưu - chạy lại khi hạn mức được đặt lại.", SOURCE_SHORT[[s]]); break
+        say("  !! %s: quota used up (day/week). Progress saved - run again when the quota resets.", SOURCE_SHORT[[s]]); break
       }
       if (inherits(res, "sr_http_error") && isTRUE(res$status %in% c(401, 403))) {
-        say("  !! %s: access refused - see sr_check_keys().", "  !! %s: bị từ chối truy cập - xem sr_check_keys().", SOURCE_SHORT[[s]]); break
+        say("  !! %s: access refused - see sr_check_keys().", SOURCE_SHORT[[s]]); break
       }
     }
   }
@@ -261,14 +253,13 @@ sr_search <- function(cfg, sources = cfg$sources, refresh = FALSE, check_keys = 
   if (any(wos_st)) {
     one <- readRDS(state_file(cfg, "wos", pr$qid[which(wos_st)[1]]))
     if (length(one$records) && !any(vapply(one$records, function(h) length(h$citations) > 0, TRUE)))
-      say("  Note: WoS returns no citation counts - typical of the Free Trial plan (50 requests/day); the download will take several days.",
-          "  Lưu ý: WoS không trả số trích dẫn - dấu hiệu gói Free Trial (50 yêu cầu/ngày); tải sẽ kéo dài nhiều ngày.")
+      say("  Note: WoS returns no citation counts - typical of the Free Trial plan (50 requests/day); the download will take several days.")
   }
   for (s in unique(pr$source)) {
     p <- pr[pr$source == s, ]
-    say("%s: %d/%d queries done; %s records%s", "%s: %d/%d chuỗi xong; %s bản ghi%s", SOURCE_SHORT[[s]], sum(p$done), nrow(p),
+    say("%s: %d/%d queries done; %s records%s", SOURCE_SHORT[[s]], sum(p$done), nrow(p),
         fmt_int(sum(p$retrieved)),
-        if (all(p$done)) "" else paste0(tr(" - NOT FINISHED: ", " - CHƯA ĐỦ: "), paste(p$qid[!p$done], collapse = ", ")))
+        if (all(p$done)) "" else paste0(tr(" - NOT FINISHED: "), paste(p$qid[!p$done], collapse = ", ")))
   }
   invisible(pr)
 }

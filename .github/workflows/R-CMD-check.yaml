@@ -36,7 +36,6 @@ jobs:
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
-          # Vietnamese messages are still inside the R code (non-ASCII WARNING) until they move to a
-          # translation file; fail only on errors until then.
+          # Fail only on errors for now; switch to '"warning"' once a clean check is confirmed (CRAN level).
           error-on: '"error"'
           build_args: 'c("--no-manual", "--compact-vignettes=gs+qpdf")'

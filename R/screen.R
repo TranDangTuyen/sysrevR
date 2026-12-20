@@ -18,7 +18,7 @@ read_overrides <- function(f) {
   if (!"decision" %in% names(ov) && "finance" %in% names(ov)) ov$decision <- ov$finance   # paper8 layout
   need <- c("id", "query", "decision")
   if (!all(need %in% names(ov)))
-    sr_abort("%s needs columns id, query, decision.", "%s cần các cột id, query, decision.", basename(f))
+    sr_abort("%s needs columns id, query, decision.", basename(f))
   ov$id <- W_of(ov$id); ov$decision <- as.integer(ov$decision)
   ov
 }

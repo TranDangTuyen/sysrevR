@@ -47,7 +47,7 @@ oa_lookup_doi <- function(dois, cache_file) {
   dois <- as.character(dois)                       # NULL (nothing to look up) -> character(0)
   todo <- setdiff(unique(dois[!is.na(dois)]), names(C))
   if (!length(todo)) return(C)
-  if (length(todo)) say("  OpenAlex: looking up %d DOIs...", "  OpenAlex: tra %d DOI...", length(todo))
+  if (length(todo)) say("  OpenAlex: looking up %d DOIs...", length(todo))
   tail <- openalex_tail()
   one <- function(d) {
     r <- tryCatch(http_get_json(paste0("https://api.openalex.org/works?filter=doi:", enc(d), "&per-page=5", tail),
@@ -101,7 +101,7 @@ sr_merge <- function(cfg, records = NULL, write = TRUE) {
   d <- sr_dirs(cfg)
   R <- records %||% sr_records(cfg)
   if (is.null(R$long) || !any(R$long$role == "block"))
-    sr_abort("No block records to merge.", "Không có bản ghi khối nào để gộp.")
+    sr_abort("No block records to merge.")
   dbs <- intersect(SOURCES, cfg$sources)
   mp <- cfg$merge
   BL <- R$long[R$long$role == "block", , drop = FALSE]
@@ -241,7 +241,6 @@ sr_merge <- function(cfg, records = NULL, write = TRUE) {
     jsonlite::write_json(meta, file.path(d$merge, "merge_meta.json"), auto_unbox = TRUE, pretty = TRUE, dataframe = "rows")
   }
   say("Merge: %s block hits -> %s unique -> %s with OpenAlex metadata, %s not retrieved.",
-      "Gộp: %s kết quả khối -> %s bản ghi duy nhất -> %s có siêu dữ liệu OpenAlex, %s không lấy được.",
       fmt_int(sum(hits_b)), fmt_int(nrow(G)), fmt_int(nrow(got)), fmt_int(nrow(miss)))
   res
 }
@@ -249,12 +248,11 @@ sr_merge <- function(cfg, records = NULL, write = TRUE) {
 #' @export
 print.sr_merge <- function(x, ...) {
   k <- stats::setNames(x$flow$n, x$flow$key)
-  cat(tr("sysrevR merge (", "Kết quả gộp sysrevR ("), paste(unlist(x$meta$sources), collapse = " + "), ")\n", sep = "")
-  cat(sprintf(tr("  block hits %s -> duplicates %s (within %s, across %s) -> unique %s -> not retrieved %s -> corpus %s\n",
-                 "  kết quả khối %s -> trùng %s (trong nguồn %s, giữa nguồn %s) -> duy nhất %s -> không lấy được %s -> corpus %s\n"),
+  cat(tr("sysrevR merge ("), paste(unlist(x$meta$sources), collapse = " + "), ")\n", sep = "")
+  cat(sprintf(tr("  block hits %s -> duplicates %s (within %s, across %s) -> unique %s -> not retrieved %s -> corpus %s\n"),
               fmt_int(k[["hits_blocks"]]), fmt_int(k[["dup_total"]]), fmt_int(k[["dup_within"]]), fmt_int(k[["dup_across"]]),
               fmt_int(k[["union"]]), fmt_int(k[["not_retrieved"]]), fmt_int(k[["retrieved"]])))
   if ("hits_x" %in% names(k))
-    cat(sprintf(tr("  intersection hits %s -> unique %s\n", "  kết quả giao %s -> duy nhất %s\n"), fmt_int(k[["hits_x"]]), fmt_int(k[["unique_x"]])))
+    cat(sprintf(tr("  intersection hits %s -> unique %s\n"), fmt_int(k[["hits_x"]]), fmt_int(k[["unique_x"]])))
   invisible(x)
 }

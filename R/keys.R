@@ -18,7 +18,7 @@ KEYRING_SERVICE <- "sysrevR"
 key_var <- function(name) {
   i <- match(name, .sr_keys$name)
   if (is.na(i)) i <- match(name, .sr_keys$var)
-  if (is.na(i)) sr_abort("Unknown key '%s'. Use one of: %s.", "Không có khoá '%s'. Dùng một trong: %s.",
+  if (is.na(i)) sr_abort("Unknown key '%s'. Use one of: %s.",
                          name, paste(.sr_keys$name, collapse = ", "))
   .sr_keys$var[i]
 }
@@ -77,22 +77,20 @@ sr_set_key <- function(name, value = NULL, store = c("keyring", "renviron")) {
   var <- key_var(name)
   store <- match.arg(store)
   if (store == "keyring" && !has_keyring()) {
-    say("Package 'keyring' is not installed; storing in ~/.Renviron instead.",
-        "Chưa cài gói 'keyring'; lưu vào ~/.Renviron.")
+    say("Package 'keyring' is not installed; storing in ~/.Renviron instead.")
     store <- "renviron"
   }
   lab <- .sr_keys$label[.sr_keys$var == var]
   if (is.null(value)) {
-    if (!interactive()) sr_abort("Pass `value` or run interactively.", "Hãy truyền `value` hoặc chạy ở chế độ tương tác.")
-    prompt <- tr(paste0(lab, " (input hidden): "), paste0(lab, " (không hiện khi gõ/dán): "))
+    if (!interactive()) sr_abort("Pass `value` or run interactively.")
+    prompt <- paste0(lab, tr(" (input hidden): "))
     value <- if (requireNamespace("askpass", quietly = TRUE)) askpass::askpass(prompt) else readline(prompt)
   }
   value <- trimws(value %||% "")
-  if (!nzchar(value)) sr_abort("Empty key: nothing stored.", "Khoá rỗng: không lưu gì.")
+  if (!nzchar(value)) sr_abort("Empty key: nothing stored.")
   if (store == "keyring") {
     keyring::key_set_with_value(KEYRING_SERVICE, var, password = value)
-    say("%s stored in the system keyring (service 'sysrevR', name %s).",
-        "Đã lưu %s vào keyring của hệ điều hành (dịch vụ 'sysrevR', tên %s).", lab, var)
+    say("%s stored in the system keyring (service 'sysrevR', name %s).", lab, var)
   } else {
     f <- path.expand("~/.Renviron")
     old <- if (file.exists(f)) readLines(f, warn = FALSE) else character(0)
@@ -100,8 +98,7 @@ sr_set_key <- function(name, value = NULL, store = c("keyring", "renviron")) {
     writeLines(c(old, paste0(var, "=", value)), f)
     Sys.chmod(f, "600")
     do.call(Sys.setenv, stats::setNames(list(value), var))
-    say("%s written to ~/.Renviron (permissions 600). It is active in this session; restart R in new ones.",
-        "Đã ghi %s vào ~/.Renviron (quyền 600). Có hiệu lực ngay trong phiên này.", lab)
+    say("%s written to ~/.Renviron (permissions 600). It is active in this session; restart R in new ones.", lab)
   }
   invisible(TRUE)
 }
@@ -138,7 +135,7 @@ sr_key_status <- function(start = getwd()) {
 #' @export
 sr_import_keys <- function(file, store = c("keyring", "renviron")) {
   store <- match.arg(store)
-  if (!file.exists(file)) sr_abort("File not found: %s", "Không thấy tệp: %s", file)
+  if (!file.exists(file)) sr_abort("File not found: %s", file)
   L <- trimws(readLines(file, warn = FALSE))
   guess <- function(txt) {
     t <- tolower(txt)
@@ -161,8 +158,7 @@ sr_import_keys <- function(file, store = c("keyring", "renviron")) {
   if (n_keys == 1 && !is.na(from_name)) {
     k <- L[!startsWith(L, "#")][vapply(L[!startsWith(L, "#")], is_key, TRUE)][1]
     sr_set_key(from_name, value = k, store = store)
-    say("Imported: %s. You can now delete %s (it still contains the key).",
-        "Đã chuyển: %s. Bây giờ có thể xoá %s (tệp vẫn chứa khoá).", from_name, basename(file))
+    say("Imported: %s. You can now delete %s (it still contains the key).", from_name, basename(file))
     return(invisible(from_name))
   }
   got <- character(0); cur <- from_name
@@ -173,8 +169,7 @@ sr_import_keys <- function(file, store = c("keyring", "renviron")) {
     if (is.na(cur) || cur %in% got) next
     sr_set_key(cur, value = s, store = store); got <- c(got, cur); cur <- NA_character_
   }
-  if (!length(got)) say("No key recognised in %s.", "Không nhận ra khoá nào trong %s.", basename(file)) else
-    say("Imported: %s. You can now delete %s (it still contains the keys).",
-        "Đã chuyển: %s. Bây giờ có thể xoá %s (tệp vẫn chứa khoá).", paste(got, collapse = ", "), basename(file))
+  if (!length(got)) say("No key recognised in %s.", basename(file)) else
+    say("Imported: %s. You can now delete %s (it still contains the keys).", paste(got, collapse = ", "), basename(file))
   invisible(got)
 }

@@ -19,6 +19,14 @@ Each stage is also a function: [sr_config()], [sr_check_keys()], [sr_search()], 
 \details{
 Set `options(sysrevR.lang = "vi")` (or `language: vi` in sysrev.yml) for Vietnamese messages.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/TranDangTuyen/sysrevR}
+  \item Report bugs at \url{https://github.com/TranDangTuyen/sysrevR/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Dang Tuyen Tran \email{tuyenp1525004@gstudent.ctu.edu.vn} (\href{https://orcid.org/0009-0000-1493-067X}{ORCID}) [copyright holder]
 

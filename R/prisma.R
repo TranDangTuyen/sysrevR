@@ -49,21 +49,18 @@ sr_prisma <- function(m, cfg, screening = NULL, analysed = NULL, draw = TRUE) {
 
   ok <- FALSE
   if (draw) ok <- tryCatch({ suppressWarnings(prisma_draw(cfg, m, kk, dbs, has_x, d$prisma)); TRUE }, error = function(e) {
-    say("PRISMA2020 diagram skipped: %s", "Bỏ qua sơ đồ PRISMA2020: %s", conditionMessage(e)); FALSE })
+    say("PRISMA2020 diagram skipped: %s", conditionMessage(e)); FALSE })
   say("PRISMA: %s block hits -> %s duplicates removed -> %s unique -> %s not retrieved -> corpus %s%s; diagram %s",
-      "PRISMA: %s kết quả khối -> bỏ %s trùng -> %s duy nhất -> %s không lấy được -> corpus %s%s; sơ đồ %s",
       fmt_int(kk("hits_blocks")), fmt_int(kk("dup_total")), fmt_int(kk("union")), fmt_int(kk("not_retrieved")), fmt_int(kk("corpus")),
-      if (has_x) sprintf(tr("; intersections %s -> %s unique -> %s included (%s outside OpenAlex decided by rule only)",
-                            "; giao %s -> %s duy nhất -> giữ %s (%s bản ghi ngoài OpenAlex mới quyết định bằng quy tắc)"),
+      if (has_x) sprintf(tr("; intersections %s -> %s unique -> %s included (%s outside OpenAlex decided by rule only)"),
                          fmt_int(kk("hits_x")), fmt_int(kk("screened_x")), fmt_int(kk("included_x")), fmt_int(kk("rule_only_outside_openalex"))) else "",
-      if (ok) tr("drawn", "đã vẽ") else tr("not drawn", "chưa vẽ"))
+      if (ok) tr("drawn") else tr("not drawn"))
   invisible(counts)
 }
 
 prisma_draw <- function(cfg, m, kk, dbs, has_x, out) {
   if (!requireNamespace("PRISMA2020", quietly = TRUE))
-    stop(tr("package PRISMA2020 is not installed (install.packages('PRISMA2020'); PDF/PNG also need 'rsvg')",
-            "chưa cài gói PRISMA2020 (install.packages('PRISMA2020'); xuất PDF/PNG cần thêm 'rsvg')"))
+    stop(tr("package PRISMA2020 is not installed (install.packages('PRISMA2020'); PDF/PNG also need 'rsvg')"))
   tpl <- utils::read.csv(system.file("extdata", "PRISMA.csv", package = "PRISMA2020"), stringsAsFactors = FALSE)
   set <- function(key, n = NULL, text = NULL, tip = NULL, url = NULL, col = "data") {
     i <- which(tpl[[col]] == key)
@@ -134,6 +131,6 @@ prisma_draw <- function(cfg, m, kk, dbs, has_x, out) {
   if (is.character(dot)) writeLines(dot, file.path(out, "prisma_flow.gv"), useBytes = TRUE)
   for (ext in c("pdf", "png", "svg"))
     tryCatch(PRISMA2020::PRISMA_save(static, file.path(out, paste0("prisma_flow.", ext)), overwrite = TRUE),
-             error = function(e) say("  prisma_flow.%s not written: %s", "  không ghi được prisma_flow.%s: %s", ext, conditionMessage(e)))
+             error = function(e) say("  prisma_flow.%s not written: %s", ext, conditionMessage(e)))
   invisible(TRUE)
 }

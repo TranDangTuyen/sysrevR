@@ -7,21 +7,35 @@
 .sr <- new.env(parent = emptyenv())
 
 # ---- language ------------------------------------------------------------------------------------
-# Messages are printed in English or Vietnamese: options(sysrevR.lang = "vi"), or `language: vi` in
-# sysrev.yml (sr_config() sets the option).
+# Messages are written in English in the code and translated at run time from inst/i18n/<lang>.json
+# (keys = the English message templates). The R code stays ASCII, as CRAN requires.
+# Choose the language with options(sysrevR.lang = "vi"), or `language: vi` in sysrev.yml.
 sr_lang <- function() {
   l <- getOption("sysrevR.lang", "en")
   if (identical(l, "vi")) "vi" else "en"
 }
-tr <- function(en, vi = en) if (sr_lang() == "vi") vi else en
-say <- function(en, vi = en, ...) {
+sr_dict <- function(lang) {
+  key <- paste0("dict_", lang)
+  if (is.null(.sr[[key]])) {
+    f <- system.file("i18n", paste0(lang, ".json"), package = "sysrevR")
+    .sr[[key]] <- if (nzchar(f)) jsonlite::fromJSON(f, simplifyVector = TRUE) else list()
+  }
+  .sr[[key]]
+}
+tr <- function(en) {
+  lang <- sr_lang()
+  if (lang == "en") return(en)
+  v <- sr_dict(lang)[[en]]
+  if (is.null(v) || !nzchar(v)) en else v
+}
+say <- function(en, ...) {
   if (isTRUE(getOption("sysrevR.quiet", FALSE))) return(invisible())
-  m <- tr(en, vi)
+  m <- tr(en)
   if (...length()) m <- sprintf(m, ...)
   message(m)
 }
-sr_abort <- function(en, vi = en, ..., class = NULL) {
-  m <- tr(en, vi)
+sr_abort <- function(en, ..., class = NULL) {
+  m <- tr(en)
   if (...length()) m <- sprintf(m, ...)
   stop(structure(class = c(class, "sr_error", "error", "condition"),
                  list(message = m, call = NULL)))
