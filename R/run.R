@@ -1,6 +1,7 @@
 #' Run the whole pipeline from a sysrev.yml file
 #'
-#' search -> (when every query of every source is downloaded) merge -> screen -> PRISMA -> short report.
+#' search -> (when every query of every source is downloaded) merge -> screen -> bibliometric description
+#' (if 'bibliometrix' is installed) -> PRISMA -> figures (if 'ggplot2' is installed) -> LaTeX -> short report.
 #' If a source is still downloading (quota), the progress table is printed and the run stops cleanly;
 #' run it again later, or pass `sources =` to preview the sources already complete.
 #' @param path Path to sysrev.yml.
@@ -8,7 +9,8 @@
 #' @param search Download (or continue downloading) first? `FALSE` uses the cache only.
 #' @param refresh Passed to [sr_search()].
 #' @param draw Draw the PRISMA diagram?
-#' @return A list with `cfg`, `progress`, `merge`, `screening`, `prisma` (invisible).
+#' @param steps Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`.
+#' @return A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex` (invisible).
 #' @examples
 #' \dontrun{
 #' sr_init("my_review")                       # template
@@ -16,7 +18,8 @@
 #' sr_run("my_review/sysrev.yml")
 #' }
 #' @export
-sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh = FALSE, draw = TRUE) {
+sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh = FALSE, draw = TRUE,
+                   steps = c("biblio", "figures", "latex")) {
   cfg <- sr_config(path, sources = sources)
   print(cfg)
   pr <- if (search) sr_search(cfg, refresh = refresh) else sr_progress(cfg, cfg$sources)
@@ -30,10 +33,22 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
   }
   m <- sr_merge(cfg)
   s <- if (length(cfg$intersections)) sr_screen(m, cfg) else NULL
-  pc <- sr_prisma(m, cfg, screening = s, draw = draw)
+  b <- NULL
+  if ("biblio" %in% steps) {
+    if (requireNamespace("bibliometrix", quietly = TRUE)) b <- tryCatch(sr_biblio(m, cfg, screening = s), error = function(e) {
+      say("Bibliometric description skipped: %s", "Bỏ qua mô tả trắc lượng: %s", conditionMessage(e)); NULL })
+    else say("Package 'bibliometrix' not installed: bibliometric description skipped.", "Chưa cài 'bibliometrix': bỏ qua mô tả trắc lượng.")
+  }
+  pc <- sr_prisma(m, cfg, screening = s, analysed = if (!is.null(b)) nrow(b$M) else NULL, draw = draw)
+  fg <- NULL
+  if ("figures" %in% steps && !is.null(b)) {
+    if (requireNamespace("ggplot2", quietly = TRUE)) fg <- sr_figures(cfg, m, b, screening = s)
+    else say("Package 'ggplot2' not installed: figures skipped.", "Chưa cài 'ggplot2': bỏ qua hình.")
+  }
+  lx <- if ("latex" %in% steps) sr_latex(cfg, m, pc, b) else NULL
   f <- sr_report(cfg, m, pc)
   say("Done. Results in %s (report: %s).", "Xong. Kết quả trong %s (báo cáo: %s).", cfg$output_dir, basename(f))
-  invisible(list(cfg = cfg, progress = pr, merge = m, screening = s, prisma = pc))
+  invisible(list(cfg = cfg, progress = pr, merge = m, screening = s, biblio = b, prisma = pc, figures = fg, latex = lx))
 }
 
 #' Write a short Markdown report of the run

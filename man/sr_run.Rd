@@ -9,7 +9,8 @@ sr_run(
   sources = NULL,
   search = TRUE,
   refresh = FALSE,
-  draw = TRUE
+  draw = TRUE,
+  steps = c("biblio", "figures", "latex")
 )
 }
 \arguments{
@@ -22,12 +23,15 @@ sr_run(
 \item{refresh}{Passed to [sr_search()].}
 
 \item{draw}{Draw the PRISMA diagram?}
+
+\item{steps}{Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`.}
 }
 \value{
-A list with `cfg`, `progress`, `merge`, `screening`, `prisma` (invisible).
+A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex` (invisible).
 }
 \description{
-search -> (when every query of every source is downloaded) merge -> screen -> PRISMA -> short report.
+search -> (when every query of every source is downloaded) merge -> screen -> bibliometric description
+(if 'bibliometrix' is installed) -> PRISMA -> figures (if 'ggplot2' is installed) -> LaTeX -> short report.
 If a source is still downloading (quota), the progress table is printed and the run stops cleanly;
 run it again later, or pass `sources =` to preview the sources already complete.
 }

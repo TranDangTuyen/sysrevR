@@ -1,3 +1,20 @@
+# sysrevR 0.2.0 (development, 2026-12-21)
+
+* `sr_biblio()`: bibliometric description of the merged corpus with bibliometrix (`convert2df(dbsource =
+  "openalex_api")`, as in paper8): records, block profiles, citation flows and bridges between blocks,
+  Jaccard overlap of reference lists, intersection summary, optional `mentions` (Table 1 Panel C),
+  keyword network and thematic map.
+* `sr_figures()`: generic F01-F11 (F05 is new: corpus coverage by database combination).
+* `sr_latex()`: every PRISMA and bibliometric number as `\newcommand` macros (prefix from `latex: prefix:`),
+  search-string table (PRISMA item 7), positioning table, `macros_index.csv`; optional `latex: copy_to:`.
+* `sr_run()` runs biblio -> PRISMA (corpus = records kept by bibliometrix) -> figures -> LaTeX when the
+  packages are installed. New sysrev.yml sections: `biblio`, `mentions`, `latex`.
+* `sr_import_keys()`: one-key files are identified by their file name.
+* `inst/validation/tai_lap_paper8_v02.R`: compares with paper8 Part D (Table 1 data and macros): 46/46 match.
+* Fixes after the first run on paper8: no DOI to look up no longer breaks `sr_merge()`; apostrophes in PRISMA
+  box texts are made typographic (Graphviz single-quoted labels broke the PDF/PNG/SVG export); figure PDFs
+  use cairo and ASCII dashes/quotes; the Graphviz source is kept as `prisma/prisma_flow.gv`.
+
 # sysrevR 0.1.0 (development, 2026-12-20)
 
 * First version, generalised from the paper8 (JBEF) bibliometric scripts.

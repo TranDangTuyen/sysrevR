@@ -92,6 +92,32 @@ wos:
 scopus:
   count: 200                      # lowered to 25 automatically if the key's service level does not allow 200
 
+# Bibliometric description (sr_biblio, needs bibliometrix) and figures (sr_figures, needs ggplot2)
+biblio:
+  recent_year: 2020               # "recent" threshold in Table 1 (% of records since this year)
+  first_year: 2000                # first year on the x-axis of F01
+  top_n: 8                        # records/sources per block in F06, F07
+  keywords_n: 40                  # keywords in the co-occurrence network (F09a)
+  thematic_n: 250                 # terms of the thematic map (F09b)
+  thematic_minfreq: 5
+  timeline_intersection: X_cpt_rl # intersection search drawn as a timeline in F10
+  short_labels: {B1_cpt: CPT, B2_sentiment: Sentiment, B3_rlport: RL, B4_vietnam: Vietnam}
+
+# (Optional) share of one block's records whose title/abstract/keywords match each pattern — paper8 Table 1, Panel C
+mentions:
+  block: B3_rlport
+  terms:
+    cost: {label: "Trading costs or turnover", pattern: "TRANSACTION COST|TRADING COST|COMMISSION|TURNOVER"}
+    ew:   {label: "Equal-weight (1/N) benchmark", pattern: "EQUAL[- ]WEIGHT|1/N|NAIVE DIVERSIFICATION|EQUALLY[- ]WEIGHTED"}
+    oos:  {label: "Out-of-sample or walk-forward", pattern: "OUT[- ]OF[- ]SAMPLE|WALK[- ]FORWARD"}
+    sent: {label: "Sentiment", pattern: "SENTIMENT"}
+    cpt:  {label: "Prospect theory or loss aversion", pattern: "PROSPECT THEORY|LOSS AVERSION|LOSS[- ]AVERSE"}
+
+# LaTeX macros (sr_latex): \SrPr... (PRISMA), \SrBib... (bibliometrics); tables tab_search.tex, tab_biblio.tex
+latex:
+  prefix: Sr                      # letters only
+  # copy_to: ../tables/biblio     # copy the .tex files to the manuscript folder (remove # to enable)
+
 # For a later version (v0.3: manuscript citation audit) — not used yet.
 # manuscripts:
 #   paper8_JBEF:

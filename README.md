@@ -1,4 +1,4 @@
-# sysrevR (v0.1.0, đang phát triển)
+# sysrevR (v0.2.0, đang phát triển)
 
 Gói R chạy **cùng một thiết kế tìm kiếm ghi trước** trên OpenAlex, Web of Science (Starter API) và
 Scopus (Search API), gộp kết quả theo quy tắc bỏ trùng công bố trước, nối mọi bản ghi với OpenAlex để
@@ -33,14 +33,14 @@ sr_import_keys("~/.../ELSEVIER_API_KEY.txt")
 ```
 
 Từng bước riêng: `sr_config()`, `sr_check_keys()`, `sr_search()`, `sr_progress()`, `sr_merge()`,
-`sr_screen()`, `sr_prisma()`, `sr_report()`.
+`sr_screen()`, `sr_biblio()`, `sr_prisma()`, `sr_figures()`, `sr_latex()`, `sr_report()`.
 
 | Việc | Nơi lưu |
 |---|---|
 | Thiết kế tìm kiếm, bộ lọc, quy tắc gộp | `sysrev.yml` (văn bản, chia sẻ/nộp kèm bài được) |
 | Khoá API | Keychain/keyring của hệ điều hành, hoặc `~/.Renviron`, hoặc `.env` — **không** nằm trong `sysrev.yml` |
 | Dữ liệu thô của từng chuỗi tìm kiếm (tải tiếp được khi hết hạn mức) | `sysrev_cache/` — chỉ trên máy này |
-| Kết quả theo tổ hợp nguồn | `sysrev_output/<openalex_wos_scopus>/merge/`, `…/prisma/`, `REPORT.md` |
+| Kết quả theo tổ hợp nguồn | `sysrev_output/<openalex_wos_scopus>/` gồm `merge/`, `biblio/`, `prisma/`, `figures/` (F01–F11), `latex/` (macro + bảng), `REPORT.md` |
 
 ## Quy tắc (ghi trước, giống bộ script của paper8)
 
@@ -61,10 +61,17 @@ source(system.file("validation", "tai_lap_paper8.R", package = "sysrevR"))
 Script dựng lại cache từ dữ liệu OpenAlex + Scopus đã tải, gộp bằng sysrevR và so từng con số với
 `luong_gop.csv` / `prisma_counts.csv` của bộ script cũ. Mục tiêu: mọi dòng `khop = TRUE`.
 
+Kiểm định v0.2 (Bảng 1, macro, hình) — cần `bibliometrix` và `ggplot2`:
+
+```r
+source(system.file("validation", "tai_lap_paper8_v02.R", package = "sysrevR"))
+```
+
 ## Lộ trình
 
-* v0.1 — cấu hình yml, khoá, tìm 3 nguồn, gộp, sàng lọc, PRISMA, báo cáo ngắn.
-* v0.2 — bibliometrix (convert2df từ `works.rds`), hình F01–F11 tổng quát, `sr_latex_macros()`.
+* v0.1 — cấu hình yml, khoá, tìm 3 nguồn, gộp, sàng lọc, PRISMA, báo cáo ngắn. **Xong (45/45 khớp paper8).**
+* v0.2 — `sr_biblio()` (bibliometrix), `sr_figures()` F01–F11, `sr_latex()` macro + bảng. **Đang kiểm định.**
+* v0.2.x — chuyển câu tiếng Việt ra tệp dịch (yêu cầu ASCII của CRAN).
 * v0.3 — kiểm tra trích dẫn của bản thảo (.tex/.bib, có thể .docx), vignette vi/en.
 * v1.0 — GitHub công khai → CRAN; bài phần mềm (JOSS / SoftwareX).
 

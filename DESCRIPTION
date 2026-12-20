@@ -1,7 +1,7 @@
 Package: sysrevR
 Type: Package
 Title: Multi-Database Literature Searches, De-Duplication and 'PRISMA 2020' Flows
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: c(
     person("Dang Tuyen", "Tran", role = c("aut", "cre", "cph"),
            email = "maintainer@example.org"))
@@ -21,6 +21,9 @@ Encoding: UTF-8
 Language: en-GB
 Depends: R (>= 4.1.0)
 Imports:
+    grDevices,
+    graphics,
+    grid,
     httr2 (>= 1.0.0),
     jsonlite,
     stats,
@@ -28,6 +31,8 @@ Imports:
     utils,
     yaml
 Suggests:
+    bibliometrix,
+    ggplot2,
     keyring,
     PRISMA2020,
     rsvg,

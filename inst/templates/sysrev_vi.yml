@@ -92,6 +92,32 @@ wos:
 scopus:
   count: 200                      # tự giảm còn 25 nếu mức dịch vụ của khoá không cho 200
 
+# Mô tả trắc lượng thư mục (sr_biblio, cần gói bibliometrix) và hình (sr_figures, cần ggplot2)
+biblio:
+  recent_year: 2020               # mốc "gần đây" trong Bảng 1 (% bài từ năm này)
+  first_year: 2000                # năm đầu trục hoành của hình F01
+  top_n: 8                        # số bài/nguồn mỗi khối ở F06, F07
+  keywords_n: 40                  # số từ khoá trong mạng đồng xuất hiện (F09a)
+  thematic_n: 250                 # số từ của bản đồ chủ đề (F09b)
+  thematic_minfreq: 5
+  timeline_intersection: X_cpt_rl # truy vấn giao vẽ dòng thời gian F10
+  short_labels: {B1_cpt: CPT, B2_sentiment: Sentiment, B3_rlport: RL, B4_vietnam: Vietnam}
+
+# (Không bắt buộc) Tỷ lệ bài của một khối có tiêu đề/tóm tắt/từ khoá chứa từng mẫu — Bảng 1, Panel C của paper8
+mentions:
+  block: B3_rlport
+  terms:
+    cost: {label: "Trading costs or turnover", pattern: "TRANSACTION COST|TRADING COST|COMMISSION|TURNOVER"}
+    ew:   {label: "Equal-weight (1/N) benchmark", pattern: "EQUAL[- ]WEIGHT|1/N|NAIVE DIVERSIFICATION|EQUALLY[- ]WEIGHTED"}
+    oos:  {label: "Out-of-sample or walk-forward", pattern: "OUT[- ]OF[- ]SAMPLE|WALK[- ]FORWARD"}
+    sent: {label: "Sentiment", pattern: "SENTIMENT"}
+    cpt:  {label: "Prospect theory or loss aversion", pattern: "PROSPECT THEORY|LOSS AVERSION|LOSS[- ]AVERSE"}
+
+# Macro LaTeX (sr_latex): \SrPr... (PRISMA), \SrBib... (trắc lượng); bảng tab_search.tex, tab_biblio.tex
+latex:
+  prefix: Sr                      # chỉ chữ cái
+  # copy_to: ../tables/biblio     # chép các tệp .tex sang thư mục của bản thảo (bỏ dấu # để bật)
+
 # Phần dành cho bản sau (v0.3: kiểm tra trích dẫn của bản thảo) — hiện chưa dùng.
 # manuscripts:
 #   paper8_JBEF:

@@ -44,7 +44,9 @@ link_records <- function(U, title_min_chars = 20L, year_tolerance = 1L) {
 # ---- OpenAlex look-ups with a persistent cache -----------------------------------------------------
 oa_lookup_doi <- function(dois, cache_file) {
   C <- if (file.exists(cache_file)) readRDS(cache_file) else list()
+  dois <- as.character(dois)                       # NULL (nothing to look up) -> character(0)
   todo <- setdiff(unique(dois[!is.na(dois)]), names(C))
+  if (!length(todo)) return(C)
   if (length(todo)) say("  OpenAlex: looking up %d DOIs...", "  OpenAlex: tra %d DOI...", length(todo))
   tail <- openalex_tail()
   one <- function(d) {

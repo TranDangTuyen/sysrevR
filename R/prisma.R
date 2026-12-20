@@ -68,6 +68,10 @@ prisma_draw <- function(cfg, m, kk, dbs, has_x, out) {
   set <- function(key, n = NULL, text = NULL, tip = NULL, url = NULL, col = "data") {
     i <- which(tpl[[col]] == key)
     if (!length(i)) return(invisible())
+    # PRISMA2020 writes labels and tooltips inside single-quoted Graphviz strings: an apostrophe breaks the
+    # PDF/PNG/SVG export ("syntax error ... near ')'"), so it is replaced by a typographic one.
+    q <- function(x) if (is.character(x)) gsub("'", "\u2019", x, fixed = TRUE) else x
+    n <- q(n); text <- q(text); tip <- q(tip)
     if (!is.null(n)) tpl$n[i] <<- as.character(n)
     if (!is.null(text)) tpl$boxtext[i] <<- text
     if (!is.null(tip)) tpl$tooltips[i] <<- tip
@@ -113,7 +117,7 @@ prisma_draw <- function(cfg, m, kk, dbs, has_x, out) {
     nn <- kk("rule_only_outside_openalex")
     set("other_assessed", n = kk("screened_x"),
         text = sprintf("Titles screened (declared rule;\n%d decisions taken by hand%s)", kk("hand_decisions"),
-                       if (nn > 0) sprintf(";\n%d records outside OpenAlex\nawaiting the authors' check", nn) else ""),
+                       if (nn > 0) sprintf(";\n%d records outside OpenAlex\nawaiting a check by the authors", nn) else ""),
         url = "screening_sheet.csv")
     set("other_excluded", n = sprintf("%s, %d; %s, %d", cfg$screening$include_label, kk("excluded_x_include_rule"),
                                       cfg$screening$exclude_label, kk("excluded_x_exclude_rule")),
@@ -125,6 +129,9 @@ prisma_draw <- function(cfg, m, kk, dbs, has_x, out) {
   PRISMA2020::PRISMA_save(do.call(PRISMA2020::PRISMA_flowdiagram, c(args, interactive = TRUE)),
                           file.path(out, "prisma_flow.html"), overwrite = TRUE)
   static <- do.call(PRISMA2020::PRISMA_flowdiagram, c(args, interactive = FALSE))
+  # keep the Graphviz source: lets a failed PDF/PNG export be traced to the offending line
+  dot <- tryCatch(static$x$diagram, error = function(e) NULL)
+  if (is.character(dot)) writeLines(dot, file.path(out, "prisma_flow.gv"), useBytes = TRUE)
   for (ext in c("pdf", "png", "svg"))
     tryCatch(PRISMA2020::PRISMA_save(static, file.path(out, paste0("prisma_flow.", ext)), overwrite = TRUE),
              error = function(e) say("  prisma_flow.%s not written: %s", "  không ghi được prisma_flow.%s: %s", ext, conditionMessage(e)))

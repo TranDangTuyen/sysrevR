@@ -19,7 +19,22 @@ DOC_TYPES <- list(
 
 KNOWN_FIELDS <- c("project", "title", "language", "from_date", "to_date", "sources", "output_dir", "cache_dir",
                   "doc_types", "blocks", "intersections", "screening", "merge", "wos", "scopus", "openalex",
-                  "manuscripts", "notes")
+                  "biblio", "mentions", "latex", "manuscripts", "notes")
+
+# Optional "mentions" section: share of the records of one block whose title, abstract or keywords match
+# each pattern (paper8 Table 1, Panel C). Returns NULL when absent.
+parse_mentions <- function(x, blocks) {
+  if (is.null(x)) return(NULL)
+  b <- as.character(x$block %||% "")
+  if (!b %in% blocks) sr_abort("mentions$block must be one of the block names (%s).",
+                               "mentions$block phải là tên một khối (%s).", paste(blocks, collapse = ", "))
+  terms <- x$terms %||% list()
+  if (!length(terms) || is.null(names(terms))) sr_abort("mentions$terms must be a named list.", "mentions$terms phải là danh sách có tên.")
+  pat <- vapply(terms, function(t) as.character(if (is.list(t)) t$pattern else t), "")
+  lab <- vapply(names(terms), function(n) { t <- terms[[n]]; as.character(if (is.list(t)) t$label %||% n else n) }, "")
+  for (n in names(pat)) check_regex(pat[[n]], paste0("mentions/", n))
+  list(block = b, label = as.character(x$label %||% b), pattern = pat, term_label = lab)
+}
 
 #' Create a new sysrevR project
 #'
@@ -179,8 +194,18 @@ sr_config <- function(path = "sysrev.yml", sources = NULL) {
                requests_per_second = as.numeric(y$wos$requests_per_second %||% 1)),
     scopus = list(count = as.integer(y$scopus$count %||% 200L)),
     openalex = list(per_page = as.integer(y$openalex$per_page %||% 200L)),
+    biblio = list(recent_year = as.integer(y$biblio$recent_year %||% 2020L), top_n = as.integer(y$biblio$top_n %||% 8L),
+                  first_year = as.integer(y$biblio$first_year %||% 2000L),
+                  keywords_n = as.integer(y$biblio$keywords_n %||% 40L), thematic_n = as.integer(y$biblio$thematic_n %||% 250L),
+                  thematic_minfreq = as.integer(y$biblio$thematic_minfreq %||% 5L),
+                  short = unlist(y$biblio$short_labels %||% list()), timeline = y$biblio$timeline_intersection %||% NULL),
+    mentions = NULL,
+    latex = list(prefix = as.character(y$latex$prefix %||% "Sr"), copy_to = if (!is.null(y$latex$copy_to)) rel(y$latex$copy_to, NULL) else NULL),
     cache_dir = rel(y$cache_dir, "sysrev_cache"),
     output_root = rel(y$output_dir, "sysrev_output")), class = "sr_config")
+  cfg$mentions <- parse_mentions(y$mentions, cfg$blocks)
+  if (!grepl("^[A-Za-z]+$", cfg$latex$prefix))
+    sr_abort("latex$prefix must contain letters only.", "latex$prefix chỉ được chứa chữ cái.")
   cfg$output_dir <- file.path(cfg$output_root, cfg$tag)
   cfg
 }
@@ -200,7 +225,9 @@ print.sr_config <- function(x, ...) {
 # Folders used by the pipeline.
 sr_dirs <- function(cfg) {
   d <- list(cache = cfg$cache_dir, enrich = file.path(cfg$cache_dir, "enrich"), out = cfg$output_dir,
-            merge = file.path(cfg$output_dir, "merge"), prisma = file.path(cfg$output_dir, "prisma"))
+            merge = file.path(cfg$output_dir, "merge"), prisma = file.path(cfg$output_dir, "prisma"),
+            biblio = file.path(cfg$output_dir, "biblio"), figures = file.path(cfg$output_dir, "figures"),
+            latex = file.path(cfg$output_dir, "latex"))
   for (p in d) dir.create(p, showWarnings = FALSE, recursive = TRUE)
   for (s in SOURCES) dir.create(file.path(cfg$cache_dir, s), showWarnings = FALSE, recursive = TRUE)
   d
