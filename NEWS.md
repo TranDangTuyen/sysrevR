@@ -4,7 +4,7 @@
   run time from `inst/i18n/vi.json` (106 messages; keys are the English templates). `tr()`, `say()` and
   `sr_abort()` take the English text only; a missing translation falls back to English.
 * Tests: placeholders (`%s`, `%d`, ...) are identical in every translation; language switch; ASCII-only R code.
-* Authors: Tran DT (maintainer) and Phan DK (author, thesis advisor), Can Tho University (copyright holder,
+* Authors: Phan DK (first author, thesis advisor) and Tran DT (author, maintainer), Can Tho University (copyright holder,
   funder); `inst/CITATION`; GitHub URL/BugReports; R-CMD-check workflow.
 
 # sysrevR 0.2.0 (development, 2026-12-21)

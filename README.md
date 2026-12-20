@@ -5,7 +5,7 @@ Scopus (Search API), gộp kết quả theo quy tắc bỏ trùng công bố tr�
 có siêu dữ liệu đầy đủ, sàng lọc tiêu đề theo quy tắc khai báo + quyết định đọc tay, và xuất **mọi con số
 của sơ đồ PRISMA 2020 nhiều cơ sở dữ liệu** (vẽ bằng gói PRISMA2020).
 
-Tác giả: Trần Đăng Tuyên (người duy trì; ORCID 0009-0000-1493-067X), Phan Đình Khôi (ORCID 0000-0001-9097-1043) —
+Tác giả: Phan Đình Khôi (ORCID 0000-0001-9097-1043), Trần Đăng Tuyên (người duy trì; ORCID 0009-0000-1493-067X) —
 Trường Đại học Cần Thơ. Trích dẫn: `citation("sysrevR")`.
 
 *English summary below.*
