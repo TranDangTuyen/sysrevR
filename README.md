@@ -10,12 +10,13 @@ Trường Đại học Cần Thơ. Trích dẫn: `citation("sysrevR")`.
 
 *English summary below.*
 
-## Cài đặt (trên máy có R ≥ 4.1)
+## Cài đặt (R ≥ 4.1)
 
 ```r
-install.packages(c("httr2", "jsonlite", "yaml", "keyring", "PRISMA2020", "rsvg", "testthat", "devtools"))
-devtools::document("~/PycharmProjects/REnEPM/packages/sysrevR")   # sinh trang trợ giúp (man/)
-devtools::install("~/PycharmProjects/REnEPM/packages/sysrevR")
+install.packages("remotes")
+remotes::install_github("TranDangTuyen/sysrevR")
+# tuỳ chọn: bibliometrix (Bảng 1, F09), ggplot2 (hình), PRISMA2020 + rsvg (sơ đồ PRISMA), keyring (lưu khoá)
+install.packages(c("bibliometrix", "ggplot2", "PRISMA2020", "rsvg", "keyring"))
 ```
 
 ## Dùng
@@ -57,7 +58,7 @@ Dữ liệu thô của Clarivate/Elsevier chỉ lưu cục bộ, không phân ph
 ## Kiểm định v0.1 bằng dữ liệu paper8
 
 ```r
-LEGACY <- "~/PycharmProjects/REnEPM/papers/paper8-vn-csi-cpt/JBEF_submission/20261219_Paper8_JBEF_PDK_Review/03_Bibliometrix_Luoc_khao"
+LEGACY <- "<thư mục 03_Bibliometrix_Luoc_khao của paper8>"
 source(system.file("validation", "tai_lap_paper8.R", package = "sysrevR"))
 ```
 
@@ -88,6 +89,7 @@ DOI, normalised title + year); links every merged record to an OpenAlex work; sc
 declared rule plus hand decisions; and reports every count of a multi-database PRISMA 2020 flow, drawn
 with the PRISMA2020 package. Searches live in a plain YAML file that can be archived with the paper;
 API keys live in the system keyring or environment variables, never in the configuration.
+Install with `remotes::install_github("TranDangTuyen/sysrevR")`.
 Related packages: synthesisr / ASySD (de-duplication of exported files), LitFetchR (saved searches in
 WoS, Scopus and PubMed), openalexR and rscopus (single-source clients), bibliometrix (analysis),
 PRISMA2020 (diagrams). sysrevR adds OpenAlex as the enrichment hub, pre-registered merge rules and the

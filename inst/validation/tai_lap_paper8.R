@@ -9,7 +9,7 @@
 ## Kết quả: bảng so sánh in ra màn hình và ghi vào <thư mục tạm>/so_sanh_paper8.csv.
 ## =====================================================================================
 library(sysrevR)
-if (!exists("LEGACY")) LEGACY <- "~/PycharmProjects/REnEPM/papers/paper8-vn-csi-cpt/JBEF_submission/20261219_Paper8_JBEF_PDK_Review/03_Bibliometrix_Luoc_khao"
+if (!exists("LEGACY")) stop("Đặt LEGACY <- \"<thư mục 03_Bibliometrix_Luoc_khao của paper8>\" trước khi chạy.", call. = FALSE)
 LEGACY <- normalizePath(LEGACY, mustWork = TRUE)
 CC <- file.path(LEGACY, "output", "C_corpus")
 for (f in c("openalex_works.RData", "openalex_corpus.rds", "retrieval_meta.json", "intersection_hits.csv", "gop_openalex_scopus/luong_gop.csv"))

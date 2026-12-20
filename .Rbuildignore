@@ -6,3 +6,4 @@
 ^.*_API_KEY\.txt$
 ^.*INSTTOKEN.*\.txt$
 ^HUONG_DAN_.*\.md$
+^\.github$
