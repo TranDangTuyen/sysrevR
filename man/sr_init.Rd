@@ -20,3 +20,8 @@ Path to the configuration file (invisible).
 Writes a commented `sysrev.yml` template, an empty `screening_overrides.csv` and a `.gitignore`
 that keeps caches and keys out of version control.
 }
+\examples{
+d <- file.path(tempdir(), "sysrev_demo")
+f <- sr_init(d, language = "en", overwrite = TRUE)
+readLines(f, n = 3)
+}

@@ -22,3 +22,14 @@ Asks for the key with a masked prompt and stores it under the service name `"sys
 system keyring. Without the 'keyring' package, or with `store = "renviron"`, the key is appended to
 `~/.Renviron` (restart R afterwards). The key is never echoed.
 }
+\details{
+Nothing is written unless the user calls this function. With `store = "renviron"` the user's
+  `~/.Renviron` is modified (one `NAME=value` line per key, file permissions 600); remove the line to undo.
+  With the keyring, delete the entry with `keyring::key_delete("sysrevR", "<NAME>")`.
+}
+\examples{
+\dontrun{
+sr_set_key("scopus")                       # system keyring, masked prompt
+sr_set_key("wos", store = "renviron")      # appends WOS_API_KEY=... to ~/.Renviron
+}
+}

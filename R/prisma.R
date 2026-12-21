@@ -11,6 +11,11 @@
 #'   records lost in a bibliometrix conversion). Default: every record with OpenAlex metadata.
 #' @param draw Draw the diagram (needs the 'PRISMA2020' package; PDF/PNG also need 'rsvg')?
 #' @return A data frame of every count with its definition (invisible); files in `<output_dir>/prisma/`.
+#' @examples
+#' \dontrun{
+#' cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+#' counts <- sr_prisma(m, cfg)
+#' }
 #' @export
 sr_prisma <- function(m, cfg, screening = NULL, analysed = NULL, draw = TRUE) {
   stopifnot(inherits(m, "sr_merge"))

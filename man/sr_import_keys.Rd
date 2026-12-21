@@ -28,3 +28,9 @@ Reads a plain-text file in which each key follows a comment line naming its sour
 (`ELSEVIER_API_KEY.txt`). Lines after the first non-key line (e.g. R code) are ignored. Keys are
 stored with [sr_set_key()]; nothing is printed. Delete the text file afterwards.
 }
+\examples{
+\dontrun{
+sr_import_keys("ELSEVIER_API_KEY.txt", store = "renviron")
+file.remove("ELSEVIER_API_KEY.txt")
+}
+}

@@ -17,3 +17,8 @@ A data frame: source, status (HTTP code; -1 = no key; NA = no connection), concl
 \description{
 Check the API keys with one request per source
 }
+\examples{
+\dontrun{
+sr_check_keys(c("openalex", "scopus"))   # one request per source; needs keys and network
+}
+}

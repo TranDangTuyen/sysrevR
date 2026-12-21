@@ -138,6 +138,10 @@ SEARCHERS <- list(openalex = search_openalex_one, wos = search_wos_one, scopus =
 #' @param cfg An `sr_config`, or a character vector of sources.
 #' @param print Print a line per source?
 #' @return A data frame: source, status (HTTP code; -1 = no key; NA = no connection), conclusion, usable.
+#' @examples
+#' \dontrun{
+#' sr_check_keys(c("openalex", "scopus"))   # one request per source; needs keys and network
+#' }
 #' @export
 sr_check_keys <- function(cfg, print = TRUE) {
   src <- if (inherits(cfg, "sr_config")) cfg$sources else intersect(SOURCES, cfg)
@@ -177,6 +181,10 @@ sr_check_keys <- function(cfg, print = TRUE) {
 #' @param cfg An `sr_config`.
 #' @param sources Sources to report (default: all three, so a paused source stays visible).
 #' @return A data frame with one row per (source, query).
+#' @examples
+#' d <- file.path(tempdir(), "sysrev_progress_demo")
+#' cfg <- sr_config(sr_init(d, language = "en", overwrite = TRUE))
+#' head(sr_progress(cfg, sources = "scopus"))   # nothing downloaded yet
 #' @export
 sr_progress <- function(cfg, sources = SOURCES) {
   rows <- list()
@@ -204,6 +212,12 @@ sr_progress <- function(cfg, sources = SOURCES) {
 #' @param refresh `TRUE` to download again from scratch (all sources), or a vector of sources.
 #' @param check_keys Run [sr_check_keys()] first and skip sources whose key does not work today.
 #' @return The progress table (invisible); see [sr_progress()].
+#' @examples
+#' \dontrun{
+#' cfg <- sr_config("sysrev.yml")
+#' sr_search(cfg)               # resumes where the previous run stopped
+#' sr_search(cfg, sources = "scopus", refresh = "scopus")
+#' }
 #' @export
 sr_search <- function(cfg, sources = cfg$sources, refresh = FALSE, check_keys = TRUE) {
   stopifnot(inherits(cfg, "sr_config"))

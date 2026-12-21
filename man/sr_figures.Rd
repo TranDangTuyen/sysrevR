@@ -23,3 +23,9 @@ Paths of the PNG files written (invisible); notes in `figures/F_notes.md`.
 \description{
 Needs 'ggplot2'; F09 also needs 'bibliometrix'.
 }
+\examples{
+\dontrun{
+cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg); b <- sr_biblio(m, cfg)
+sr_figures(cfg, m, b, which = c("F01", "F05"))
+}
+}

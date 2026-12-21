@@ -18,3 +18,9 @@ An object of class `sr_config`.
 \description{
 Read and validate a sysrev.yml configuration
 }
+\examples{
+f <- system.file("templates", "sysrev_en.yml", package = "sysrevR")
+cfg <- sr_config(f)
+cfg
+cfg$searches[, c("qid", "role", "query")]
+}

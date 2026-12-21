@@ -21,3 +21,9 @@ Paths of the files written (invisible), in `<output_dir>/latex/`.
 \description{
 Write LaTeX macros and tables
 }
+\examples{
+\dontrun{
+cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+sr_latex(cfg, m, sr_prisma(m, cfg, draw = FALSE))
+}
+}

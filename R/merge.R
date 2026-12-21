@@ -95,6 +95,12 @@ oa_lookup_title <- function(ti, yr, C, cache_file, sim_min, year_tol) {
 #'   `corpus` (merged records linked to OpenAlex), `records` (all merged records), `not_retrieved`,
 #'   `coverage` (records by combination of sources), `intersections` (merged intersection hits, one row
 #'   per record and query), `works` (OpenAlex works of the corpus) and `meta`.
+#' @examples
+#' \dontrun{
+#' cfg <- sr_config("sysrev.yml")
+#' m <- sr_merge(cfg)
+#' m$flow
+#' }
 #' @export
 sr_merge <- function(cfg, records = NULL, write = TRUE) {
   stopifnot(inherits(cfg, "sr_config"))

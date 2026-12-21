@@ -19,3 +19,9 @@ Path to `REPORT.md` (invisible).
 \description{
 Write a short Markdown report of the run
 }
+\examples{
+\dontrun{
+cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+sr_report(cfg, m, sr_prisma(m, cfg, draw = FALSE))
+}
+}

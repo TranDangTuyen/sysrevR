@@ -15,3 +15,8 @@ A data frame: key, variable, required-for source, found, where.
 \description{
 Which API keys are available (values are never shown)
 }
+\examples{
+\dontrun{
+sr_key_status()
+}
+}

@@ -59,6 +59,10 @@ key_lookup <- function(var, start = getwd()) {
 #'   (or the environment-variable name, e.g. `"ELSEVIER_API_KEY"`).
 #' @param start Folder from which a `.env` file is searched upwards.
 #' @return A character string (invisible).
+#' @examples
+#' \dontrun{
+#' nchar(sr_get_key("scopus")) > 0   # TRUE when a Scopus key is available; the key itself is not shown
+#' }
 #' @export
 sr_get_key <- function(name, start = getwd()) invisible(key_lookup(key_var(name), start)$value)
 
@@ -67,11 +71,19 @@ sr_get_key <- function(name, start = getwd()) invisible(key_lookup(key_var(name)
 #' Asks for the key with a masked prompt and stores it under the service name `"sysrevR"` in the
 #' system keyring. Without the 'keyring' package, or with `store = "renviron"`, the key is appended to
 #' `~/.Renviron` (restart R afterwards). The key is never echoed.
+#' @details Nothing is written unless the user calls this function. With `store = "renviron"` the user's
+#'   `~/.Renviron` is modified (one `NAME=value` line per key, file permissions 600); remove the line to undo.
+#'   With the keyring, delete the entry with `keyring::key_delete("sysrevR", "<NAME>")`.
 #' @param name Which key: `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`.
 #' @param value The key. Leave `NULL` to be asked interactively (recommended: the key then does not end
 #'   up in your R history).
 #' @param store `"keyring"` (default when available) or `"renviron"`.
 #' @return `TRUE` (invisible) when stored.
+#' @examples
+#' \dontrun{
+#' sr_set_key("scopus")                       # system keyring, masked prompt
+#' sr_set_key("wos", store = "renviron")      # appends WOS_API_KEY=... to ~/.Renviron
+#' }
 #' @export
 sr_set_key <- function(name, value = NULL, store = c("keyring", "renviron")) {
   var <- key_var(name)
@@ -106,6 +118,10 @@ sr_set_key <- function(name, value = NULL, store = c("keyring", "renviron")) {
 #' Which API keys are available (values are never shown)
 #' @param start Folder from which a `.env` file is searched upwards.
 #' @return A data frame: key, variable, required-for source, found, where.
+#' @examples
+#' \dontrun{
+#' sr_key_status()
+#' }
 #' @export
 sr_key_status <- function(start = getwd()) {
   out <- .sr_keys[, c("name", "var", "source", "required")]
@@ -132,6 +148,11 @@ sr_key_status <- function(start = getwd()) {
 #' @param file Path to the text file.
 #' @param store Passed to [sr_set_key()].
 #' @return Names of the keys imported (invisible).
+#' @examples
+#' \dontrun{
+#' sr_import_keys("ELSEVIER_API_KEY.txt", store = "renviron")
+#' file.remove("ELSEVIER_API_KEY.txt")
+#' }
 #' @export
 sr_import_keys <- function(file, store = c("keyring", "renviron")) {
   store <- match.arg(store)

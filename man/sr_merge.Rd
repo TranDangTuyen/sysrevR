@@ -22,3 +22,10 @@ An object of class `sr_merge`: `flow` (every count of the PRISMA flow, with defi
 \description{
 Merge the sources: de-duplicate and link every record to OpenAlex
 }
+\examples{
+\dontrun{
+cfg <- sr_config("sysrev.yml")
+m <- sr_merge(cfg)
+m$flow
+}
+}

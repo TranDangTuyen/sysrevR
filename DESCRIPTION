@@ -1,6 +1,6 @@
 Package: sysrevR
 Type: Package
-Title: Multi-Database Literature Searches, De-Duplication and 'PRISMA 2020' Flows
+Title: Multi-Database Searches, Deduplication and 'PRISMA 2020' Flows
 Version: 0.2.1
 Authors@R: c(
     person("Dinh Khoi", "Phan", role = c("aut", "ths"),
@@ -10,17 +10,18 @@ Authors@R: c(
            email = "tuyenp1525004@gstudent.ctu.edu.vn",
            comment = c(ORCID = "0009-0000-1493-067X")),
     person("Can Tho University", role = c("cph", "fnd")))
-Description: Runs the same pre-registered boolean searches in 'OpenAlex',
-    'Web of Science' (Starter API) and 'Scopus' (Search API), keeps a resumable
-    local cache that respects each provider's rate limits, merges the results
-    with documented de-duplication rules (identifier, DOI, then normalised title
-    and year), links every merged record to an 'OpenAlex' work for full metadata,
-    screens titles with a declared rule plus hand decisions, and reports every
-    count of a multi-database 'PRISMA 2020' flow diagram (Page et al. 2021
+Description: Runs the same boolean searches, fixed in advance, in 'OpenAlex',
+    'Web of Science' (Starter API) and 'Scopus' (Search API), keeps a local
+    cache that continues where a quota stopped and respects each provider's
+    rate limits, merges the results with documented deduplication rules
+    (identifier, DOI, then normalised title and year), links every merged
+    record to an 'OpenAlex' work for full metadata, screens titles with a
+    declared rule plus hand decisions, and reports every count of a
+    multi-database 'PRISMA 2020' flow diagram (Page et al. 2021
     <doi:10.1136/bmj.n71>), drawn with the 'PRISMA2020' package (Haddaway et al.
     2022 <doi:10.1002/cl2.1230>). Searches are declared in a plain 'YAML' file
     that can be shared and archived; API keys are kept apart in the system
-    keyring or environment variables.
+    credential store (via the 'keyring' package) or in environment variables.
 License: MIT + file LICENSE
 URL: https://github.com/TranDangTuyen/sysrevR
 BugReports: https://github.com/TranDangTuyen/sysrevR/issues
@@ -38,6 +39,7 @@ Imports:
     utils,
     yaml
 Suggests:
+    askpass,
     bibliometrix,
     ggplot2,
     keyring,

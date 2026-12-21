@@ -24,3 +24,9 @@ A data frame of every count with its definition (invisible); files in `<output_d
 \description{
 Counts and diagram of the PRISMA 2020 flow
 }
+\examples{
+\dontrun{
+cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+counts <- sr_prisma(m, cfg)
+}
+}

@@ -33,6 +33,11 @@ title_case <- function(x) src_case(ascii_punct(x))
 #' @param screening Output of [sr_screen()] (optional; needed for F03 and F10).
 #' @param which Figures to draw, e.g. `c("F01", "F05")`; default all.
 #' @return Paths of the PNG files written (invisible); notes in `figures/F_notes.md`.
+#' @examples
+#' \dontrun{
+#' cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg); b <- sr_biblio(m, cfg)
+#' sr_figures(cfg, m, b, which = c("F01", "F05"))
+#' }
 #' @export
 sr_figures <- function(cfg, m, b, screening = NULL, which = sprintf("F%02d", 1:11)) {
   if (!requireNamespace("ggplot2", quietly = TRUE))
@@ -241,11 +246,11 @@ sr_figures <- function(cfg, m, b, screening = NULL, which = sprintf("F%02d", 1:1
     for (dev in c("png", "pdf")) {
       f <- file.path(od, paste0("F09a_keyword_network.", dev))
       if (dev == "png") grDevices::png(f, width = 7.5, height = 6, units = "in", res = 300, bg = "white") else grDevices::pdf(f, width = 7.5, height = 6)
-      graphics::par(mar = c(0.5, 1, 0.5, 3), xpd = NA); set.seed(2026)
-      tryCatch(bibliometrix::networkPlot(net, normalize = "association", n = cfg$biblio$keywords_n, type = "fruchterman",
+      graphics::par(mar = c(0.5, 1, 0.5, 3), xpd = NA)
+      with_seed(2026, tryCatch(bibliometrix::networkPlot(net, normalize = "association", n = cfg$biblio$keywords_n, type = "fruchterman",
                                          cluster = "louvain", Title = "", labelsize = 0.8, label.cex = TRUE, size.cex = TRUE,
                                          edgesize = 2, community.repulsion = 0.8, remove.isolates = TRUE, verbose = TRUE),
-               finally = grDevices::dev.off())
+               finally = grDevices::dev.off()))
     }
     out <- c(out, file.path(od, "F09a_keyword_network.png"))
     tm <- b$thematic %||% bibliometrix::thematicMap(b$M, field = if (kw == "author_keywords") "DE" else "ID", n = cfg$biblio$thematic_n,

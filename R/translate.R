@@ -19,8 +19,7 @@ doc_codes <- function(types, source) {
 #' @return For WoS and Scopus the query string sent to the API; for OpenAlex the value of the `filter`
 #'   parameter (before URL encoding).
 #' @examples
-#' cfg <- structure(list(from_date = "1990-01-01", to_date = "2026-12-18",
-#'   doc_types = list(block = c("article", "proceedings"), intersection = "article")), class = "sr_config")
+#' cfg <- sr_config(system.file("templates", "sysrev_en.yml", package = "sysrevR"))
 #' sr_translate('"loss aversion" AND portfolio', "scopus", cfg)
 #' sr_translate('"loss aversion" AND portfolio', "wos", cfg)
 #' @export

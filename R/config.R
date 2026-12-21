@@ -43,10 +43,14 @@ parse_mentions <- function(x, blocks) {
 #' @param language `"vi"` or `"en"`: language of the template comments and of messages.
 #' @param overwrite Overwrite an existing `sysrev.yml`?
 #' @return Path to the configuration file (invisible).
+#' @examples
+#' d <- file.path(tempdir(), "sysrev_demo")
+#' f <- sr_init(d, language = "en", overwrite = TRUE)
+#' readLines(f, n = 3)
 #' @export
 sr_init <- function(path = ".", language = c("vi", "en"), overwrite = FALSE) {
   language <- match.arg(language)
-  options(sysrevR.lang = language)
+  set_lang(language)
   dir.create(path, showWarnings = FALSE, recursive = TRUE)
   tpl <- system.file("templates", paste0("sysrev_", language, ".yml"), package = "sysrevR")
   if (!nzchar(tpl)) sr_abort("Template not found; reinstall sysrevR.")
@@ -137,13 +141,18 @@ check_regex <- function(p, field) {
 #' @param sources Optional override of `sources` in the file, e.g. `c("openalex", "scopus")` for a
 #'   preview while another database is still downloading.
 #' @return An object of class `sr_config`.
+#' @examples
+#' f <- system.file("templates", "sysrev_en.yml", package = "sysrevR")
+#' cfg <- sr_config(f)
+#' cfg
+#' cfg$searches[, c("qid", "role", "query")]
 #' @export
 sr_config <- function(path = "sysrev.yml", sources = NULL) {
   if (!file.exists(path)) sr_abort("Configuration not found: %s (create one with sr_init()).", path)
   y <- tryCatch(yaml::read_yaml(path, eval.expr = FALSE), error = function(e)
     sr_abort("Cannot read %s as YAML: %s", path, conditionMessage(e)))
   if (!is.list(y)) sr_abort("%s is empty.", path)
-  if (!is.null(y$language)) options(sysrevR.lang = as.character(y$language))
+  set_lang(y$language)
   unk <- setdiff(names(y), KNOWN_FIELDS)
   if (length(unk)) warning(tr("Unknown field(s) ignored in sysrev.yml: "),
                            paste(unk, collapse = ", "), call. = FALSE)

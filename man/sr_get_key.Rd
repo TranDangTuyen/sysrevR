@@ -18,3 +18,8 @@ A character string (invisible).
 \description{
 Returns the key as a string, or `""` when it is not set. The value is never printed.
 }
+\examples{
+\dontrun{
+nchar(sr_get_key("scopus")) > 0   # TRUE when a Scopus key is available; the key itself is not shown
+}
+}

@@ -20,3 +20,10 @@ A list: `hits` (one row per record and query, with the decision) and `sheet` (on
 \description{
 Screen the intersection hits by title
 }
+\examples{
+\dontrun{
+cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+s <- sr_screen(m, cfg)
+table(s$sheet$decision, s$sheet$decided_by)
+}
+}

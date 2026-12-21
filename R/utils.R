@@ -10,9 +10,22 @@
 # Messages are written in English in the code and translated at run time from inst/i18n/<lang>.json
 # (keys = the English message templates). The R code stays ASCII, as CRAN requires.
 # Choose the language with options(sysrevR.lang = "vi"), or `language: vi` in sysrev.yml.
+# The language of a project (sysrev.yml) is kept inside the package, not in the user's options();
+# an explicit options(sysrevR.lang = ...) set by the user takes precedence.
 sr_lang <- function() {
-  l <- getOption("sysrevR.lang", "en")
+  l <- getOption("sysrevR.lang", .sr$lang %||% "en")
   if (identical(l, "vi")) "vi" else "en"
+}
+set_lang <- function(lang) if (!is.null(lang)) .sr$lang <- as.character(lang)[1]
+
+# Run `code` with a fixed random seed (graph layouts) and restore the user's random state afterwards.
+with_seed <- function(seed, code) {
+  had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
+  old <- if (had) get(".Random.seed", envir = globalenv()) else NULL
+  on.exit(if (had) assign(".Random.seed", old, envir = globalenv())
+          else if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) rm(".Random.seed", envir = globalenv()))
+  set.seed(seed)
+  code
 }
 sr_dict <- function(lang) {
   key <- paste0("dict_", lang)

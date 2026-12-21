@@ -25,3 +25,10 @@ An object of class `sr_biblio` with `M` (bibliometrix data frame), `records`, `p
 Needs the 'bibliometrix' package. Keyword network and thematic map are descriptive and skipped (with a
 message) when bibliometrix cannot build them.
 }
+\examples{
+\dontrun{
+cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+b <- sr_biblio(m, cfg)
+b$profiles
+}
+}

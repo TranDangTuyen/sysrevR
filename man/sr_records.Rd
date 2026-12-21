@@ -20,3 +20,9 @@ A list: `long` (one row per source, record and query), `hits` (records retrieved
 \description{
 Normalised record table from the downloaded data
 }
+\examples{
+\dontrun{
+R <- sr_records(sr_config("sysrev.yml"))
+table(R$long$db, R$long$role)
+}
+}

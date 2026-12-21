@@ -30,6 +30,12 @@ read_overrides <- function(f) {
 #' @param write Write `screening_sheet.csv` to `<output_dir>/prisma/`?
 #' @return A list: `hits` (one row per record and query, with the decision) and `sheet` (one row per
 #'   record, with two empty columns for the authors' check).
+#' @examples
+#' \dontrun{
+#' cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+#' s <- sr_screen(m, cfg)
+#' table(s$sheet$decision, s$sheet$decided_by)
+#' }
 #' @export
 sr_screen <- function(m, cfg, write = TRUE) {
   stopifnot(inherits(m, "sr_merge"))

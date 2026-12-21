@@ -38,6 +38,11 @@ write_macros <- function(vals, file, header) {
 #' @param counts Output of [sr_prisma()].
 #' @param b Optional `sr_biblio` object for the bibliometric numbers and Table 1-style positioning table.
 #' @return Paths of the files written (invisible), in `<output_dir>/latex/`.
+#' @examples
+#' \dontrun{
+#' cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+#' sr_latex(cfg, m, sr_prisma(m, cfg, draw = FALSE))
+#' }
 #' @export
 sr_latex <- function(cfg, m, counts, b = NULL) {
   stopifnot(inherits(m, "sr_merge"))

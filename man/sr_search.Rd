@@ -22,3 +22,10 @@ The progress table (invisible); see [sr_progress()].
 Sources run independently: a quota or entitlement error in one source stops that source only.
 Progress is saved after every page; run again to continue.
 }
+\examples{
+\dontrun{
+cfg <- sr_config("sysrev.yml")
+sr_search(cfg)               # resumes where the previous run stopped
+sr_search(cfg, sources = "scopus", refresh = "scopus")
+}
+}

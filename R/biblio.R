@@ -32,6 +32,12 @@ src_case <- function(x) vapply(strsplit(tolower(ifelse(is.na(x), "", x)), " "), 
 #' @param write Write the files to `<output_dir>/biblio/`?
 #' @return An object of class `sr_biblio` with `M` (bibliometrix data frame), `records`, `profiles`,
 #'   `flows`, `jaccard`, `xsum`, `mentions` and `numbers` (named values used by [sr_latex()]).
+#' @examples
+#' \dontrun{
+#' cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+#' b <- sr_biblio(m, cfg)
+#' b$profiles
+#' }
 #' @export
 sr_biblio <- function(m, cfg, screening = NULL, maps = TRUE, write = TRUE) {
   stopifnot(inherits(m, "sr_merge"))
@@ -150,11 +156,10 @@ sr_biblio <- function(m, cfg, screening = NULL, maps = TRUE, write = TRUE) {
       net <- bibliometrix::biblioNetwork(M, analysis = "co-occurrences", network = kw, sep = ";")
       grDevices::pdf(file.path(d$biblio, "keywords.pdf"), width = 7.5, height = 6)
       graphics::par(mar = c(0.5, 1, 0.5, 3), xpd = NA)
-      set.seed(2026)
-      np <- tryCatch(bibliometrix::networkPlot(net, normalize = "association", n = bp$keywords_n, type = "fruchterman",
+      np <- with_seed(2026, tryCatch(bibliometrix::networkPlot(net, normalize = "association", n = bp$keywords_n, type = "fruchterman",
                                                cluster = "louvain", Title = "", labelsize = 0.8, label.cex = TRUE,
                                                size.cex = TRUE, edgesize = 2, community.repulsion = 0.8,
-                                               remove.isolates = TRUE, verbose = TRUE), finally = grDevices::dev.off())
+                                               remove.isolates = TRUE, verbose = TRUE), finally = grDevices::dev.off()))
       res$network <- net
       if (!is.null(np$cluster_res)) write_csv_utf8(np$cluster_res, file.path(d$biblio, "keyword_clusters.csv"))
     })

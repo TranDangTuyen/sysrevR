@@ -8,7 +8,6 @@ test_that("both templates parse and reproduce the paper8 design", {
     expect_equal(cfg$searches$qid[1:3], c("B1_cpt_1", "B1_cpt_2", "B2_sentiment_1"))
     expect_equal(cfg$intersections, c("X_cpt_rl", "X_sent_rl", "X_cpt_sent", "X_all3"))
   }
-  options(sysrevR.lang = "en")
 })
 
 test_that("translations are exactly the paper8 strings", {
@@ -51,5 +50,4 @@ test_that("sr_init writes the template and a .gitignore without keys", {
   gi <- readLines(file.path(d, ".gitignore"))
   expect_true(all(c("sysrev_cache/", ".env") %in% gi))
   expect_error(sr_init(d, language = "en"), "exists")
-  options(sysrevR.lang = "en")
 })

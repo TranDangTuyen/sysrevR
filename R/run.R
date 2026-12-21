@@ -21,12 +21,13 @@
 sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh = FALSE, draw = TRUE,
                    steps = c("biblio", "figures", "latex")) {
   cfg <- sr_config(path, sources = sources)
-  print(cfg)
+  message(paste(utils::capture.output(print(cfg)), collapse = "\n"))
   pr <- if (search) sr_search(cfg, refresh = refresh) else sr_progress(cfg, cfg$sources)
   p <- pr[pr$source %in% cfg$sources, ]
   if (!all(p$done)) {
     say("\nNot every query is downloaded yet; merge postponed. Progress:")
-    print(stats::aggregate(cbind(done = p$done, queries = 1, records = p$retrieved) ~ source, data = p, FUN = sum), row.names = FALSE)
+    message(paste(utils::capture.output(print(stats::aggregate(cbind(done = p$done, queries = 1, records = p$retrieved) ~ source,
+                                                                 data = p, FUN = sum), row.names = FALSE)), collapse = "\n"))
     say("Run sr_run() again when the quota resets, or preview complete sources with sr_run(path, sources = c(...)).")
     return(invisible(list(cfg = cfg, progress = pr)))
   }
@@ -55,6 +56,11 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
 #' @param m An `sr_merge`.
 #' @param counts Output of [sr_prisma()].
 #' @return Path to `REPORT.md` (invisible).
+#' @examples
+#' \dontrun{
+#' cfg <- sr_config("sysrev.yml"); m <- sr_merge(cfg)
+#' sr_report(cfg, m, sr_prisma(m, cfg, draw = FALSE))
+#' }
 #' @export
 sr_report <- function(cfg, m, counts) {
   K <- stats::setNames(counts$n, counts$key); k <- function(x) if (x %in% names(K)) fmt_int(K[[x]]) else "-"

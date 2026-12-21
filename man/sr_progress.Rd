@@ -17,3 +17,8 @@ A data frame with one row per (source, query).
 \description{
 Download progress of every query and source
 }
+\examples{
+d <- file.path(tempdir(), "sysrev_progress_demo")
+cfg <- sr_config(sr_init(d, language = "en", overwrite = TRUE))
+head(sr_progress(cfg, sources = "scopus"))   # nothing downloaded yet
+}
