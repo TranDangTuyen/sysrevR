@@ -35,7 +35,7 @@ test_that("invalid queries and fields are rejected", {
   expect_error(sr_config(w(utils::modifyList(base, list(blocks = list(B1 = "a, b"))))), "comma")
   expect_error(sr_config(w(utils::modifyList(base, list(blocks = list(B1 = "TS=(a)"))))), "core boolean")
   # modifyList() does not replace unnamed lists element-wise, so set the field directly
-  b2 <- base; b2$sources <- list("openalex", "pubmed")
+  b2 <- base; b2$sources <- list("openalex", "embase")
   expect_error(sr_config(w(b2)), "Unknown source")
   expect_error(sr_config(w(utils::modifyList(base, list(doc_types = list(blocks = list("thesis")))))), "document type")
   expect_error(sr_config(w(utils::modifyList(base, list(from_date = "yesterday")))), "date")

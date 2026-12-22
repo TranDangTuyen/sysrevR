@@ -1,0 +1,26 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "type": "SoftwareSourceCode",
+  "identifier": "sysrevR",
+  "name": "sysrevR: Multi-Database Searches, Deduplication and PRISMA 2020 Flows",
+  "description": "Runs one search design, fixed in advance, in OpenAlex, Web of Science, Scopus and PubMed, imports records exported from other databases, merges them with declared de-duplication rules, links every record to OpenAlex, screens titles with a declared rule and reviewers' decisions, and reports every count of a multi-database PRISMA 2020 flow, a filled-in PRISMA checklist, bibliometric descriptions and citation checks of the manuscript.",
+  "version": "1.0.0",
+  "license": "https://spdx.org/licenses/MIT",
+  "codeRepository": "https://github.com/TranDangTuyen/sysrevR",
+  "issueTracker": "https://github.com/TranDangTuyen/sysrevR/issues",
+  "programmingLanguage": {"type": "ComputerLanguage", "name": "R", "url": "https://r-project.org"},
+  "runtimePlatform": "R version 4.1.0 or later",
+  "author": [
+    {"type": "Person", "givenName": "Dinh Khoi", "familyName": "Phan", "id": "https://orcid.org/0000-0001-9097-1043",
+     "affiliation": {"type": "Organization", "name": "Can Tho University"}},
+    {"type": "Person", "givenName": "Dang Tuyen", "familyName": "Tran", "id": "https://orcid.org/0009-0000-1493-067X",
+     "affiliation": {"type": "Organization", "name": "Can Tho University"}}
+  ],
+  "maintainer": [{"type": "Person", "givenName": "Dang Tuyen", "familyName": "Tran", "id": "https://orcid.org/0009-0000-1493-067X"}],
+  "copyrightHolder": [{"type": "Organization", "name": "Can Tho University"}],
+  "funder": [{"type": "Organization", "name": "Can Tho University"}],
+  "keywords": ["systematic review", "bibliometrics", "PRISMA 2020", "OpenAlex", "Web of Science", "Scopus", "PubMed", "deduplication", "reproducibility", "R"],
+  "softwareRequirements": ["grDevices", "graphics", "grid", "httr2 (>= 1.0.0)", "jsonlite", "stats", "tools", "utils", "yaml"],
+  "softwareSuggestions": ["askpass", "bibliometrix", "ggplot2", "igraph", "keyring", "knitr", "PRISMA2020", "rmarkdown", "rsvg", "testthat", "xml2"],
+  "developmentStatus": "https://www.repostatus.org/#active"
+}

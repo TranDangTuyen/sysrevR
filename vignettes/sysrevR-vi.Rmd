@@ -177,7 +177,36 @@ u$new_records
 w <- sr_screen_sheet(u$screening, cfg, ids = u$new_intersection$id)
 ```
 
-## 10. Một lệnh cho cả quy trình
+## 10. PubMed, cơ sở dữ liệu khác và phần mềm quản lý tài liệu
+
+PubMed là nguồn tìm kiếm thứ tư: thêm `pubmed` vào `sources:`; mỗi từ của chuỗi lõi được gắn `[tiab]` và
+loại tài liệu chuyển thành loại ấn phẩm `[pt]`. Cơ sở dữ liệu không có API (EBSCOhost, ProQuest,
+Dimensions...) đi vào cùng quy trình qua tệp xuất khai báo ở mục `imports:`, mỗi chuỗi tìm kiếm một tệp;
+`sr_import()` cho xem trước những gì sẽ được đọc:
+
+```{r import}
+ris <- file.path(dirname(f), "ebsco_B1.ris")
+writeLines(c("TY  - JOUR", "TI  - Investor sentiment and stock returns: a simple index", "PY  - 2006",
+             "DO  - 10.5555/ex.201", "ER  - "), ris)
+sr_import(ris, "ebsco")
+```
+
+```yaml
+imports:
+  ebsco:
+    label: EBSCOhost Business Source Complete
+    date: 2027-01-15          # ngày xuất dữ liệu
+    files: {B1_cpt: ebsco_B1.ris}
+```
+
+Xuất bản ghi sang Zotero, EndNote (RIS) hoặc BibTeX bằng `sr_export()`:
+
+```{r export}
+out <- sr_export(cfg, "corpus", "ris", m = m)
+head(readLines(out), 9)
+```
+
+## 11. Một lệnh cho cả quy trình
 
 `sr_run("sysrev.yml")` chạy nối tiếp: tìm, gộp, sàng lọc, mô tả trắc lượng (cần 'bibliometrix'), số liệu
 và sơ đồ PRISMA, hình (cần 'ggplot2'), macro và bảng LaTeX, kiểm tra trích dẫn, độ phủ, cụm đồng trích

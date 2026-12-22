@@ -169,5 +169,18 @@
  "Update pending: %d of %d queries downloaded. Run sr_update() again when the quota resets.": "Cập nhật đang dở: đã tải %d/%d chuỗi. Chạy lại sr_update() khi hạn mức được đặt lại.",
  "Update started: previous round (%s) archived in %s.": "Bắt đầu cập nhật: đợt trước (%s) được lưu ở %s.",
  "to_date is fixed in sysrev.yml (%s): remove it, or call sr_update(cfg, to_date = \"today\").": "to_date đang cố định trong sysrev.yml (%s): xoá dòng đó, hoặc gọi sr_update(cfg, to_date = \"today\").",
- "Citation audit of %s skipped: %s": "Bỏ qua kiểm tra trích dẫn của %s: %s"
+ "Citation audit of %s skipped: %s": "Bỏ qua kiểm tra trích dẫn của %s: %s",
+ "Unknown source(s): %s. Use openalex, wos, scopus, pubmed.": "Nguồn không hợp lệ: %s. Dùng openalex, wos, scopus, pubmed.",
+ "[PubMed] %s: %s hits; E-utilities return only the first 9,999 - split the query (e.g. by period).": "[PubMed] %s: %s kết quả; E-utilities chỉ trả 9.999 bản ghi đầu - hãy chia chuỗi (ví dụ theo giai đoạn).",
+ "`imports` must be a named list (database: {label, date, files}).": "`imports` phải là danh sách có tên (cơ sở dữ liệu: {label, date, files}).",
+ "Import names cannot be built-in sources: %s.": "Tên nguồn nhập không được trùng nguồn có sẵn: %s.",
+ "imports$%s$files must map search names to files.": "imports$%s$files phải gán tên chuỗi tìm kiếm với tệp.",
+ "imports$%s: unknown search(es) %s.": "imports$%s: không có chuỗi tìm kiếm %s.",
+ "imports$%s needs `date` (the date of the export).": "imports$%s cần `date` (ngày xuất dữ liệu).",
+ "Import file not found: %s": "Không thấy tệp nhập: %s",
+ "%s: no title column (title, TI, Article Title, Document Title).": "%s: không có cột tiêu đề (title, TI, Article Title, Document Title).",
+ "%s: unsupported format (use .ris, .bib or .csv).": "%s: định dạng không hỗ trợ (dùng .ris, .bib hoặc .csv).",
+ "No intersection searches in this project.": "Dự án không có chuỗi tìm kiếm giao.",
+ "Exported %d records to %s.": "Đã xuất %d bản ghi ra %s.",
+ "  %d records carry metadata from Web of Science, Scopus or imported files: for your own reference manager only (provider terms).": "  %d bản ghi mang siêu dữ liệu của Web of Science, Scopus hoặc tệp nhập: chỉ dùng trong phần mềm quản lý tài liệu của riêng anh/chị (điều khoản nhà cung cấp)."
 }

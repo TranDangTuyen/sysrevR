@@ -63,10 +63,10 @@ sr_checklist <- function(cfg, counts = NULL, m = NULL, type = c("map", "review")
   K <- stats::setNames(counts$n, counts$key)
   k <- function(x) if (x %in% names(K)) fmt_int(K[[x]]) else "0"
   kn <- function(x) if (x %in% names(K)) as.numeric(K[[x]]) else 0
-  dbs <- intersect(SOURCES, cfg$sources)
+  dbs <- all_sources(cfg)
   dates <- unlist(meta$retrieved_by %||% list())
-  db_txt <- paste(vapply(dbs, function(s) if (!is.null(dates[s]) && !is.na(dates[s])) sprintf("%s (%s)", SOURCE_LABEL[[s]], dates[[s]])
-                         else SOURCE_LABEL[[s]], ""), collapse = ", ")
+  db_txt <- paste(vapply(dbs, function(s) if (!is.null(dates[s]) && !is.na(dates[s])) sprintf("%s (%s)", src_label(s), dates[[s]])
+                         else src_label(s), ""), collapse = ", ")
   has_x <- "screened_x" %in% names(K)
   ver <- meta$sysrevR %||% as.character(utils::packageVersion("sysrevR"))
   mp <- cfg$merge
@@ -78,8 +78,12 @@ sr_checklist <- function(cfg, counts = NULL, m = NULL, type = c("map", "review")
                                substr(cfg$from_date, 1, 4), if (!is.null(cfg$to_date)) paste0(" to ", cfg$to_date) else " to the search date"),
                        if (has_x) sprintf(" Intersection searches: %s. An intersection record is kept when its title matches the declared inclusion rule and not the exclusion rule (excluded as '%s' or '%s'), unless a hand decision is listed in the overrides file.",
                                           paste(cfg$doc_types$intersection, collapse = ", "), cfg$screening$include_label, cfg$screening$exclude_label) else "")
-  txt[["6"]] <- sprintf("%d database%s searched through %s APIs: %s. No register, website, organisation or citation search.",
-                        length(dbs), if (length(dbs) > 1) "s" else "", if (length(dbs) > 1) "their" else "its", db_txt)
+  api <- intersect(dbs, SOURCES); imp <- setdiff(dbs, SOURCES)
+  txt[["6"]] <- paste0(sprintf("%d database%s searched", length(dbs), if (length(dbs) > 1) "s" else ""),
+                       if (length(api)) sprintf(" through %s APIs", if (length(api) > 1) "their" else "its") else "",
+                       if (length(imp)) sprintf(" (%s through the database interface, records exported to files)",
+                                                paste(src_label(imp), collapse = ", ")) else "",
+                       sprintf(": %s. No register, website, organisation or citation search.", db_txt))
   txt[["7"]] <- sprintf("Full strings of the %d searches (the core boolean string is identical across databases; only field and filter syntax differ), as sent to each database, with dates and hits: search-string table and REPORT.md (sysrevR %s).",
                         length(unique(cfg$searches$qid)), ver)
   if (has_x) {
@@ -97,7 +101,7 @@ sr_checklist <- function(cfg, counts = NULL, m = NULL, type = c("map", "review")
                         ver, mp$enrich_title_similarity)
   txt[["13b"]] <- sprintf("De-duplication within each database by record identifier (%s duplicates), then across databases by DOI and, without a DOI, by normalised title (>= %d characters) and publication year (+/- %d) (%s duplicates); %s merged records without an OpenAlex work were not retrieved.",
                           k("dup_within"), mp$title_min_chars, mp$year_tolerance, k("dup_across"), k("not_retrieved"))
-  hb <- paste(vapply(dbs, function(s) sprintf("%s %s", SOURCE_SHORT[[s]], k(paste0("hits_b_", s))), ""), collapse = ", ")
+  hb <- paste(vapply(dbs, function(s) sprintf("%s %s", src_short(s), k(paste0("hits_b_", s))), ""), collapse = ", ")
   txt[["16a"]] <- paste0(sprintf("Block searches: %s records (%s); %s duplicates removed (%s within, %s across databases); %s unique records; %s not retrieved; %s analysed.",
                                  k("hits_blocks"), hb, k("dup_total"), k("dup_within"), k("dup_across"), k("union"), k("not_retrieved"), k("corpus")),
                          if (has_x) sprintf(" Intersection searches: %s hits; %s duplicates; %s screened; %s excluded; %s included.",
@@ -112,7 +116,8 @@ sr_checklist <- function(cfg, counts = NULL, m = NULL, type = c("map", "review")
                          "; block records are not screened for relevance.")
   txt[["27"]] <- paste0("Search design (sysrev.yml), record identifiers, screening decisions, counts and code are available ",
                         A("where: repository or on request"), ". OpenAlex metadata are released under CC0",
-                        if (any(c("wos", "scopus") %in% dbs)) "; Web of Science and Scopus records cannot be redistributed under the providers' terms." else ".")
+                        if (any(c("wos", "scopus") %in% dbs)) "; Web of Science and Scopus records cannot be redistributed under the providers' terms." else ".",
+                        if (length(setdiff(dbs, SOURCES))) " Records exported from other database interfaces are subject to those providers' terms." else "")
   txt[["24b"]] <- paste0("The search design is declared in sysrev.yml (archived with the paper); ", A("date it was fixed, and any protocol"), ".")
   txt[["24c"]] <- A("amendments to the search design after retrieval, with dates and reasons; or 'None'")
   ulog <- update_paths(cfg)$log

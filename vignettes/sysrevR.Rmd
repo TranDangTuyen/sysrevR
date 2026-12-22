@@ -172,7 +172,36 @@ u$new_records
 w <- sr_screen_sheet(u$screening, cfg, ids = u$new_intersection$id)
 ```
 
-## 10. One command
+## 10. PubMed, other databases and reference managers
+
+PubMed is a fourth searchable source: add `pubmed` to `sources:`; every term of the core string is
+tagged `[tiab]` and the document types become publication types. Databases without an API (EBSCOhost,
+ProQuest, Dimensions...) enter the same flow through export files declared in `imports:`, one file per
+search; `sr_import()` shows what will be read:
+
+```{r import}
+ris <- file.path(dirname(f), "ebsco_B1.ris")
+writeLines(c("TY  - JOUR", "TI  - Investor sentiment and stock returns: a simple index", "PY  - 2006",
+             "DO  - 10.5555/ex.201", "ER  - "), ris)
+sr_import(ris, "ebsco")
+```
+
+```yaml
+imports:
+  ebsco:
+    label: EBSCOhost Business Source Complete
+    date: 2027-01-15          # date of the export
+    files: {B1_cpt: ebsco_B1.ris}
+```
+
+Record sets go to reference managers with `sr_export()`:
+
+```{r export}
+out <- sr_export(cfg, "corpus", "ris", m = m)
+head(readLines(out), 9)
+```
+
+## 11. One command
 
 `sr_run("sysrev.yml")` chains every step: search, merge, screening, bibliometric description
 (with 'bibliometrix'), PRISMA counts and diagram, figures (with 'ggplot2'), LaTeX macros and tables,

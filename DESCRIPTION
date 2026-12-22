@@ -1,7 +1,7 @@
 Package: sysrevR
 Type: Package
 Title: Multi-Database Searches, Deduplication and 'PRISMA 2020' Flows
-Version: 0.4.0
+Version: 1.0.0
 Authors@R: c(
     person("Dinh Khoi", "Phan", role = c("aut", "ths"),
            email = "pdkhoi@ctu.edu.vn",
@@ -11,7 +11,9 @@ Authors@R: c(
            comment = c(ORCID = "0009-0000-1493-067X")),
     person("Can Tho University", role = c("cph", "fnd")))
 Description: Runs the same boolean searches, fixed in advance, in 'OpenAlex',
-    'Web of Science' (Starter API) and 'Scopus' (Search API), keeps a local
+    'Web of Science' (Starter API), 'Scopus' (Search API) and 'PubMed'
+    ('E-utilities'), reads records exported from other databases ('RIS',
+    'BibTeX', CSV), keeps a local
     cache that continues where a quota stopped and respects each provider's
     rate limits, merges the results with documented deduplication rules
     (identifier, DOI, then normalised title and year), links every merged
@@ -27,8 +29,8 @@ Description: Runs the same boolean searches, fixed in advance, in 'OpenAlex',
     A 'LaTeX' or 'Word' manuscript can be checked against its reference
     list, against the most cited works of the corpus and against its
     co-citation clusters; the 'PRISMA 2020' checklist is filled in from the
-    counts of the run, and the searches can be updated later with the same
-    design.
+    counts of the run, the searches can be updated later with the same
+    design, and record sets can be exported to reference managers.
 License: MIT + file LICENSE
 URL: https://github.com/TranDangTuyen/sysrevR
 BugReports: https://github.com/TranDangTuyen/sysrevR/issues

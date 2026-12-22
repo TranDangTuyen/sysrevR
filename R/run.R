@@ -82,16 +82,16 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
 sr_report <- function(cfg, m, counts) {
   K <- stats::setNames(counts$n, counts$key); k <- function(x) if (x %in% names(K)) fmt_int(K[[x]]) else "-"
   q <- m$meta$queries
-  dbs <- intersect(SOURCES, names(m$meta$sources))
+  dbs <- src_order(names(m$meta$sources))
   L <- c(sprintf("# %s - sysrevR %s", cfg$project, m$meta$sysrevR), "",
          sprintf("Sources: %s. Publication years from %s. Merged on %s.", paste(unlist(m$meta$sources), collapse = ", "),
                  substr(cfg$from_date, 1, 4), m$meta$merged_on), "",
          "## Search strings as sent (PRISMA 2020 item 7)", "",
          "| Source | Query | Date | Records |", "|---|---|---|---:|",
-         sprintf("| %s | `%s` | %s | %s |", SOURCE_SHORT[q$db], gsub("|", "\\|", q$sent, fixed = TRUE), q$date, fmt_int(q$retrieved)), "",
+         sprintf("| %s | `%s` | %s | %s |", src_short(q$db), gsub("|", "\\|", q$sent, fixed = TRUE), q$date, fmt_int(q$retrieved)), "",
          "## Flow (PRISMA 2020)", "",
          sprintf("- Block searches: %s records (%s)", k("hits_blocks"),
-                 paste(sprintf("%s %s", SOURCE_SHORT[dbs], vapply(dbs, function(s) k(paste0("hits_b_", s)), "")), collapse = ", ")),
+                 paste(sprintf("%s %s", src_short(dbs), vapply(dbs, function(s) k(paste0("hits_b_", s)), "")), collapse = ", ")),
          sprintf("- Duplicates removed: %s (%s within, %s across databases)", k("dup_total"), k("dup_within"), k("dup_across")),
          sprintf("- Unique records: %s; without an OpenAlex record: %s; corpus: %s", k("union"), k("not_retrieved"), k("corpus")),
          sprintf("- Linked to OpenAlex by rule a (already in OpenAlex) %s, b (DOI) %s, c (title) %s",

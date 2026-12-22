@@ -4,6 +4,7 @@
 #   OpenAlex  id = W number, doi, title (or display_name), publication_year, primary source, type, cited_by_count
 #   WoS       uid, identifiers$doi, title, source$publishYear, source$sourceTitle, types, citations[db = WOS]
 #   Scopus    eid, prism:doi, dc:title, year of prism:coverDate, prism:publicationName, subtypeDescription, citedby-count
+#   PubMed    uid (PMID), articleids[doi], title, year of sortpubdate, fulljournalname, pubtype (no citation counts)
 
 chr1 <- function(x) { v <- nz(x); if (is.na(v)) NA_character_ else as.character(v) }
 
@@ -21,7 +22,14 @@ norm_records <- function(recs, db) {
     scopus = function(h) list(chr1(h$eid), clean_doi(chr1(h$`prism:doi`)), chr1(h$`dc:title`),
                               suppressWarnings(as.integer(substr(chr1(h$`prism:coverDate`), 1, 4))),
                               chr1(h$`prism:publicationName`), chr1(h$subtypeDescription),
-                              suppressWarnings(as.numeric(nz(h$`citedby-count`)))))
+                              suppressWarnings(as.numeric(nz(h$`citedby-count`)))),
+    pubmed = function(h) {
+      doi <- NA_character_
+      for (a in h$articleids %||% list()) if (identical(a$idtype, "doi")) { doi <- a$value; break }
+      list(chr1(h$uid), clean_doi(doi), sub("\\.$", "", chr1(h$title)),
+           suppressWarnings(as.integer(substr(chr1(h$sortpubdate %||% h$pubdate), 1, 4))),
+           chr1(h$fulljournalname %||% h$source), paste(unlist(h$pubtype), collapse = "; "), NA_real_)
+    })
   v <- lapply(recs, f)
   col <- function(i, type) vapply(v, function(r) { x <- r[[i]]; if (is.null(x) || !length(x)) type[NA_integer_] else x }, type)
   data.frame(db = db, id_db = col(1, NA_character_), doi = col(2, NA_character_), title = col(3, NA_character_),
@@ -48,12 +56,12 @@ sr_records <- function(cfg, sources = cfg$sources, allow_incomplete = FALSE) {
     r <- cfg$searches[i, ]; f <- state_file(cfg, s, r$qid)
     if (!file.exists(f)) {
       if (allow_incomplete) next
-      sr_abort("%s %s has not been downloaded yet (run sr_search()).", SOURCE_SHORT[[s]], r$qid)
+      sr_abort("%s %s has not been downloaded yet (run sr_search()).", src_short(s), r$qid)
     }
     st <- readRDS(f)
     if (!isTRUE(st$done) && !allow_incomplete)
       sr_abort("%s %s is incomplete (%d/%s): run sr_search() again when the quota resets.",
-               SOURCE_SHORT[[s]], r$qid, n_got(st), st$total)
+               src_short(s), r$qid, n_got(st), st$total)
     d <- norm_records(st$records, s)
     if (!is.null(d)) {
       d <- d[!is.na(d$id_db), ]
@@ -67,6 +75,24 @@ sr_records <- function(cfg, sources = cfg$sources, allow_incomplete = FALSE) {
                                                truncated = isTRUE(st$truncated), stringsAsFactors = FALSE)
     if (s == "openalex" && r$role == "block")
       for (w in st$records) { W <- W_of(chr1(w$id)); if (!is.na(W) && is.null(works[[W]])) works[[W]] <- w }
+  }
+  for (n in names(cfg$imports)) {                       # records exported from other databases
+    im <- cfg$imports[[n]]
+    for (srch in names(im$files)) {
+      f <- im$files[[srch]]
+      if (!file.exists(f)) sr_abort("Import file not found: %s", f)
+      d <- read_import_file(f, n)
+      r <- cfg$searches[cfg$searches$search == srch, , drop = FALSE][1, ]
+      if (!is.null(d) && nrow(d)) {
+        d$search <- srch; d$role <- r$role; d$qid <- r$qid
+        long[[length(long) + 1]] <- d
+      }
+      k <- if (is.null(d)) 0L else nrow(d)
+      hits[[length(hits) + 1]] <- data.frame(db = n, qid = r$qid, search = srch, role = r$role, n = k, stringsAsFactors = FALSE)
+      states[[length(states) + 1]] <- data.frame(db = n, qid = r$qid, search = srch, role = r$role,
+                                                 sent = paste0("imported from ", basename(f)), date = im$date, total = k,
+                                                 retrieved = k, truncated = FALSE, stringsAsFactors = FALSE)
+    }
   }
   list(long = do.call(rbind, long), hits = do.call(rbind, hits), states = do.call(rbind, states), works = works)
 }

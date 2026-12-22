@@ -5,12 +5,12 @@
 # Keys are never printed, written to logs, or put in URLs other than OpenAlex's own `api_key` parameter.
 
 .sr_keys <- data.frame(
-  name = c("openalex", "openalex_mailto", "wos", "scopus", "scopus_insttoken"),
-  var = c("OPENALEX_API_KEY", "OPENALEX_MAILTO", "WOS_API_KEY", "ELSEVIER_API_KEY", "ELSEVIER_INSTTOKEN"),
-  source = c("openalex", "openalex", "wos", "scopus", "scopus"),
-  required = c(FALSE, FALSE, TRUE, TRUE, FALSE),
+  name = c("openalex", "openalex_mailto", "wos", "scopus", "scopus_insttoken", "pubmed"),
+  var = c("OPENALEX_API_KEY", "OPENALEX_MAILTO", "WOS_API_KEY", "ELSEVIER_API_KEY", "ELSEVIER_INSTTOKEN", "NCBI_API_KEY"),
+  source = c("openalex", "openalex", "wos", "scopus", "scopus", "pubmed"),
+  required = c(FALSE, FALSE, TRUE, TRUE, FALSE, FALSE),
   label = c("OpenAlex API key", "OpenAlex contact e-mail (polite pool)", "Web of Science Starter API key",
-            "Elsevier (Scopus) API key", "Elsevier institutional token"),
+            "Elsevier (Scopus) API key", "Elsevier institutional token", "NCBI (PubMed) API key"),
   stringsAsFactors = FALSE)
 
 KEYRING_SERVICE <- "sysrevR"
@@ -55,7 +55,7 @@ key_lookup <- function(var, start = getwd()) {
 #' Get an API key (internal use by the search functions)
 #'
 #' Returns the key as a string, or `""` when it is not set. The value is never printed.
-#' @param name One of `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`
+#' @param name One of `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`, `"pubmed"`
 #'   (or the environment-variable name, e.g. `"ELSEVIER_API_KEY"`).
 #' @param start Folder from which a `.env` file is searched upwards.
 #' @return A character string (invisible).
@@ -74,7 +74,7 @@ sr_get_key <- function(name, start = getwd()) invisible(key_lookup(key_var(name)
 #' @details Nothing is written unless the user calls this function. With `store = "renviron"` the user's
 #'   `~/.Renviron` is modified (one `NAME=value` line per key, file permissions 600); remove the line to undo.
 #'   With the keyring, delete the entry with `keyring::key_delete("sysrevR", "<NAME>")`.
-#' @param name Which key: `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`.
+#' @param name Which key: `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`, `"pubmed"`.
 #' @param value The key. Leave `NULL` to be asked interactively (recommended: the key then does not end
 #'   up in your R history).
 #' @param store `"keyring"` (default when available) or `"renviron"`.
@@ -165,6 +165,7 @@ sr_import_keys <- function(file, store = c("keyring", "renviron")) {
     if (grepl("scopus|elsevier", t)) return("scopus")
     if (grepl("openalex", t)) return("openalex")
     if (grepl("\\bwos\\b|web of science|clarivate", t)) return("wos")
+    if (grepl("ncbi|pubmed|entrez", t)) return("pubmed")
     NA_character_
   }
   from_name <- {

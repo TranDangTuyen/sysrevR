@@ -11,3 +11,11 @@
 ^CRAN-SUBMISSION$
 ^doc$
 ^Meta$
+^README_vi\.md$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^codemeta\.json$
+^paper$
+^CODE_OF_CONDUCT\.md$
+^CONTRIBUTING\.md$

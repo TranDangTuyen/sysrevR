@@ -1,0 +1,27 @@
+url: https://trandangtuyen.github.io/sysrevR/
+template:
+  bootstrap: 5
+navbar:
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+articles:
+  - title: Guides
+    contents:
+      - sysrevR
+      - sysrevR-vi
+reference:
+  - title: Project and keys
+    contents: [sr_init, sr_config, sr_example, sr_set_key, sr_get_key, sr_key_status, sr_import_keys, sr_check_keys]
+  - title: Searching and importing
+    contents: [sr_search, sr_progress, sr_translate, sr_records, sr_import, sr_update]
+  - title: Merging, screening and PRISMA 2020
+    contents: [sr_merge, sr_screen, sr_screen_sheet, sr_screen_agreement, sr_screen_apply, sr_prisma, sr_checklist]
+  - title: Bibliometrics, figures and LaTeX
+    contents: [sr_biblio, sr_figures, sr_latex, sr_cocitation]
+  - title: Manuscript checks
+    contents: [sr_audit, sr_coverage]
+  - title: Running and exporting
+    contents: [sr_run, sr_report, sr_export]
+  - title: Package
+    contents: [sysrevR-package]

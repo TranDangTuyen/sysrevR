@@ -1,3 +1,33 @@
+# sysrevR 1.0.0 (2026-12-24)
+
+First stable release: the functions, arguments and output files documented below are the public interface;
+later 1.x versions keep them compatible.
+
+* **PubMed** is a fourth searchable source (`sources: [..., pubmed]`): NCBI E-utilities with the History
+  server (ESearch + ESummary JSON, 500 records per request), every term of the core string tagged `[tiab]`,
+  document types as publication types `[pt]`, the period as a `[dp]` range; optional NCBI key
+  (`sr_set_key("pubmed")`, 10 instead of 3 requests per second); queries above 9,999 hits are flagged.
+* **Imports** (`imports:` in sysrev.yml, `sr_import()`): records exported from any other database (RIS,
+  BibTeX, CSV; one file per search, with the database label and export date) are merged, de-duplicated,
+  linked to OpenAlex and counted in the PRISMA flow, the checklist and the LaTeX tables as further databases.
+* **Exports** (`sr_export()`): the corpus, the included, excluded or screened intersection records, or the
+  records not retrieved, to RIS (Zotero, EndNote, Mendeley), BibTeX or CSV, with OpenAlex metadata
+  (authors, journal, volume, pages, DOI, abstract, keywords) where available.
+* Source handling is generic (`src_label()`, `src_order()`): labels, tables, figures and macros cover
+  built-in and imported databases alike.
+* Tests: the four web APIs are exercised offline with mocked responses (`httr2::local_mocked_responses()`);
+  imports and exports have their own tests.
+* Documentation: English README (Vietnamese in README_vi.md), pkgdown site configuration and workflow,
+  CONTRIBUTING, codemeta.json, an upgrade guide; JOSS paper draft in `paper/` (not part of the package).
+
+## Upgrading from 0.2.x - 0.4.x
+
+* Install from GitHub: `remotes::install_github("TranDangTuyen/sysrevR")` (after a restart of R).
+* Existing projects keep working: sysrev.yml, the cache and stored keys are unchanged; new sections are optional.
+* `sr_run()` runs more steps by default (audit and coverage when `manuscripts:` is present, co-citation
+  clusters, checklist). For the 0.2 behaviour: `sr_run(path, steps = c("biblio", "figures", "latex"))`.
+* The output folder of a project with `imports:` is named after all its databases (e.g. `openalex_wos_scopus_ebsco`).
+
 # sysrevR 0.4.0 (development, 2026-12-24)
 
 * Word manuscripts: `sr_audit()` and `sr_coverage()` read .docx files (package 'xml2', in Suggests). Citations

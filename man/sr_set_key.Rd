@@ -7,7 +7,7 @@
 sr_set_key(name, value = NULL, store = c("keyring", "renviron"))
 }
 \arguments{
-\item{name}{Which key: `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`.}
+\item{name}{Which key: `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`, `"pubmed"`.}
 
 \item{value}{The key. Leave `NULL` to be asked interactively (recommended: the key then does not end
 up in your R history).}

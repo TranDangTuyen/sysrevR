@@ -7,7 +7,7 @@
 sr_get_key(name, start = getwd())
 }
 \arguments{
-\item{name}{One of `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`
+\item{name}{One of `"openalex"`, `"openalex_mailto"`, `"wos"`, `"scopus"`, `"scopus_insttoken"`, `"pubmed"`
 (or the environment-variable name, e.g. `"ELSEVIER_API_KEY"`).}
 
 \item{start}{Folder from which a `.env` file is searched upwards.}

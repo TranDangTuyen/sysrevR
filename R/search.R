@@ -1,4 +1,4 @@
-# Searching OpenAlex, Web of Science (Starter API) and Scopus (Search API).
+# Searching OpenAlex, Web of Science (Starter API), Scopus (Search API) and PubMed (E-utilities).
 # Every query keeps a resumable state file  <cache_dir>/<source>/<qid>.rds  saved after each page, so a
 # daily or weekly quota only pauses the download: running sr_search() again continues where it stopped.
 # A finished query is never requested again unless refresh = TRUE.
@@ -130,7 +130,53 @@ search_scopus_one <- function(cfg, st) {
   st
 }
 
-SEARCHERS <- list(openalex = search_openalex_one, wos = search_wos_one, scopus = search_scopus_one)
+# ---- PubMed (NCBI E-utilities) -------------------------------------------------------------------
+# ESearch posts the result set on the History server (usehistory=y); ESummary (JSON) then pages through it,
+# 500 records per request. Without an NCBI key E-utilities allow 3 requests per second, with one 10.
+# ESearch can address only the first 9,999 PubMed records of a query: larger sets are flagged as
+# truncated (split the query, e.g. by period). A History session expires after some hours; the download
+# then restarts the session and continues at the next record.
+pubmed_tail <- function() { k <- sr_get_key("pubmed"); paste0("&tool=sysrevR", if (nzchar(k)) paste0("&api_key=", enc(k)) else "") }
+PUBMED_MAX <- 9999L
+
+search_pubmed_one <- function(cfg, st) {
+  f <- state_file(cfg, "pubmed", st$qid)
+  base <- "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/"
+  tail <- pubmed_tail()
+  pause <- if (nzchar(sr_get_key("pubmed"))) 0.12 else 0.35
+  repeat {
+    if (is.null(st$webenv) || is.na(st$webenv)) {
+      res <- http_get_json(paste0(base, "esearch.fcgi?db=pubmed&retmode=json&usehistory=y&retmax=0&term=", enc(st$sent), tail),
+                           label = paste0("[PubMed ", st$qid, "]"))
+      es <- res$esearchresult
+      if (!is.null(es$ERROR)) stop(sr_http_error(paste0("[PubMed ", st$qid, "]"), 400, es$ERROR))
+      st$total <- as.integer(es$count %||% 0L); st$webenv <- es$webenv %||% NA_character_; st$query_key <- es$querykey %||% "1"
+      if (st$total > PUBMED_MAX && !isTRUE(st$truncated)) {
+        warning(sprintf(tr("[PubMed] %s: %s hits; E-utilities return only the first 9,999 - split the query (e.g. by period)."),
+                        st$qid, fmt_int(st$total)), call. = FALSE)
+        st$truncated <- TRUE
+      }
+      saveRDS(st, f); Sys.sleep(pause)
+    }
+    lim <- min(st$total, PUBMED_MAX)
+    if (length(st$records) >= lim) { st$done <- TRUE; st$webenv <- NA_character_; saveRDS(st, f); break }
+    u <- paste0(base, "esummary.fcgi?db=pubmed&retmode=json&query_key=", st$query_key, "&WebEnv=", enc(st$webenv),
+                "&retstart=", length(st$records), "&retmax=", min(500L, lim - length(st$records)), tail)
+    res <- http_get_json(u, label = paste0("[PubMed ", st$qid, "]"))
+    r <- res$result
+    if (is.null(r)) {                                   # expired or unknown History session: start again
+      st$webenv <- NA_character_; saveRDS(st, f); Sys.sleep(pause); next
+    }
+    got <- lapply(unlist(r$uids), function(id) r[[id]])
+    if (!length(got)) { st$done <- TRUE; st$webenv <- NA_character_; saveRDS(st, f); break }
+    st$records <- c(st$records, got); st$page <- st$page + 1L
+    saveRDS(st, f)
+    Sys.sleep(pause)
+  }
+  st
+}
+
+SEARCHERS <- list(openalex = search_openalex_one, wos = search_wos_one, scopus = search_scopus_one, pubmed = search_pubmed_one)
 
 # ---- key check -----------------------------------------------------------------------------------
 #' Check the API keys with one request per source
@@ -163,6 +209,7 @@ sr_check_keys <- function(cfg, print = TRUE) {
       wos = { k <- sr_get_key("wos"); if (!nzchar(k)) -1L else
         http_status("https://api.clarivate.com/apis/wos-starter/v1/documents?db=WOS&q=TS%3D(%22loss%20aversion%22)&limit=1",
                     c(`X-ApiKey` = k, Accept = "application/json")) },
+      pubmed = http_status(paste0("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmax=0&term=asthma", pubmed_tail())),
       scopus = { k <- sr_get_key("scopus"); t <- sr_get_key("scopus_insttoken")
         hd <- c(`X-ELS-APIKey` = k, Accept = "application/json"); if (nzchar(t)) hd <- c(hd, `X-ELS-Insttoken` = t)
         if (!nzchar(k)) -1L else
@@ -222,7 +269,7 @@ sr_progress <- function(cfg, sources = SOURCES) {
 sr_search <- function(cfg, sources = cfg$sources, refresh = FALSE, check_keys = TRUE) {
   stopifnot(inherits(cfg, "sr_config"))
   sr_dirs(cfg)
-  sources <- intersect(c("openalex", "scopus", "wos"), sources)   # Scopus before WoS (weekly vs daily quota)
+  sources <- intersect(c("openalex", "pubmed", "scopus", "wos"), sources)   # Scopus before WoS (weekly vs daily quota)
   skip <- character(0)
   if (check_keys) {
     say("Key check (one request per source):")
@@ -235,28 +282,28 @@ sr_search <- function(cfg, sources = cfg$sources, refresh = FALSE, check_keys = 
   }
   for (s in sources) {
     if (s %in% skip) {
-      say("!! %s: skipped today (see the key check); downloaded data are kept.", SOURCE_SHORT[[s]]); next
+      say("!! %s: skipped today (see the key check); downloaded data are kept.", src_short(s)); next
     }
     rf <- isTRUE(refresh) || s %in% refresh
-    say("%s - %d queries", SOURCE_LABEL[[s]], nrow(cfg$searches))
+    say("%s - %d queries", src_label(s), nrow(cfg$searches))
     for (i in seq_len(nrow(cfg$searches))) {
       row <- cfg$searches[i, ]
       st <- load_state(cfg, s, row, refresh = rf)
       if (isTRUE(st$done)) {
-        say("  [%s] %-16s %d/%s (%s)", SOURCE_SHORT[[s]], row$qid, n_got(st), st$total, st$date)
+        say("  [%s] %-16s %d/%s (%s)", src_short(s), row$qid, n_got(st), st$total, st$date)
         next
       }
       res <- tryCatch(SEARCHERS[[s]](cfg, st), error = function(e) e)
       if (!inherits(res, "error")) {
-        say("  [%s] %-16s %d/%d", SOURCE_SHORT[[s]], row$qid, n_got(res), res$total)
+        say("  [%s] %-16s %d/%d", src_short(s), row$qid, n_got(res), res$total)
         next
       }
       message("  !! ", conditionMessage(res))
       if (inherits(res, "sr_quota_error")) {
-        say("  !! %s: quota used up (day/week). Progress saved - run again when the quota resets.", SOURCE_SHORT[[s]]); break
+        say("  !! %s: quota used up (day/week). Progress saved - run again when the quota resets.", src_short(s)); break
       }
       if (inherits(res, "sr_http_error") && isTRUE(res$status %in% c(401, 403))) {
-        say("  !! %s: access refused - see sr_check_keys().", SOURCE_SHORT[[s]]); break
+        say("  !! %s: access refused - see sr_check_keys().", src_short(s)); break
       }
     }
   }
@@ -271,7 +318,7 @@ sr_search <- function(cfg, sources = cfg$sources, refresh = FALSE, check_keys = 
   }
   for (s in unique(pr$source)) {
     p <- pr[pr$source == s, ]
-    say("%s: %d/%d queries done; %s records%s", SOURCE_SHORT[[s]], sum(p$done), nrow(p),
+    say("%s: %d/%d queries done; %s records%s", src_short(s), sum(p$done), nrow(p),
         fmt_int(sum(p$retrieved)),
         if (all(p$done)) "" else paste0(tr(" - NOT FINISHED: "), paste(p$qid[!p$done], collapse = ", ")))
   }

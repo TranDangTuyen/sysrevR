@@ -22,7 +22,7 @@ sr_prisma <- function(m, cfg, screening = NULL, analysed = NULL, draw = TRUE) {
   d <- sr_dirs(cfg)
   K0 <- stats::setNames(m$flow$n, m$flow$key)
   k0 <- function(k) if (k %in% names(K0)) K0[[k]] else 0
-  dbs <- intersect(SOURCES, names(m$meta$sources))
+  dbs <- src_order(names(m$meta$sources))
   has_x <- length(cfg$intersections) > 0 && !is.null(m$intersections)
   if (has_x && is.null(screening)) screening <- sr_screen(m, cfg)
   n_got <- k0("retrieved")
@@ -80,11 +80,11 @@ prisma_draw <- function(cfg, m, kk, dbs, has_x, out) {
     if (!is.null(url)) tpl$url[i] <<- url
   }
   nB <- sum(cfg$searches$role == "block")
-  per_db <- function(pre) paste(sprintf("%s, %s", SOURCE_LABEL[dbs], vapply(dbs, function(s) kk(paste0(pre, s)), 0)), collapse = "; ")
+  per_db <- function(pre) paste(sprintf("%s, %s", src_label(dbs), vapply(dbs, function(s) kk(paste0(pre, s)), 0)), collapse = "; ")
   set("newstud", col = "box", text = "Block searches: analysed corpus",
       tip = sprintf("%d searches in each of %d databases", nB, length(dbs)))
   set("database_results", n = kk("hits_blocks"), text = sprintf("%d databases, %d block searches each", length(dbs), nB),
-      tip = paste("Retrieved:", paste(sprintf("%s %s", SOURCE_SHORT[dbs], unlist(m$meta$retrieved_by[dbs])), collapse = "; ")),
+      tip = paste("Retrieved:", paste(sprintf("%s %s", src_short(dbs), unlist(m$meta$retrieved_by[dbs])), collapse = "; ")),
       url = "../merge/flow.csv")
   set("database_specific_results", n = per_db("hits_b_"))
   set("register_results", n = NA)
@@ -104,7 +104,7 @@ prisma_draw <- function(cfg, m, kk, dbs, has_x, out) {
   if (has_x) {
     xs <- cfg$intersections
     lab <- function(q) cfg$labels[[q]]
-    xq <- function(q) paste(sprintf("%s %s", SOURCE_SHORT[dbs], vapply(dbs, function(s) kk(paste0("hits_", q, "_", s)), 0)), collapse = ", ")
+    xq <- function(q) paste(sprintf("%s %s", src_short(dbs), vapply(dbs, function(s) kk(paste0("hits_", q, "_", s)), 0)), collapse = ", ")
     nx <- function(qs) sum(vapply(qs, function(q) sum(vapply(dbs, function(s) kk(paste0("hits_", q, "_", s)), 0)), 0))
     boxes <- list(xs[1], if (length(xs) >= 2) xs[2], if (length(xs) >= 3) xs[-(1:2)])
     keys <- c("website_results", "organisation_results", "citations_results")

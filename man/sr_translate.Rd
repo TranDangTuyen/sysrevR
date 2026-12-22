@@ -6,7 +6,7 @@
 \usage{
 sr_translate(
   query,
-  source = c("openalex", "wos", "scopus"),
+  source = c("openalex", "wos", "scopus", "pubmed"),
   cfg,
   role = c("block", "intersection")
 )
@@ -14,15 +14,16 @@ sr_translate(
 \arguments{
 \item{query}{Core boolean string as written in sysrev.yml.}
 
-\item{source}{`"openalex"`, `"wos"` or `"scopus"`.}
+\item{source}{`"openalex"`, `"wos"`, `"scopus"` or `"pubmed"`.}
 
 \item{cfg}{An `sr_config` (for document types and dates).}
 
 \item{role}{`"block"` or `"intersection"` (selects the document types).}
 }
 \value{
-For WoS and Scopus the query string sent to the API; for OpenAlex the value of the `filter`
-  parameter (before URL encoding).
+For WoS, Scopus and PubMed the query string sent to the API; for OpenAlex the value of the
+  `filter` parameter (before URL encoding). PubMed: every term is tagged `[tiab]`, document types
+  become publication types `[pt]` and the period a `[dp]` range.
 }
 \description{
 Translate a core boolean query into the syntax of one database
@@ -31,4 +32,5 @@ Translate a core boolean query into the syntax of one database
 cfg <- sr_config(system.file("templates", "sysrev_en.yml", package = "sysrevR"))
 sr_translate('"loss aversion" AND portfolio', "scopus", cfg)
 sr_translate('"loss aversion" AND portfolio', "wos", cfg)
+sr_translate('"loss aversion" AND (portfolio OR "stock returns")', "pubmed", cfg)
 }

@@ -108,7 +108,7 @@ sr_merge <- function(cfg, records = NULL, write = TRUE) {
   R <- records %||% sr_records(cfg)
   if (is.null(R$long) || !any(R$long$role == "block"))
     sr_abort("No block records to merge.")
-  dbs <- intersect(SOURCES, cfg$sources)
+  dbs <- all_sources(cfg)
   mp <- cfg$merge
   BL <- R$long[R$long$role == "block", , drop = FALSE]
   XL <- R$long[R$long$role == "intersection", , drop = FALSE]
@@ -151,7 +151,7 @@ sr_merge <- function(cfg, records = NULL, write = TRUE) {
     key = U2$key[vapply(kx, `[`, 0L, 1)],
     W = vapply(kx, function(i) first_non_na(U2$W[i]), NA_character_),
     blocks = vapply(kx, function(i) paste(sort(unique(unlist(strsplit(U2$blocks[i], ";")))), collapse = ";"), ""),
-    dbs = vapply(kx, function(i) paste(intersect(SOURCES, unique(U2$db[i])), collapse = ";"), ""),
+    dbs = vapply(kx, function(i) paste(src_order(unique(U2$db[i])), collapse = ";"), ""),
     title = U2$title[vapply(kx, `[`, 0L, 1)], year = U2$year[vapply(kx, `[`, 0L, 1)],
     source = U2$source[vapply(kx, `[`, 0L, 1)],
     doi = vapply(kx, function(i) first_non_na(U2$doi[i]), NA_character_),
@@ -179,7 +179,7 @@ sr_merge <- function(cfg, records = NULL, write = TRUE) {
       if (length(dd)) paste0("doi:", dd[1]) else paste0("ti:", title_key(XU$title[ix[1]]))
     }, "")
     XU$key <- unname(xk[as.character(XU$group)])
-    pri <- c(openalex = 1, wos = 2, scopus = 3)
+    pri <- stats::setNames(seq_along(dbs), dbs)
     XH <- do.call(rbind, lapply(split(XU, XU$key), function(z) {
       z <- z[order(pri[z$db]), , drop = FALSE]
       qs <- sort(unique(unlist(strsplit(z$blocks, ";"))))
@@ -201,8 +201,8 @@ sr_merge <- function(cfg, records = NULL, write = TRUE) {
   }
   fl <- list()
   add <- function(k, n, def) fl[[length(fl) + 1]] <<- data.frame(key = k, n = as.numeric(n), definition = def, stringsAsFactors = FALSE)
-  for (s in dbs) add(paste0("hits_b_", s), hits_b[[s]], sprintf("block-search hits, %s", SOURCE_LABEL[[s]]))
-  for (s in dbs) add(paste0("uniq_b_", s), uniq_db[[s]], sprintf("unique block records within %s", SOURCE_LABEL[[s]]))
+  for (s in dbs) add(paste0("hits_b_", s), hits_b[[s]], sprintf("block-search hits, %s", src_label(s)))
+  for (s in dbs) add(paste0("uniq_b_", s), uniq_db[[s]], sprintf("unique block records within %s", src_label(s)))
   add("hits_blocks", sum(hits_b), "records identified by the block searches, all databases")
   add("dup_within", sum(hits_b) - sum(uniq_db) + same_db,
       "duplicates within a database (same record in several searches, or two IDs of the same work)")
@@ -217,19 +217,19 @@ sr_merge <- function(cfg, records = NULL, write = TRUE) {
   if (!is.null(XH)) {
     hits_x <- vapply(dbs, function(s) hsum(s, "intersection"), 0)
     uniq_x <- table(factor(XU$db, levels = dbs))
-    for (s in dbs) add(paste0("hits_x_", s), hits_x[[s]], sprintf("intersection-search hits, %s", SOURCE_LABEL[[s]]))
-    for (s in dbs) add(paste0("uniq_x_", s), uniq_x[[s]], sprintf("unique intersection records within %s", SOURCE_LABEL[[s]]))
+    for (s in dbs) add(paste0("hits_x_", s), hits_x[[s]], sprintf("intersection-search hits, %s", src_label(s)))
+    for (s in dbs) add(paste0("uniq_x_", s), uniq_x[[s]], sprintf("unique intersection records within %s", src_label(s)))
     add("hits_x", sum(hits_x), "records identified by the intersection searches, all databases")
     add("unique_x", length(unique(XH$id)), "unique intersection records after de-duplication")
   }
   for (q in c(cfg$intersections, cfg$blocks)) for (s in dbs) {
     role <- if (q %in% cfg$blocks) "block" else "intersection"
-    add(paste0("hits_", q, "_", s), hsum(s, role, q), sprintf("hits of %s in %s", q, SOURCE_LABEL[[s]]))
+    add(paste0("hits_", q, "_", s), hsum(s, role, q), sprintf("hits of %s in %s", q, src_label(s)))
   }
   flow <- do.call(rbind, fl)
 
   dates <- tapply(R$states$date, R$states$db, max)
-  meta <- list(project = cfg$project, sources = as.list(SOURCE_LABEL[dbs]), retrieved = max(dates),
+  meta <- list(project = cfg$project, sources = as.list(src_label(dbs)), retrieved = max(dates),
                retrieved_by = as.list(dates[dbs]), from = cfg$from_date, to = cfg$to_date,
                rules = mp, doc_types = cfg$doc_types, queries = R$states,
                sysrevR = as.character(utils::packageVersion("sysrevR")), merged_on = format(Sys.time(), "%Y-%m-%d %H:%M"))

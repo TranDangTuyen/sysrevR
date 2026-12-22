@@ -1,131 +1,119 @@
-# sysrevR (v0.4.0, đang phát triển)
+# sysrevR <img src="https://img.shields.io/badge/version-1.0.0-blue" alt="version 1.0.0"/>
 
-Gói R chạy **cùng một thiết kế tìm kiếm ghi trước** trên OpenAlex, Web of Science (Starter API) và
-Scopus (Search API), gộp kết quả theo quy tắc bỏ trùng công bố trước, nối mọi bản ghi với OpenAlex để
-có siêu dữ liệu đầy đủ, sàng lọc tiêu đề theo quy tắc khai báo + quyết định đọc tay, và xuất **mọi con số
-của sơ đồ PRISMA 2020 nhiều cơ sở dữ liệu** (vẽ bằng gói PRISMA2020).
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/TranDangTuyen/sysrevR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/TranDangTuyen/sysrevR/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
 
-Tác giả: Phan Đình Khôi (ORCID 0000-0001-9097-1043), Trần Đăng Tuyên (người duy trì; ORCID 0009-0000-1493-067X) —
-Trường Đại học Cần Thơ. Trích dẫn: `citation("sysrevR")`.
+**sysrevR** runs one search design, written in advance, in several bibliographic databases and turns
+the results into a documented, reproducible literature corpus with every count of the PRISMA 2020 flow
+diagram. *Phiên bản tiếng Việt: [README_vi.md](README_vi.md).*
 
-*English summary below.*
+- **Search** OpenAlex, Web of Science (Starter API), Scopus (Search API) and PubMed (E-utilities) with
+  the same core boolean strings; downloads are cached and resume where a quota stopped.
+- **Import** records exported from any other database (RIS, BibTeX, CSV) into the same flow.
+- **Merge** with declared de-duplication rules (record identifier, DOI, normalised title and year) and
+  link every record to its OpenAlex work for full metadata.
+- **Screen** titles with a declared rule, record two reviewers' decisions in a worksheet, measure their
+  agreement (Cohen's kappa) and apply the agreed decisions.
+- **Report** every PRISMA 2020 count, the diagram (with the PRISMA2020 package), a filled-in PRISMA
+  checklist, LaTeX macros and tables, and bibliometric figures (with bibliometrix).
+- **Check a manuscript** (LaTeX or Word): thirteen citation checks, coverage of the most cited works of
+  the field, co-citation clusters.
+- **Update** the searches months later with the same design, and **export** record sets to Zotero,
+  EndNote or BibTeX.
 
-## Cài đặt (R ≥ 4.1)
+Authors: Phan Dinh Khoi ([ORCID](https://orcid.org/0000-0001-9097-1043)) and Tran Dang Tuyen
+(maintainer, [ORCID](https://orcid.org/0009-0000-1493-067X)), Can Tho University. Cite with
+`citation("sysrevR")`.
+
+## Installation
 
 ```r
 install.packages("remotes")
-remotes::install_github("TranDangTuyen/sysrevR")
-# tuỳ chọn: bibliometrix (Bảng 1, F09), ggplot2 (hình), PRISMA2020 + rsvg (sơ đồ PRISMA), keyring (lưu khoá)
-install.packages(c("bibliometrix", "ggplot2", "PRISMA2020", "rsvg", "keyring"))
+remotes::install_github("TranDangTuyen/sysrevR", build_vignettes = TRUE)
+# optional, for the corresponding steps:
+install.packages(c("bibliometrix", "ggplot2", "PRISMA2020", "rsvg", "keyring", "xml2", "igraph", "rmarkdown"))
 ```
 
-## Dùng
+## Try it without keys
 
 ```r
 library(sysrevR)
-sr_init("~/NghienCuu/luoc_khao_moi", language = "vi")  # tạo sysrev.yml mẫu (có chú thích)
-sr_set_key("scopus")     # hỏi khoá bằng ô nhập ẩn, lưu vào Keychain của macOS — chỉ làm 1 lần
-sr_set_key("wos")
-sr_set_key("openalex")
-sr_run("~/NghienCuu/luoc_khao_moi/sysrev.yml")
+f   <- sr_example()            # offline example project (invented records)
+cfg <- sr_config(f)
+m   <- sr_merge(cfg)           # de-duplication and OpenAlex linking
+s   <- sr_screen(m, cfg)       # title screening
+pc  <- sr_prisma(m, cfg, s, draw = FALSE)
+sr_checklist(cfg, pc, m)       # PRISMA 2020 checklist
+vignette("sysrevR")            # the whole workflow, step by step
 ```
 
-Đã có tệp khoá dạng cũ (`# Khoá Scopus` / khoá / `# Khoá OpenAlex` / …)? Chuyển một lần rồi xoá tệp:
+## Your own project
 
 ```r
-sr_import_keys("~/.../ELSEVIER_API_KEY.txt")
+sr_init("~/review", language = "en")   # commented sysrev.yml template
+sr_set_key("scopus"); sr_set_key("wos") # once per computer (system keyring); optional: "openalex", "pubmed"
+sr_run("~/review/sysrev.yml")           # search -> merge -> screen -> PRISMA -> figures -> LaTeX -> report
 ```
 
-Từng bước riêng: `sr_config()`, `sr_check_keys()`, `sr_search()`, `sr_progress()`, `sr_merge()`,
-`sr_screen()`, `sr_biblio()`, `sr_prisma()`, `sr_figures()`, `sr_latex()`, `sr_report()`.
+| Step | Function | Output (in `sysrev_output/<sources>/`) |
+|---|---|---|
+| Search, resume, check keys | `sr_search()`, `sr_progress()`, `sr_check_keys()` | `sysrev_cache/` (raw records, local only) |
+| Import export files | `imports:` in sysrev.yml, `sr_import()` | merged as additional databases |
+| Merge and link to OpenAlex | `sr_merge()` | `merge/` |
+| Screen, reviewers' worksheet, kappa | `sr_screen()`, `sr_screen_sheet()`, `sr_screen_agreement()`, `sr_screen_apply()` | `prisma/review_sheet.csv` |
+| PRISMA counts, diagram, checklist | `sr_prisma()`, `sr_checklist()` | `prisma/` |
+| Bibliometrics, figures, LaTeX | `sr_biblio()`, `sr_figures()`, `sr_latex()` | `biblio/`, `figures/`, `latex/` |
+| Manuscript checks | `sr_audit()`, `sr_coverage()`, `sr_cocitation()` | `audit/`, `coverage/`, `cocitation/` |
+| Living review, export | `sr_update()`, `sr_export()` | `updates/`, `export/` |
 
-Mới ở v0.3:
+## Design choices
+
+- The search design lives in a plain YAML file that is read as data, never evaluated, and can be
+  archived with the paper. API keys never enter it: they stay in the system keyring, `~/.Renviron` or
+  a local `.env`.
+- The core boolean string is identical in every database; sysrevR adds each database's field and filter
+  syntax (`TS=`, `TITLE-ABS-KEY()`, `[tiab]`, `title_and_abstract.search`) and records the exact string
+  sent, with its date, for PRISMA item 7.
+- De-duplication rules are fixed and reported: within a database by record identifier; across databases
+  by DOI, else normalised title (at least 20 characters) and year (within one year); every merged
+  record is then linked to OpenAlex (existing record, DOI, or near-identical title) so that references
+  and citations come from one metadata source. Records that cannot be linked are reported as "not
+  retrieved".
+- Raw Web of Science and Scopus records stay in the local cache: the providers' terms do not allow
+  redistribution. Exports of records that carry their metadata are for the authors' own use.
+
+## Validation
+
+The package reproduces, number for number, the multi-database bibliometric analysis of an empirical
+finance paper (paper8 of the authors' project): 45/45 merge and PRISMA counts, 46/46 descriptive
+statistics and macros, and 20/20 citation-audit results (`inst/validation/`).
+
+## Upgrading from 0.2.x
 
 ```r
-f <- sr_example()                      # dự án mẫu chạy offline (dữ liệu bịa, không cần khoá)
-cfg <- sr_config(f); m <- sr_merge(cfg); s <- sr_screen(m, cfg)
-w <- sr_screen_sheet(s, cfg)           # phiếu đọc tiêu đề cho tác giả: cột decision_R1, decision_R2
-# ... hai người đọc điền 1 (giữ) / 0 (loại) trong review_sheet.csv ...
-sr_screen_agreement(attr(w, "file"))   # kappa Cohen
-sr_screen_apply(cfg)                   # ghi quyết định đã thống nhất vào screening_overrides.csv
-a <- sr_audit(cfg)                     # kiểm tra trích dẫn bản thảo A1–A13 (mục manuscripts: trong sysrev.yml)
-cv <- sr_coverage(cfg, a[[1]], m, s)   # các công trình được trích nhiều nhất của corpus đã có trong bài chưa?
-ck <- sr_checklist(cfg)                # bảng kiểm PRISMA 2020 (md, csv, docx)
-vignette("sysrevR")                    # hướng dẫn đầy đủ
+remotes::install_github("TranDangTuyen/sysrevR")
 ```
 
-Mới ở v0.4:
+Existing projects keep working: `sysrev.yml`, `sysrev_cache/` and stored keys are unchanged. New
+sections (`manuscripts:`, `checklist:`, `imports:`) are optional. `sr_run()` now also runs the
+co-citation clusters and the checklist; use `steps = c("biblio", "figures", "latex")` for the 0.2
+behaviour. See `NEWS.md`.
 
-```r
-a <- sr_audit("bai_bao.docx")          # bản thảo Word: trích dẫn Zotero/Mendeley/EndNote + gõ tay (cần xml2)
-cc <- sr_cocitation(cfg, audit = a)    # cụm đồng trích dẫn của lĩnh vực; bài đã phủ cụm nào (cần igraph)
-u <- sr_update(cfg, to_date = "today") # chạy lại cùng thiết kế sau vài tháng: bản ghi mới / mất, nhật ký 24c
-vignette("sysrevR-vi")                 # hướng dẫn tiếng Việt
-```
+## Related software
 
-| Việc | Nơi lưu |
-|---|---|
-| Thiết kế tìm kiếm, bộ lọc, quy tắc gộp | `sysrev.yml` (văn bản, chia sẻ/nộp kèm bài được) |
-| Khoá API | Keychain/keyring của hệ điều hành, hoặc `~/.Renviron`, hoặc `.env` — **không** nằm trong `sysrev.yml` |
-| Dữ liệu thô của từng chuỗi tìm kiếm (tải tiếp được khi hết hạn mức) | `sysrev_cache/` — chỉ trên máy này |
-| Kết quả theo tổ hợp nguồn | `sysrev_output/<openalex_wos_scopus>/` gồm `merge/`, `biblio/`, `prisma/` (số liệu, phiếu đọc, bảng kiểm), `figures/` (F01–F11), `latex/` (macro + bảng), `audit/`, `coverage/`, `REPORT.md` |
+synthesisr and ASySD de-duplicate exported files; litsearchr builds search strings; openalexR, rscopus
+and rentrez are single-database clients; bibliometrix analyses one exported corpus; PRISMA2020 draws
+the diagram; revtools and metagear support screening. sysrevR adds the multi-database search with one
+declared design, OpenAlex as the metadata hub, the complete multi-database PRISMA bookkeeping and the
+link from the corpus back to the manuscript.
 
-## Quy tắc (ghi trước, giống bộ script của paper8)
+## Contributing
 
-1. Trong mỗi nguồn: một dòng cho mỗi mã bản ghi (W / UT / EID).
-2. Giữa các nguồn: khớp DOI chuẩn hoá; nếu một bên thiếu DOI thì khớp tiêu đề chuẩn hoá (≥ 20 ký tự) và năm lệch ≤ 1.
-3. Làm giàu: (a) đã có bản ghi OpenAlex trong nhóm, (b) tra DOI, (c) tra tiêu đề (tương đồng ≥ 0,95, năm lệch ≤ 1).
-4. Nhóm không nối được với OpenAlex = "Reports not retrieved" trong PRISMA.
+Bug reports and suggestions are welcome in the [issue tracker](https://github.com/TranDangTuyen/sysrevR/issues);
+see [CONTRIBUTING](.github/CONTRIBUTING.md). Please note that this project is released with a
+Contributor Code of Conduct; by contributing you agree to abide by its terms.
 
-Dữ liệu thô của Clarivate/Elsevier chỉ lưu cục bộ, không phân phối lại (điều khoản nhà cung cấp).
+## License
 
-## Kiểm định v0.1 bằng dữ liệu paper8
-
-```r
-LEGACY <- "<thư mục 03_Bibliometrix_Luoc_khao của paper8>"
-source(system.file("validation", "tai_lap_paper8.R", package = "sysrevR"))
-```
-
-Script dựng lại cache từ dữ liệu OpenAlex + Scopus đã tải, gộp bằng sysrevR và so từng con số với
-`luong_gop.csv` / `prisma_counts.csv` của bộ script cũ. Mục tiêu: mọi dòng `khop = TRUE`.
-
-Kiểm định v0.2 (Bảng 1, macro, hình) — cần `bibliometrix` và `ggplot2`:
-
-```r
-source(system.file("validation", "tai_lap_paper8_v02.R", package = "sysrevR"))
-```
-
-Kiểm định v0.3 (kiểm tra trích dẫn so với Phần A; cần mạng tới OpenAlex):
-
-```r
-source(system.file("validation", "tai_lap_paper8_v03.R", package = "sysrevR"))
-```
-
-## Lộ trình
-
-* v0.1 — cấu hình yml, khoá, tìm 3 nguồn, gộp, sàng lọc, PRISMA, báo cáo ngắn. **Xong (45/45 khớp paper8).**
-* v0.2 — `sr_biblio()` (bibliometrix), `sr_figures()` F01–F11, `sr_latex()` macro + bảng. **Xong (46/46 khớp Phần D paper8).**
-* v0.2.1 — câu thông báo tiếng Việt chuyển ra `inst/i18n/vi.json`; mã R chỉ còn ký tự ASCII (yêu cầu của CRAN). **Xong.**
-* v0.3 — phiếu đọc tiêu đề cho tác giả + kappa Cohen, `sr_audit()` (A1–A13), `sr_coverage()`, `sr_checklist()` (PRISMA 2020), `sr_example()`, vignette. **Xong (R CMD check 0 lỗi/0 note; 20/20 khớp Phần A paper8).**
-* v0.4 — bản thảo .docx (Zotero/Mendeley/EndNote + gõ tay), `sr_cocitation()` (C3), `sr_update()` (cập nhật định kỳ), vignette tiếng Việt. **Xong (test 207/207; R CMD check --as-cran không lỗi, không cảnh báo).**
-* v1.0 — sau khi CRAN nhận 0.2.1: nộp bản mới lên CRAN; bài phần mềm (JOSS / SoftwareX).
-
----
-
-## English summary
-
-sysrevR runs one pre-registered boolean search design in OpenAlex, Web of Science (Starter API) and
-Scopus (Search API) with resumable, quota-aware caches; merges the hits with documented rules (record ID,
-DOI, normalised title + year); links every merged record to an OpenAlex work; screens titles with a
-declared rule plus hand decisions; and reports every count of a multi-database PRISMA 2020 flow, drawn
-with the PRISMA2020 package. Searches live in a plain YAML file that can be archived with the paper;
-API keys live in the system keyring or environment variables, never in the configuration.
-Install with `remotes::install_github("TranDangTuyen/sysrevR")`.
-Related packages: synthesisr / ASySD (de-duplication of exported files), LitFetchR (saved searches in
-WoS, Scopus and PubMed), openalexR and rscopus (single-source clients), bibliometrix (analysis),
-PRISMA2020 (diagrams). sysrevR adds OpenAlex as the enrichment hub, pre-registered merge rules and the
-complete multi-database PRISMA bookkeeping. Version 0.3 adds a reviewers' worksheet with Cohen's kappa,
-a citation audit of LaTeX manuscripts, coverage of the field by the manuscript's references, a PRISMA 2020
-checklist filled in from the run, and an offline example project used by the vignette. Version 0.4 reads
-Word manuscripts (Zotero, Mendeley, EndNote fields and typed citations), maps co-citation clusters of the field,
-updates the searches with the same design (living review), and adds a Vietnamese vignette.
+MIT © Tran Dang Tuyen; Can Tho University.

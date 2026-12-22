@@ -165,15 +165,15 @@ sr_figures <- function(cfg, m, b, screening = NULL, which = sprintf("F%02d", 1:1
 
   step("F05", {
     cv <- m$coverage
-    cv$label <- vapply(strsplit(cv$sources, ";"), function(s) paste(SOURCE_SHORT[s], collapse = " + "), "")
+    cv$label <- vapply(strsplit(cv$sources, ";"), function(s) paste(src_short(s), collapse = " + "), "")
     cv$label <- factor(cv$label, levels = rev(cv$label))
     p1 <- gg$ggplot(cv, gg$aes(n, label)) + gg$geom_col(fill = "grey35", width = 0.7) +
       gg$geom_text(gg$aes(label = fmt_int(n)), hjust = -0.15, size = 2.6) + gg$scale_x_continuous(expand = gg$expansion(c(0, 0.15))) +
       gg$labs(x = "Records", y = NULL, title = "F5a. Corpus by database combination") + th
-    dbs <- intersect(SOURCES, names(m$meta$sources))
+    dbs <- src_order(names(m$meta$sources))
     d2 <- do.call(rbind, lapply(B, function(bk) {
       s <- rec[in_blk(rec, bk), ]
-      data.frame(block = SHORT[[bk]], db = SOURCE_SHORT[dbs],
+      data.frame(block = SHORT[[bk]], db = src_short(dbs),
                  pct = vapply(dbs, function(x) 100 * mean(grepl(x, ifelse(is.na(s$dbs), "", s$dbs), fixed = TRUE)), 0))
     }))
     d2$block <- factor(d2$block, levels = rev(SHORT[B]))

@@ -1,24 +1,38 @@
 # Project configuration: a declarative YAML file (sysrev.yml). It is read as data and validated; it is
 # never evaluated as R code, so a configuration received from someone else cannot run commands.
 
-SOURCES <- c("openalex", "wos", "scopus")
-SOURCE_LABEL <- c(openalex = "OpenAlex", wos = "Web of Science Core Collection", scopus = "Scopus")
-SOURCE_SHORT <- c(openalex = "OpenAlex", wos = "Web of Science", scopus = "Scopus")
+SOURCES <- c("openalex", "wos", "scopus", "pubmed")
+SOURCE_LABEL <- c(openalex = "OpenAlex", wos = "Web of Science Core Collection", scopus = "Scopus", pubmed = "PubMed")
+SOURCE_SHORT <- c(openalex = "OpenAlex", wos = "Web of Science", scopus = "Scopus", pubmed = "PubMed")
+
+# Databases whose records are imported from export files (section `imports:` of sysrev.yml) are named by
+# the user; their labels are registered when the configuration is read.
+src_label <- function(x) {
+  L <- c(SOURCE_LABEL, unlist(.sr$import_label)); v <- unname(L[x]); v[is.na(v)] <- x[is.na(v)]
+  stats::setNames(v, x)
+}
+src_short <- function(x) {
+  L <- c(SOURCE_SHORT, unlist(.sr$import_short)); v <- unname(L[x]); v[is.na(v)] <- x[is.na(v)]
+  stats::setNames(v, x)
+}
+# Known databases first, in their fixed order, then imported databases in the order given.
+src_order <- function(x) { x <- unique(x[!is.na(x)]); c(intersect(SOURCES, x), setdiff(x, SOURCES)) }
+all_sources <- function(cfg) src_order(c(cfg$sources, names(cfg$imports)))
 
 # Generic document types and their name in each database (NA = no equivalent; dropped for that source).
 # OpenAlex types conference papers as "article", hence proceedings -> NA there.
 DOC_TYPES <- list(
-  article        = c(openalex = "article",      wos = "Article",            scopus = "ar"),
-  proceedings    = c(openalex = NA,             wos = "Proceedings Paper",  scopus = "cp"),
-  review         = c(openalex = "review",       wos = "Review",             scopus = "re"),
-  `book-chapter` = c(openalex = "book-chapter", wos = "Book Chapter",       scopus = "ch"),
-  book           = c(openalex = "book",         wos = "Book",               scopus = "bk"),
-  preprint       = c(openalex = "preprint",     wos = NA,                   scopus = NA),
-  editorial      = c(openalex = "editorial",    wos = "Editorial Material", scopus = "ed"),
-  letter         = c(openalex = "letter",       wos = "Letter",             scopus = "le"))
+  article        = c(openalex = "article",      wos = "Article",            scopus = "ar", pubmed = "Journal Article"),
+  proceedings    = c(openalex = NA,             wos = "Proceedings Paper",  scopus = "cp", pubmed = "Congress"),
+  review         = c(openalex = "review",       wos = "Review",             scopus = "re", pubmed = "Review"),
+  `book-chapter` = c(openalex = "book-chapter", wos = "Book Chapter",       scopus = "ch", pubmed = NA),
+  book           = c(openalex = "book",         wos = "Book",               scopus = "bk", pubmed = NA),
+  preprint       = c(openalex = "preprint",     wos = NA,                   scopus = NA, pubmed = "Preprint"),
+  editorial      = c(openalex = "editorial",    wos = "Editorial Material", scopus = "ed", pubmed = "Editorial"),
+  letter         = c(openalex = "letter",       wos = "Letter",             scopus = "le", pubmed = "Letter"))
 
 KNOWN_FIELDS <- c("project", "title", "language", "from_date", "to_date", "sources", "output_dir", "cache_dir",
-                  "doc_types", "blocks", "intersections", "screening", "merge", "wos", "scopus", "openalex",
+                  "doc_types", "blocks", "intersections", "screening", "merge", "wos", "scopus", "openalex", "pubmed", "imports",
                   "biblio", "mentions", "latex", "manuscripts", "checklist", "notes")
 
 # Optional "mentions" section: share of the records of one block whose title, abstract or keywords match
@@ -50,6 +64,31 @@ parse_manuscripts <- function(x) {
          self_authors = if (!is.null(e$self_authors)) as.character(unlist(e$self_authors)) else NULL,
          section = if (!is.null(e$section)) as.character(e$section) else NULL,
          max_cluster = if (!is.null(e$max_cluster)) as.integer(e$max_cluster) else NULL)
+  })
+  names(out) <- names(x)
+  out
+}
+
+# Optional "imports" section: records exported from other databases (RIS, BibTeX or CSV files), one file
+# per search, merged like the downloaded ones. name -> label, short, date (of the export), files.
+parse_imports <- function(x, searches, rel) {
+  if (is.null(x)) return(NULL)
+  if (!is.list(x) || is.null(names(x)) || any(!nzchar(names(x))))
+    sr_abort("`imports` must be a named list (database: {label, date, files}).")
+  bad <- intersect(names(x), SOURCES)
+  if (length(bad)) sr_abort("Import names cannot be built-in sources: %s.", paste(bad, collapse = ", "))
+  bad <- names(x)[!valid_name(names(x))]
+  if (length(bad)) sr_abort("Invalid search name(s): %s (letters, digits, _; start with a letter).", paste(bad, collapse = ", "))
+  out <- lapply(names(x), function(n) {
+    e <- x[[n]]
+    fl <- e$files
+    if (!is.list(fl) || is.null(names(fl))) sr_abort("imports$%s$files must map search names to files.", n)
+    unk <- setdiff(names(fl), unique(searches$search))
+    if (length(unk)) sr_abort("imports$%s: unknown search(es) %s.", n, paste(unk, collapse = ", "))
+    if (is.null(e$date)) sr_abort("imports$%s needs `date` (the date of the export).", n)
+    list(label = as.character(e$label %||% n), short = as.character(e$short %||% e$label %||% n),
+         date = as_date_chr(e$date, paste0("imports$", n, "$date")),
+         files = vapply(fl, function(f) rel(as.character(f), NULL), ""))
   })
   names(out) <- names(x)
   out
@@ -189,7 +228,7 @@ sr_config <- function(path = "sysrev.yml", sources = NULL) {
   if (!nzchar(project)) sr_abort("`project` is required.")
   src <- unlist(sources %||% y$sources %||% "openalex")
   bad <- setdiff(src, SOURCES)
-  if (length(bad)) sr_abort("Unknown source(s): %s. Use openalex, wos, scopus.",
+  if (length(bad)) sr_abort("Unknown source(s): %s. Use openalex, wos, scopus, pubmed.",
                             paste(bad, collapse = ", "))
   src <- intersect(SOURCES, src)
   from <- as_date_chr(y$from_date %||% "1900-01-01", "from_date")
@@ -235,6 +274,10 @@ sr_config <- function(path = "sysrev.yml", sources = NULL) {
   cfg$mentions <- parse_mentions(y$mentions, cfg$blocks)
   cfg$manuscripts <- parse_manuscripts(y$manuscripts)
   cfg$checklist <- parse_checklist(y$checklist)
+  cfg$imports <- parse_imports(y$imports, cfg$searches, rel)
+  .sr$import_label <- lapply(cfg$imports, function(e) e$label)
+  .sr$import_short <- lapply(cfg$imports, function(e) e$short)
+  if (length(cfg$imports)) cfg$tag <- paste(c(cfg$sources, names(cfg$imports)), collapse = "_")
   if (!grepl("^[A-Za-z]+$", cfg$latex$prefix))
     sr_abort("latex$prefix must contain letters only.")
   cfg$output_dir <- file.path(cfg$output_root, cfg$tag)
@@ -244,7 +287,7 @@ sr_config <- function(path = "sysrev.yml", sources = NULL) {
 #' @export
 print.sr_config <- function(x, ...) {
   cat(tr("sysrevR project: "), x$project, "\n", sep = "")
-  cat(tr("  sources:   "), paste(SOURCE_SHORT[x$sources], collapse = " + "), "\n", sep = "")
+  cat(tr("  sources:   "), paste(src_short(x$sources), collapse = " + "), "\n", sep = "")
   cat(tr("  period:    "), x$from_date, " - ", x$to_date %||% tr("search date"), "\n", sep = "")
   s <- x$searches
   cat(tr("  blocks:    "), length(x$blocks), " (", sum(s$role == "block"), tr(" queries)"), "\n", sep = "")
