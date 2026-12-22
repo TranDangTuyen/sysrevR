@@ -118,8 +118,17 @@ latex:
   prefix: Sr                      # letters only
   # copy_to: ../tables/biblio     # copy the .tex files to the manuscript folder (remove # to enable)
 
-# For a later version (v0.3: manuscript citation audit) — not used yet.
+# (Optional) manuscripts checked by sr_audit() (citation audit A1-A13) and sr_coverage() (are the most
+# cited works of the corpus cited?). Paths are relative to this file; globs allowed.
 # manuscripts:
 #   paper8_JBEF:
 #     tex: [manuscript_JBEF.tex, "tables/*.tex"]
 #     bib: references.bib
+#     self_authors: ['tran,? *dang tuyen']   # own names: self-citations without DOI (A12)
+#     section: sec:lit                       # label of the section analysed paragraph by paragraph
+
+# (Optional) PRISMA 2020 checklist (sr_checklist): text of items sysrevR cannot know.
+# checklist:
+#   "24a": "Not registered."
+#   "25": "Funding statement on the title page."
+#   "26": "Declaration of competing interests (separate file)."

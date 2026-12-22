@@ -1,3 +1,28 @@
+# sysrevR 0.3.0 (development, 2026-12-23)
+
+* Authors' reading of the screening (PRISMA 2020 item 8): `sr_screen_sheet()` writes `prisma/review_sheet.csv`
+  (records decided by the rule alone outside OpenAlex, and titles matching both patterns; one decision and one note
+  column per reviewer; optional suggestions shown, never applied; decisions already typed are kept);
+  `sr_screen_agreement()` gives Cohen's kappa between two reviewers; `sr_screen_apply()` writes the agreed
+  decisions to the overrides file (backup first; disagreements wait for a `final` decision) and
+  `prisma/review_agreement.json`.
+* `sr_audit()`: citation audit of a LaTeX manuscript (checks A1-A13 of the paper8 scripts, Part A): keys missing
+  from the .bib, uncited entries, missing DOIs, DOIs not in OpenAlex, title/year/first-author mismatches, retracted
+  works, preprints, duplicate DOIs, secondary citations, long clusters, paragraphs that list studies, self-citations
+  without DOI, citations typed by hand. Reads a new `manuscripts:` section of sysrev.yml (globs allowed).
+* `sr_coverage()`: coverage of the field by the manuscript's references (Part C): citations by section and by
+  paragraph of one section; most cited works of the corpus, works most cited by the corpus (OpenAlex reference
+  lists, no bibliometrix needed), leading works per block, included intersection records.
+* `sr_checklist()`: PRISMA 2020 checklist (42 rows) filled in from the configuration and the counts; items that
+  do not apply to a bibliometric map are marked; others are left to the authors or written in a new `checklist:`
+  section of sysrev.yml. Markdown, CSV and (with rmarkdown + pandoc) Word.
+* `sr_example()`: offline example project (invented records in three databases, a short manuscript with planted
+  citation problems); used by the examples, the tests and the new vignette "From searches to a PRISMA 2020
+  report with sysrevR".
+* `sr_run()` gains the steps "audit", "coverage" and "checklist"; `REPORT.md` points to the worksheet when records
+  are still decided by the rule alone.
+* `inst/validation/tai_lap_paper8_v03.R`: compares `sr_audit()` with Part A of the paper8 scripts.
+
 # sysrevR 0.2.1 (development, 2026-12-21)
 
 * Messages: the R code is now ASCII only (CRAN portability). Messages are written in English and translated at

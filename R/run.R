@@ -1,7 +1,8 @@
 #' Run the whole pipeline from a sysrev.yml file
 #'
 #' search -> (when every query of every source is downloaded) merge -> screen -> bibliometric description
-#' (if 'bibliometrix' is installed) -> PRISMA -> figures (if 'ggplot2' is installed) -> LaTeX -> short report.
+#' (if 'bibliometrix' is installed) -> PRISMA -> figures (if 'ggplot2' is installed) -> LaTeX -> citation
+#' audit and coverage of the manuscripts listed in `manuscripts:` -> PRISMA 2020 checklist -> short report.
 #' If a source is still downloading (quota), the progress table is printed and the run stops cleanly;
 #' run it again later, or pass `sources =` to preview the sources already complete.
 #' @param path Path to sysrev.yml.
@@ -9,8 +10,11 @@
 #' @param search Download (or continue downloading) first? `FALSE` uses the cache only.
 #' @param refresh Passed to [sr_search()].
 #' @param draw Draw the PRISMA diagram?
-#' @param steps Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`.
-#' @return A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex` (invisible).
+#' @param steps Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`, `"audit"`,
+#'   `"coverage"` (both need a `manuscripts:` section) and `"checklist"`.
+#' @param check_doi Look up the manuscripts' DOIs in OpenAlex during the audit?
+#' @return A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex`,
+#'   `audit`, `coverage` and `checklist` (invisible).
 #' @examples
 #' \dontrun{
 #' sr_init("my_review")                       # template
@@ -19,7 +23,7 @@
 #' }
 #' @export
 sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh = FALSE, draw = TRUE,
-                   steps = c("biblio", "figures", "latex")) {
+                   steps = c("biblio", "figures", "latex", "audit", "coverage", "checklist"), check_doi = search) {
   cfg <- sr_config(path, sources = sources)
   message(paste(utils::capture.output(print(cfg)), collapse = "\n"))
   pr <- if (search) sr_search(cfg, refresh = refresh) else sr_progress(cfg, cfg$sources)
@@ -46,9 +50,20 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
     else say("Package 'ggplot2' not installed: figures skipped.")
   }
   lx <- if ("latex" %in% steps) sr_latex(cfg, m, pc, b) else NULL
+  au <- cv <- NULL
+  if (length(cfg$manuscripts)) {
+    if ("audit" %in% steps || "coverage" %in% steps)
+      au <- tryCatch(sr_audit(cfg, check_doi = check_doi), error = function(e) { say("Citation audit skipped: %s", conditionMessage(e)); NULL })
+    if ("coverage" %in% steps && length(au))
+      cv <- tryCatch(lapply(au, function(a) sr_coverage(cfg, a, m, screening = s)),
+                     error = function(e) { say("Coverage skipped: %s", conditionMessage(e)); NULL })
+  }
+  ck <- if ("checklist" %in% steps) tryCatch(sr_checklist(cfg, pc, m), error = function(e) {
+    say("Checklist skipped: %s", conditionMessage(e)); NULL }) else NULL
   f <- sr_report(cfg, m, pc)
   say("Done. Results in %s (report: %s).", cfg$output_dir, basename(f))
-  invisible(list(cfg = cfg, progress = pr, merge = m, screening = s, biblio = b, prisma = pc, figures = fg, latex = lx))
+  invisible(list(cfg = cfg, progress = pr, merge = m, screening = s, biblio = b, prisma = pc, figures = fg, latex = lx,
+                 audit = au, coverage = cv, checklist = ck))
 }
 
 #' Write a short Markdown report of the run
@@ -81,7 +96,8 @@ sr_report <- function(cfg, m, counts) {
                  k("match_a_openalex"), k("match_b_doi"), k("match_c_title")))
   if ("hits_x" %in% names(K))
     L <- c(L, sprintf("- Intersection searches: %s hits -> %s unique -> %s excluded -> %s included; %s hand decisions; %s records outside OpenAlex decided by the rule only (authors to check)",
-                      k("hits_x"), k("screened_x"), k("excluded_x"), k("included_x"), k("hand_decisions"), k("rule_only_outside_openalex")))
+                      k("hits_x"), k("screened_x"), k("excluded_x"), k("included_x"), k("hand_decisions"), k("rule_only_outside_openalex")),
+           if (k("rule_only_outside_openalex") != "0") "- Worksheet for the authors' reading: sr_screen_sheet(), then sr_screen_apply() (PRISMA 2020 item 8)" else NULL)
   L <- c(L, "", "## Coverage of the corpus by source combination", "", "| Sources | Records |", "|---|---:|",
          sprintf("| %s | %s |", m$coverage$sources, fmt_int(m$coverage$n)), "",
          "Raw records from Web of Science and Scopus stay in the local cache and are not redistributed (provider terms).")

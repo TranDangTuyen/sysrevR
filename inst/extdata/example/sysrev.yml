@@ -1,0 +1,59 @@
+# Example project of sysrevR (sr_example()). Every record below is invented for the illustration
+# (DOIs use the reserved test prefix 10.5555); no database is queried.
+project: sysrevR_example
+title: "A worked example: prospect theory, investor sentiment and reinforcement learning"
+language: en
+sources: [openalex, wos, scopus]
+from_date: 1990-01-01
+to_date: 2026-12-20
+output_dir: sysrev_output
+cache_dir: sysrev_cache
+
+doc_types:
+  blocks: [article, proceedings]
+  intersections: [article, proceedings, preprint, book-chapter]
+
+blocks:
+  B1_cpt:
+    label: Prospect theory in finance
+    query: '"prospect theory" AND portfolio'
+  B2_sent:
+    label: Investor sentiment
+    query: '"investor sentiment" AND "stock returns"'
+  B3_rl:
+    label: RL for portfolios
+    query: '"reinforcement learning" AND portfolio'
+
+intersections:
+  X_cpt_rl:
+    label: Prospect theory x RL
+    query: '"prospect theory" AND "reinforcement learning"'
+  X_sent_rl:
+    label: Sentiment x RL
+    query: 'sentiment AND "reinforcement learning" AND trading'
+
+screening:
+  include: '\b(portfolio\w*|stocks?|trading|markets?|invest\w*|assets?)\b'
+  exclude: '\b(robot\w*|electric\w*|traffic|energy)\b'
+  include_label: no financial object in the title
+  exclude_label: non-financial domain
+  overrides: screening_overrides.csv
+
+biblio:
+  recent_year: 2020
+  short_labels: {B1_cpt: CPT, B2_sent: Sentiment, B3_rl: RL}
+
+latex:
+  prefix: Ex
+
+manuscripts:
+  example_paper:
+    tex: [manuscript.tex, "tables/*.tex"]
+    bib: references.bib
+    self_authors: ['doe,? *jane']
+    section: sec:lit
+
+checklist:
+  "24a": "Not registered."
+  "25": "No specific funding (example)."
+  "26": "None (example)."

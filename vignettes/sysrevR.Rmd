@@ -1,0 +1,156 @@
+---
+title: "From searches to a PRISMA 2020 report with sysrevR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{From searches to a PRISMA 2020 report with sysrevR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(sysrevR.quiet = TRUE, width = 100)
+```
+
+sysrevR runs one search design, written in advance, in OpenAlex, Web of Science and Scopus;
+merges and de-duplicates the records with declared rules; screens titles; and reports every
+count of a multi-database PRISMA 2020 flow (Page et al. 2021). This vignette uses a small example
+project whose downloaded records are shipped with the package, so every step runs offline and
+without API keys. The records are invented for the illustration.
+
+## 1. The project
+
+A project is a folder with a `sysrev.yml` file. `sr_init()` writes a commented template;
+`sr_example()` copies the example project to a temporary folder.
+
+```{r project}
+library(sysrevR)
+f <- sr_example()
+cfg <- sr_config(f)
+cfg
+cfg$searches[, c("qid", "role", "query")]
+```
+
+The core boolean string is the same in every database; sysrevR adds the field and filter syntax:
+
+```{r translate}
+q <- cfg$searches$query[1]
+sr_translate(q, "wos", cfg)
+sr_translate(q, "scopus", cfg)
+```
+
+In a real project, `sr_set_key()` stores the API keys once and `sr_search(cfg)` downloads every
+query, continuing where a quota stopped. Here the downloads are already in the cache.
+
+## 2. Merge and de-duplicate
+
+```{r merge}
+m <- sr_merge(cfg)
+m
+m$coverage
+```
+
+Duplicates are removed first within each database (the same record returned by several searches)
+and then across databases (DOI; for records without DOI, normalised title and year). Every merged
+record is linked to its OpenAlex work for full metadata; records without one are "not retrieved".
+
+## 3. Title screening and the authors' reading
+
+Intersection searches measure how often the literatures meet. Their hits are screened by a
+declared title rule plus hand decisions:
+
+```{r screen}
+s <- sr_screen(m, cfg)
+s$sheet[, c("title", "dbs", "decision", "reason", "rule_only_outside_openalex")]
+```
+
+Records found only outside OpenAlex, and titles that match both the inclusion and the exclusion
+pattern, still need a person (PRISMA 2020 item 8). `sr_screen_sheet()` writes a worksheet with one
+decision column per reviewer; it never overwrites decisions already typed.
+
+```{r sheet}
+w <- sr_screen_sheet(s, cfg)
+w[, c("title", "rule_decision", "conflict")]
+```
+
+The reviewers open `review_sheet.csv` in a spreadsheet and type 1 (keep) or 0 (exclude). Here we
+simulate two reviewers who disagree on one title:
+
+```{r fill}
+w$decision_R1 <- c("0", "0", "1")
+w$decision_R2 <- c("1", "0", "1")
+utils::write.csv(w, attr(w, "file"), row.names = FALSE)
+sr_screen_agreement(attr(w, "file"))
+```
+
+Agreed decisions go to the overrides file; the disagreement waits for a `final` decision:
+
+```{r apply}
+r <- sr_screen_apply(cfg)
+r$unresolved[, c("title", "decision_R1", "decision_R2")]
+s <- sr_screen(m, cfg)
+table(decided_by = s$sheet$decided_by)
+```
+
+## 4. PRISMA 2020 counts and checklist
+
+```{r prisma}
+pc <- sr_prisma(m, cfg, s, draw = FALSE)
+pc[pc$key %in% c("hits_blocks", "dup_within", "dup_across", "union", "not_retrieved", "corpus",
+                 "screened_x", "included_x"), c("key", "n")]
+```
+
+With the 'PRISMA2020' package installed, `draw = TRUE` also draws the diagram.
+`sr_checklist()` fills in the items that follow from the configuration and the counts, marks the
+items that do not apply to a bibliometric map, and leaves the rest to the authors:
+
+```{r checklist}
+ck <- sr_checklist(cfg, pc, m)
+ck[ck$item %in% c("6", "13b", "16a", "24a"), c("item", "topic", "text")]
+table(ck$source)
+```
+
+## 5. Citation audit of the manuscript
+
+The `manuscripts:` section of `sysrev.yml` names the LaTeX files and the `.bib`. `sr_audit()` runs
+thirteen checks (A1-A13); with `check_doi = TRUE` it also compares each DOI with OpenAlex.
+
+```{r audit}
+a <- sr_audit(cfg, check_doi = FALSE)[[1]]
+a
+a$checks$A1
+a$checks$A8
+```
+
+## 6. Coverage of the field
+
+Are the most cited works of the corpus, and the works the corpus itself cites most, in the
+manuscript's references?
+
+```{r coverage}
+cv <- sr_coverage(cfg, a, m, screening = s)
+cv
+cv$global[, c("title", "cited_by", "in_manuscript")]
+cv$by_paragraph
+```
+
+The lists of works not cited are prompts for the authors, not errors.
+
+## 7. One command
+
+`sr_run("sysrev.yml")` chains every step: search, merge, screening, bibliometric description
+(with 'bibliometrix'), PRISMA counts and diagram, figures (with 'ggplot2'), LaTeX macros and tables,
+citation audit, coverage, checklist and a short report. Raw Web of Science and Scopus records stay
+in the local cache: the providers' terms do not allow redistribution.
+
+## References
+
+Page MJ, McKenzie JE, Bossuyt PM, et al. (2021). The PRISMA 2020 statement: an updated guideline
+for reporting systematic reviews. *BMJ* 372:n71. doi:10.1136/bmj.n71
+
+Haddaway NR, Page MJ, Pritchard CC, McGuinness LA (2022). PRISMA2020: An R package and Shiny app
+for producing PRISMA 2020-compliant flow diagrams. *Campbell Systematic Reviews* 18:e1230.
+doi:10.1002/cl2.1230
+
+Cohen J (1960). A coefficient of agreement for nominal scales. *Educational and Psychological
+Measurement* 20(1):37-46. doi:10.1177/001316446002000104

@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{natbib}
+\begin{document}
+\title{A worked example}
+\maketitle
+
+\section{Introduction}
+Investors weigh losses more than gains \citep{KT1979}. Learning agents are now used to manage
+portfolios \citep{Jiang2017}, and sentiment moves prices \citep{Brook2006}.
+
+\section{Related literature}\label{sec:lit}
+\paragraph{Prospect theory} Prospect theory explains portfolio choice \citep{Anders2005, KT1979}.
+Loss aversion changes rebalancing \citep{DupA2012}; the same result appears in \citet{DupB2012}.
+
+\paragraph{Sentiment} \citet{Brook2006} build an index. \citet{Smith2016} study retail attention.
+\citet{Doe2024} extend it to frontier markets.
+\citet{Chen2023} feed it to learning agents. Several studies confirm the link
+\citep{Brook2006, Smith2016, Doe2024, Liu2021, Chen2023}.
+A classic argument is reported by Shiller (as cited in \citealp{Smith2016}).
+
+\paragraph{Reinforcement learning} Agents learn trading rules \citep{Jiang2017}, but costs matter
+\citep{Liu2021, missingKey2020}. Earlier work (Smith, 2020) is cited by hand.
+
+\section{Data}
+Table~\ref{tab:one} lists the sample \citep{Chen2023}.
+\input{tables/tab_one}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

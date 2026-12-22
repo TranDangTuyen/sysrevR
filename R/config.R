@@ -19,7 +19,7 @@ DOC_TYPES <- list(
 
 KNOWN_FIELDS <- c("project", "title", "language", "from_date", "to_date", "sources", "output_dir", "cache_dir",
                   "doc_types", "blocks", "intersections", "screening", "merge", "wos", "scopus", "openalex",
-                  "biblio", "mentions", "latex", "manuscripts", "notes")
+                  "biblio", "mentions", "latex", "manuscripts", "checklist", "notes")
 
 # Optional "mentions" section: share of the records of one block whose title, abstract or keywords match
 # each pattern (paper8 Table 1, Panel C). Returns NULL when absent.
@@ -33,6 +33,30 @@ parse_mentions <- function(x, blocks) {
   lab <- vapply(names(terms), function(n) { t <- terms[[n]]; as.character(if (is.list(t)) t$label %||% n else n) }, "")
   for (n in names(pat)) check_regex(pat[[n]], paste0("mentions/", n))
   list(block = b, label = as.character(x$label %||% b), pattern = pat, term_label = lab)
+}
+
+# Optional "manuscripts" section (sr_audit, sr_coverage): name -> tex (globs), bib, self_authors, section.
+parse_manuscripts <- function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.list(x) || is.null(names(x)) || any(!nzchar(names(x))))
+    sr_abort("`manuscripts` must be a named list (name: {tex: ..., bib: ...}).")
+  out <- lapply(names(x), function(n) {
+    e <- x[[n]]
+    if (!is.list(e) || is.null(e$tex) || is.null(e$bib)) sr_abort("manuscripts$%s needs `tex` and `bib`.", n)
+    for (p in unlist(e$self_authors)) check_regex(p, paste0("manuscripts/", n, "/self_authors"))
+    list(tex = as.character(unlist(e$tex)), bib = as.character(unlist(e$bib)),
+         self_authors = if (!is.null(e$self_authors)) as.character(unlist(e$self_authors)) else NULL,
+         section = if (!is.null(e$section)) as.character(e$section) else NULL,
+         max_cluster = if (!is.null(e$max_cluster)) as.integer(e$max_cluster) else NULL)
+  })
+  names(out) <- names(x)
+  out
+}
+
+parse_checklist <- function(x) {
+  if (is.null(x)) return(NULL)
+  if (!is.list(x) || is.null(names(x))) sr_abort("`checklist` must map PRISMA item numbers to text, e.g. \"24a\": Not registered.")
+  lapply(x, function(v) paste(as.character(unlist(v)), collapse = " "))
 }
 
 #' Create a new sysrevR project
@@ -207,6 +231,8 @@ sr_config <- function(path = "sysrev.yml", sources = NULL) {
     cache_dir = rel(y$cache_dir, "sysrev_cache"),
     output_root = rel(y$output_dir, "sysrev_output")), class = "sr_config")
   cfg$mentions <- parse_mentions(y$mentions, cfg$blocks)
+  cfg$manuscripts <- parse_manuscripts(y$manuscripts)
+  cfg$checklist <- parse_checklist(y$checklist)
   if (!grepl("^[A-Za-z]+$", cfg$latex$prefix))
     sr_abort("latex$prefix must contain letters only.")
   cfg$output_dir <- file.path(cfg$output_root, cfg$tag)

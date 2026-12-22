@@ -10,7 +10,8 @@ sr_run(
   search = TRUE,
   refresh = FALSE,
   draw = TRUE,
-  steps = c("biblio", "figures", "latex")
+  steps = c("biblio", "figures", "latex", "audit", "coverage", "checklist"),
+  check_doi = search
 )
 }
 \arguments{
@@ -24,14 +25,19 @@ sr_run(
 
 \item{draw}{Draw the PRISMA diagram?}
 
-\item{steps}{Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`.}
+\item{steps}{Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`, `"audit"`,
+`"coverage"` (both need a `manuscripts:` section) and `"checklist"`.}
+
+\item{check_doi}{Look up the manuscripts' DOIs in OpenAlex during the audit?}
 }
 \value{
-A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex` (invisible).
+A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex`,
+  `audit`, `coverage` and `checklist` (invisible).
 }
 \description{
 search -> (when every query of every source is downloaded) merge -> screen -> bibliometric description
-(if 'bibliometrix' is installed) -> PRISMA -> figures (if 'ggplot2' is installed) -> LaTeX -> short report.
+(if 'bibliometrix' is installed) -> PRISMA -> figures (if 'ggplot2' is installed) -> LaTeX -> citation
+audit and coverage of the manuscripts listed in `manuscripts:` -> PRISMA 2020 checklist -> short report.
 If a source is still downloading (quota), the progress table is printed and the run stops cleanly;
 run it again later, or pass `sources =` to preview the sources already complete.
 }

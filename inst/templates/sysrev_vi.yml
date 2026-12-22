@@ -118,8 +118,17 @@ latex:
   prefix: Sr                      # chỉ chữ cái
   # copy_to: ../tables/biblio     # chép các tệp .tex sang thư mục của bản thảo (bỏ dấu # để bật)
 
-# Phần dành cho bản sau (v0.3: kiểm tra trích dẫn của bản thảo) — hiện chưa dùng.
+# (Tuỳ chọn) bản thảo được sr_audit() kiểm tra trích dẫn (A1-A13) và sr_coverage() đối chiếu với corpus
+# (các công trình được trích nhiều nhất đã có trong bài chưa?). Đường dẫn tính từ tệp này; dùng được *.
 # manuscripts:
 #   paper8_JBEF:
 #     tex: [manuscript_JBEF.tex, "tables/*.tex"]
 #     bib: references.bib
+#     self_authors: ['tran,? *dang tuyen']   # tên tác giả: tự trích không có DOI (A12)
+#     section: sec:lit                       # nhãn của mục được phân tích theo từng đoạn
+
+# (Tuỳ chọn) bảng kiểm PRISMA 2020 (sr_checklist): nội dung các mục gói không tự biết.
+# checklist:
+#   "24a": "Not registered."
+#   "25": "Funding statement on the title page."
+#   "26": "Declaration of competing interests (separate file)."

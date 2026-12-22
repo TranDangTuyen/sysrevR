@@ -1,0 +1,746 @@
+{
+ "note": "Invented records for the sysrevR example; DOIs use the reserved test prefix 10.5555.",
+ "date": "2026-12-20",
+ "states": [
+  {
+   "source": "openalex",
+   "qid": "B1_cpt_1",
+   "records": [
+    {
+     "id": "https://openalex.org/W900101",
+     "doi": "https://doi.org/10.5555/ex.101",
+     "title": "Prospect theory and portfolio choice: an illustrative model",
+     "display_name": "Prospect theory and portfolio choice: an illustrative model",
+     "publication_year": 2005,
+     "type": "article",
+     "cited_by_count": 420,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": []
+    },
+    {
+     "id": "https://openalex.org/W900102",
+     "doi": "https://doi.org/10.5555/ex.102",
+     "title": "Loss aversion in portfolio rebalancing",
+     "display_name": "Loss aversion in portfolio rebalancing",
+     "publication_year": 2012,
+     "type": "article",
+     "cited_by_count": 150,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900101"
+     ]
+    },
+    {
+     "id": "https://openalex.org/W900103",
+     "doi": "https://doi.org/10.5555/ex.103",
+     "title": "Probability weighting and the cross-section of portfolio returns",
+     "display_name": "Probability weighting and the cross-section of portfolio returns",
+     "publication_year": 2019,
+     "type": "article",
+     "cited_by_count": 60,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900101",
+      "https://openalex.org/W900102"
+     ]
+    }
+   ]
+  },
+  {
+   "source": "openalex",
+   "qid": "B2_sent_1",
+   "records": [
+    {
+     "id": "https://openalex.org/W900201",
+     "doi": "https://doi.org/10.5555/ex.201",
+     "title": "Investor sentiment and stock returns: a simple index",
+     "display_name": "Investor sentiment and stock returns: a simple index",
+     "publication_year": 2006,
+     "type": "article",
+     "cited_by_count": 900,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": []
+    },
+    {
+     "id": "https://openalex.org/W900202",
+     "doi": "https://doi.org/10.5555/ex.202",
+     "title": "Retail sentiment, attention and stock returns in emerging markets",
+     "display_name": "Retail sentiment, attention and stock returns in emerging markets",
+     "publication_year": 2016,
+     "type": "article",
+     "cited_by_count": 120,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900201"
+     ]
+    },
+    {
+     "id": "https://openalex.org/W900203",
+     "doi": "https://doi.org/10.5555/ex.203",
+     "title": "Sentiment indices and expected stock returns revisited",
+     "display_name": "Sentiment indices and expected stock returns revisited",
+     "publication_year": 2021,
+     "type": "article",
+     "cited_by_count": 30,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900201",
+      "https://openalex.org/W900202"
+     ]
+    },
+    {
+     "id": "https://openalex.org/W900303",
+     "doi": "https://doi.org/10.5555/ex.303",
+     "title": "Reinforcement learning portfolios with investor sentiment features",
+     "display_name": "Reinforcement learning portfolios with investor sentiment features",
+     "publication_year": 2023,
+     "type": "article",
+     "cited_by_count": 25,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900301",
+      "https://openalex.org/W900201"
+     ]
+    }
+   ]
+  },
+  {
+   "source": "openalex",
+   "qid": "B3_rl_1",
+   "records": [
+    {
+     "id": "https://openalex.org/W900301",
+     "doi": "https://doi.org/10.5555/ex.301",
+     "title": "Deep reinforcement learning for portfolio management",
+     "display_name": "Deep reinforcement learning for portfolio management",
+     "publication_year": 2017,
+     "type": "article",
+     "cited_by_count": 500,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": []
+    },
+    {
+     "id": "https://openalex.org/W900302",
+     "doi": "https://doi.org/10.5555/ex.302",
+     "title": "Transaction costs in reinforcement learning portfolio agents",
+     "display_name": "Transaction costs in reinforcement learning portfolio agents",
+     "publication_year": 2021,
+     "type": "article",
+     "cited_by_count": 80,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900301"
+     ]
+    },
+    {
+     "id": "https://openalex.org/W900303",
+     "doi": "https://doi.org/10.5555/ex.303",
+     "title": "Reinforcement learning portfolios with investor sentiment features",
+     "display_name": "Reinforcement learning portfolios with investor sentiment features",
+     "publication_year": 2023,
+     "type": "article",
+     "cited_by_count": 25,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900301",
+      "https://openalex.org/W900201"
+     ]
+    },
+    {
+     "id": "https://openalex.org/W900304",
+     "doi": "https://doi.org/10.5555/ex.304",
+     "title": "Risk-sensitive reinforcement learning for portfolio allocation",
+     "display_name": "Risk-sensitive reinforcement learning for portfolio allocation",
+     "publication_year": 2024,
+     "type": "article",
+     "cited_by_count": 5,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900301",
+      "https://openalex.org/W900101"
+     ]
+    }
+   ]
+  },
+  {
+   "source": "wos",
+   "qid": "B1_cpt_1",
+   "records": [
+    {
+     "uid": "WOS:0001",
+     "title": "PROSPECT THEORY AND PORTFOLIO CHOICE: AN ILLUSTRATIVE MODEL",
+     "types": [
+      "Article"
+     ],
+     "source": {
+      "sourceTitle": "JOURNAL OF EXAMPLES",
+      "publishYear": 2005
+     },
+     "identifiers": {
+      "doi": "10.5555/ex.101"
+     },
+     "citations": [
+      {
+       "db": "WOS",
+       "count": 380
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "source": "wos",
+   "qid": "B2_sent_1",
+   "records": [
+    {
+     "uid": "WOS:0002",
+     "title": "INVESTOR SENTIMENT AND STOCK RETURNS: A SIMPLE INDEX",
+     "types": [
+      "Article"
+     ],
+     "source": {
+      "sourceTitle": "JOURNAL OF EXAMPLES",
+      "publishYear": 2006
+     },
+     "identifiers": {
+      "doi": "10.5555/ex.201"
+     },
+     "citations": [
+      {
+       "db": "WOS",
+       "count": 850
+      }
+     ]
+    },
+    {
+     "uid": "WOS:0003",
+     "title": "HERDING AND SENTIMENT ON A FRONTIER STOCK EXCHANGE",
+     "types": [
+      "Article"
+     ],
+     "source": {
+      "sourceTitle": "JOURNAL OF EXAMPLES",
+      "publishYear": 2018
+     },
+     "identifiers": {
+      "doi": "10.5555/ex.402"
+     },
+     "citations": [
+      {
+       "db": "WOS",
+       "count": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "source": "wos",
+   "qid": "B3_rl_1",
+   "records": [
+    {
+     "uid": "WOS:0004",
+     "title": "TRANSACTION COSTS IN REINFORCEMENT LEARNING PORTFOLIO AGENTS",
+     "types": [
+      "Proceedings Paper"
+     ],
+     "source": {
+      "sourceTitle": "JOURNAL OF EXAMPLES",
+      "publishYear": 2022
+     },
+     "identifiers": {},
+     "citations": [
+      {
+       "db": "WOS",
+       "count": 70
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "source": "scopus",
+   "qid": "B1_cpt_1",
+   "records": [
+    {
+     "eid": "2-s2.0-1",
+     "dc:title": "Loss aversion in portfolio rebalancing",
+     "prism:coverDate": "2012-06-01",
+     "prism:publicationName": "Journal of Examples",
+     "subtypeDescription": "Article",
+     "citedby-count": "140",
+     "prism:doi": "10.5555/EX.102"
+    },
+    {
+     "eid": "2-s2.0-2",
+     "dc:title": "A Scopus-only study of prospect theory in portfolio insurance",
+     "prism:coverDate": "2010-06-01",
+     "prism:publicationName": "Journal of Examples",
+     "subtypeDescription": "Article",
+     "citedby-count": "33",
+     "prism:doi": "10.5555/ex.401"
+    }
+   ]
+  },
+  {
+   "source": "scopus",
+   "qid": "B2_sent_1",
+   "records": [
+    {
+     "eid": "2-s2.0-3",
+     "dc:title": "Retail sentiment, attention and stock returns in emerging markets",
+     "prism:coverDate": "2016-06-01",
+     "prism:publicationName": "Journal of Examples",
+     "subtypeDescription": "Article",
+     "citedby-count": "110",
+     "prism:doi": "10.5555/ex.202"
+    }
+   ]
+  },
+  {
+   "source": "scopus",
+   "qid": "B3_rl_1",
+   "records": [
+    {
+     "eid": "2-s2.0-4",
+     "dc:title": "An unlinked conference paper on reinforcement learning for portfolio hedging",
+     "prism:coverDate": "2022-06-01",
+     "prism:publicationName": "Journal of Examples",
+     "subtypeDescription": "Conference Paper",
+     "citedby-count": "1"
+    },
+    {
+     "eid": "2-s2.0-5",
+     "dc:title": "Deep reinforcement learning for portfolio management",
+     "prism:coverDate": "2017-06-01",
+     "prism:publicationName": "Journal of Examples",
+     "subtypeDescription": "Conference Paper",
+     "citedby-count": "480",
+     "prism:doi": "10.5555/ex.301"
+    }
+   ]
+  },
+  {
+   "source": "openalex",
+   "qid": "X_cpt_rl_1",
+   "records": [
+    {
+     "id": "https://openalex.org/W900304",
+     "doi": "https://doi.org/10.5555/ex.304",
+     "title": "Risk-sensitive reinforcement learning for portfolio allocation",
+     "display_name": "Risk-sensitive reinforcement learning for portfolio allocation",
+     "publication_year": 2024,
+     "type": "article",
+     "cited_by_count": 5,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900301",
+      "https://openalex.org/W900101"
+     ]
+    },
+    {
+     "id": "https://openalex.org/W900501",
+     "doi": null,
+     "title": "Prospect theory and reinforcement learning in robot navigation",
+     "display_name": "Prospect theory and reinforcement learning in robot navigation",
+     "publication_year": 2020,
+     "type": "preprint",
+     "cited_by_count": 9,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": []
+    }
+   ]
+  },
+  {
+   "source": "openalex",
+   "qid": "X_sent_rl_1",
+   "records": [
+    {
+     "id": "https://openalex.org/W900303",
+     "doi": "https://doi.org/10.5555/ex.303",
+     "title": "Reinforcement learning portfolios with investor sentiment features",
+     "display_name": "Reinforcement learning portfolios with investor sentiment features",
+     "publication_year": 2023,
+     "type": "article",
+     "cited_by_count": 25,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900301",
+      "https://openalex.org/W900201"
+     ]
+    },
+    {
+     "id": "https://openalex.org/W900502",
+     "doi": "https://doi.org/10.5555/ex.502",
+     "title": "News sentiment and deep reinforcement learning for stock trading",
+     "display_name": "News sentiment and deep reinforcement learning for stock trading",
+     "publication_year": 2022,
+     "type": "article",
+     "cited_by_count": 40,
+     "primary_location": {
+      "source": {
+       "display_name": "Journal of Examples"
+      }
+     },
+     "authorships": [
+      {
+       "author_position": "first",
+       "author": {
+        "display_name": "Example Author"
+       },
+       "countries": [
+        "VN"
+       ]
+      }
+     ],
+     "referenced_works": [
+      "https://openalex.org/W900301"
+     ]
+    }
+   ]
+  },
+  {
+   "source": "wos",
+   "qid": "X_cpt_rl_1",
+   "records": [
+    {
+     "uid": "WOS:0005",
+     "title": "LOSS-AVERSE AGENTS AND REINFORCEMENT LEARNING IN STOCK MARKETS",
+     "types": [
+      "Article"
+     ],
+     "source": {
+      "sourceTitle": "JOURNAL OF EXAMPLES",
+      "publishYear": 2025
+     },
+     "identifiers": {},
+     "citations": [
+      {
+       "db": "WOS",
+       "count": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "source": "wos",
+   "qid": "X_sent_rl_1",
+   "records": []
+  },
+  {
+   "source": "scopus",
+   "qid": "X_cpt_rl_1",
+   "records": [
+    {
+     "eid": "2-s2.0-6",
+     "dc:title": "Prospect-theoretic reinforcement learning for electricity trading",
+     "prism:coverDate": "2023-06-01",
+     "prism:publicationName": "Journal of Examples",
+     "subtypeDescription": "Article",
+     "citedby-count": "4",
+     "prism:doi": "10.5555/ex.503"
+    }
+   ]
+  },
+  {
+   "source": "scopus",
+   "qid": "X_sent_rl_1",
+   "records": [
+    {
+     "eid": "2-s2.0-7",
+     "dc:title": "News sentiment and deep reinforcement learning for stock trading",
+     "prism:coverDate": "2022-06-01",
+     "prism:publicationName": "Journal of Examples",
+     "subtypeDescription": "Article",
+     "citedby-count": "35",
+     "prism:doi": "10.5555/ex.502"
+    },
+    {
+     "eid": "2-s2.0-8",
+     "dc:title": "Sentiment-aware reinforcement learning for traffic signal control",
+     "prism:coverDate": "2021-06-01",
+     "prism:publicationName": "Journal of Examples",
+     "subtypeDescription": "Article",
+     "citedby-count": "8",
+     "prism:doi": "10.5555/ex.505"
+    }
+   ]
+  }
+ ],
+ "enrich_doi": {
+  "10.5555/ex.401": {
+   "id": "https://openalex.org/W900401",
+   "doi": "https://doi.org/10.5555/ex.401",
+   "title": "A Scopus-only study of prospect theory in portfolio insurance",
+   "display_name": "A Scopus-only study of prospect theory in portfolio insurance",
+   "publication_year": 2010,
+   "type": "article",
+   "cited_by_count": 33,
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Examples"
+    }
+   },
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "display_name": "Example Author"
+     },
+     "countries": [
+      "VN"
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W900101"
+   ]
+  },
+  "10.5555/ex.402": {
+   "id": "https://openalex.org/W900402",
+   "doi": "https://doi.org/10.5555/ex.402",
+   "title": "Herding and sentiment on a frontier stock exchange",
+   "display_name": "Herding and sentiment on a frontier stock exchange",
+   "publication_year": 2018,
+   "type": "article",
+   "cited_by_count": 12,
+   "primary_location": {
+    "source": {
+     "display_name": "Journal of Examples"
+    }
+   },
+   "authorships": [
+    {
+     "author_position": "first",
+     "author": {
+      "display_name": "Example Author"
+     },
+     "countries": [
+      "VN"
+     ]
+    }
+   ],
+   "referenced_works": [
+    "https://openalex.org/W900201",
+    "https://openalex.org/W900202"
+   ]
+  }
+ },
+ "title_not_found": [
+  {
+   "title": "An unlinked conference paper on reinforcement learning for portfolio hedging",
+   "year": 2022
+  }
+ ]
+}
