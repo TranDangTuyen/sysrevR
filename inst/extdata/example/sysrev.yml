@@ -52,6 +52,9 @@ manuscripts:
     bib: references.bib
     self_authors: ['doe,? *jane']
     section: sec:lit
+  example_word:
+    docx: manuscript.docx
+    section: Literature
 
 checklist:
   "24a": "Not registered."

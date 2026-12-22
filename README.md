@@ -1,4 +1,4 @@
-# sysrevR (v0.3.0, đang phát triển)
+# sysrevR (v0.4.0, đang phát triển)
 
 Gói R chạy **cùng một thiết kế tìm kiếm ghi trước** trên OpenAlex, Web of Science (Starter API) và
 Scopus (Search API), gộp kết quả theo quy tắc bỏ trùng công bố trước, nối mọi bản ghi với OpenAlex để
@@ -54,6 +54,15 @@ ck <- sr_checklist(cfg)                # bảng kiểm PRISMA 2020 (md, csv, doc
 vignette("sysrevR")                    # hướng dẫn đầy đủ
 ```
 
+Mới ở v0.4:
+
+```r
+a <- sr_audit("bai_bao.docx")          # bản thảo Word: trích dẫn Zotero/Mendeley/EndNote + gõ tay (cần xml2)
+cc <- sr_cocitation(cfg, audit = a)    # cụm đồng trích dẫn của lĩnh vực; bài đã phủ cụm nào (cần igraph)
+u <- sr_update(cfg, to_date = "today") # chạy lại cùng thiết kế sau vài tháng: bản ghi mới / mất, nhật ký 24c
+vignette("sysrevR-vi")                 # hướng dẫn tiếng Việt
+```
+
 | Việc | Nơi lưu |
 |---|---|
 | Thiết kế tìm kiếm, bộ lọc, quy tắc gộp | `sysrev.yml` (văn bản, chia sẻ/nộp kèm bài được) |
@@ -97,9 +106,9 @@ source(system.file("validation", "tai_lap_paper8_v03.R", package = "sysrevR"))
 * v0.1 — cấu hình yml, khoá, tìm 3 nguồn, gộp, sàng lọc, PRISMA, báo cáo ngắn. **Xong (45/45 khớp paper8).**
 * v0.2 — `sr_biblio()` (bibliometrix), `sr_figures()` F01–F11, `sr_latex()` macro + bảng. **Xong (46/46 khớp Phần D paper8).**
 * v0.2.1 — câu thông báo tiếng Việt chuyển ra `inst/i18n/vi.json`; mã R chỉ còn ký tự ASCII (yêu cầu của CRAN). **Xong.**
-* v0.3 — phiếu đọc tiêu đề cho tác giả + kappa Cohen, `sr_audit()` (A1–A13), `sr_coverage()`, `sr_checklist()` (PRISMA 2020), `sr_example()`, vignette. **Đang kiểm định.**
-* v0.4 — bản thảo .docx, vignette tiếng Việt, cụm đồng trích dẫn (C3).
-* v1.0 — GitHub công khai → CRAN; bài phần mềm (JOSS / SoftwareX).
+* v0.3 — phiếu đọc tiêu đề cho tác giả + kappa Cohen, `sr_audit()` (A1–A13), `sr_coverage()`, `sr_checklist()` (PRISMA 2020), `sr_example()`, vignette. **Xong (R CMD check 0 lỗi/0 note; 20/20 khớp Phần A paper8).**
+* v0.4 — bản thảo .docx (Zotero/Mendeley/EndNote + gõ tay), `sr_cocitation()` (C3), `sr_update()` (cập nhật định kỳ), vignette tiếng Việt. **Xong (test 207/207; R CMD check --as-cran không lỗi, không cảnh báo).**
+* v1.0 — sau khi CRAN nhận 0.2.1: nộp bản mới lên CRAN; bài phần mềm (JOSS / SoftwareX).
 
 ---
 
@@ -117,4 +126,6 @@ WoS, Scopus and PubMed), openalexR and rscopus (single-source clients), bibliome
 PRISMA2020 (diagrams). sysrevR adds OpenAlex as the enrichment hub, pre-registered merge rules and the
 complete multi-database PRISMA bookkeeping. Version 0.3 adds a reviewers' worksheet with Cohen's kappa,
 a citation audit of LaTeX manuscripts, coverage of the field by the manuscript's references, a PRISMA 2020
-checklist filled in from the run, and an offline example project used by the vignette.
+checklist filled in from the run, and an offline example project used by the vignette. Version 0.4 reads
+Word manuscripts (Zotero, Mendeley, EndNote fields and typed citations), maps co-citation clusters of the field,
+updates the searches with the same design (living review), and adds a Vietnamese vignette.

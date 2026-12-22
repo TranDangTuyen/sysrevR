@@ -1,0 +1,197 @@
+---
+title: "Từ chuỗi tìm kiếm đến báo cáo PRISMA 2020 với sysrevR"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Từ chuỗi tìm kiếm đến báo cáo PRISMA 2020 với sysrevR (tiếng Việt)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(sysrevR.quiet = TRUE, width = 100)
+```
+
+sysrevR chạy **một thiết kế tìm kiếm ghi trước** trên OpenAlex, Web of Science và Scopus; gộp và bỏ
+trùng bản ghi theo quy tắc công bố trước; sàng lọc tiêu đề; và xuất mọi con số của sơ đồ PRISMA 2020
+nhiều cơ sở dữ liệu (Page và cộng sự, 2021). Hướng dẫn này dùng một dự án mẫu có sẵn dữ liệu đã tải,
+nên mọi bước chạy được khi không có mạng và không cần khoá API. Các bản ghi trong dự án mẫu là dữ liệu
+bịa để minh hoạ.
+
+Muốn xem thông báo của gói bằng tiếng Việt, đặt `language: vi` trong `sysrev.yml` hoặc
+`options(sysrevR.lang = "vi")`.
+
+## 1. Dự án
+
+Một dự án là một thư mục có tệp `sysrev.yml`. `sr_init()` tạo tệp mẫu có chú thích; `sr_example()`
+chép dự án mẫu vào một thư mục tạm.
+
+```{r project}
+library(sysrevR)
+f <- sr_example()
+cfg <- sr_config(f)
+cfg
+cfg$searches[, c("qid", "role", "query")]
+```
+
+Chuỗi boolean lõi giống nhau ở mọi cơ sở dữ liệu; gói tự thêm cú pháp trường và bộ lọc:
+
+```{r translate}
+q <- cfg$searches$query[1]
+sr_translate(q, "wos", cfg)
+sr_translate(q, "scopus", cfg)
+```
+
+Với dự án thật: `sr_set_key()` lưu khoá API một lần; `sr_search(cfg)` tải mọi chuỗi và tải tiếp từ chỗ
+dừng khi hết hạn mức. Ở đây dữ liệu đã có sẵn trong bộ nhớ đệm.
+
+## 2. Gộp và bỏ trùng
+
+```{r merge}
+m <- sr_merge(cfg)
+m
+m$coverage
+```
+
+Trùng được loại trước trong từng cơ sở dữ liệu (một bản ghi do nhiều chuỗi trả về), rồi giữa các cơ sở
+dữ liệu (DOI; bản ghi thiếu DOI thì so tiêu đề chuẩn hoá và năm). Mỗi bản ghi gộp được nối với tác phẩm
+OpenAlex để có siêu dữ liệu đầy đủ; bản ghi không nối được là "không truy xuất được".
+
+## 3. Sàng lọc tiêu đề và phần đọc của tác giả
+
+Các chuỗi giao đo mức gặp nhau của các nhánh tài liệu. Kết quả của chúng được sàng lọc bằng quy tắc
+tiêu đề khai báo trước cộng quyết định đọc tay:
+
+```{r screen}
+s <- sr_screen(m, cfg)
+s$sheet[, c("title", "dbs", "decision", "reason", "rule_only_outside_openalex")]
+```
+
+Bản ghi chỉ có ngoài OpenAlex, và tiêu đề khớp cả mẫu giữ lẫn mẫu loại, vẫn cần người đọc (PRISMA 2020
+mục 8). `sr_screen_sheet()` tạo phiếu đọc, mỗi người đọc một cột quyết định; ghi lại phiếu không xoá
+quyết định đã điền.
+
+```{r sheet}
+w <- sr_screen_sheet(s, cfg)
+w[, c("title", "rule_decision", "conflict")]
+```
+
+Hai người đọc mở `review_sheet.csv` bằng Excel và điền 1 (giữ) hoặc 0 (loại). Ở đây ta giả lập hai
+người đọc bất đồng ở một tiêu đề:
+
+```{r fill}
+w$decision_R1 <- c("0", "0", "1")
+w$decision_R2 <- c("1", "0", "1")
+utils::write.csv(w, attr(w, "file"), row.names = FALSE)
+sr_screen_agreement(attr(w, "file"))
+```
+
+Quyết định đã thống nhất được ghi vào tệp quyết định tay; trường hợp bất đồng chờ cột `final`:
+
+```{r apply}
+r <- sr_screen_apply(cfg)
+r$unresolved[, c("title", "decision_R1", "decision_R2")]
+s <- sr_screen(m, cfg)
+table(decided_by = s$sheet$decided_by)
+```
+
+## 4. Số liệu và bảng kiểm PRISMA 2020
+
+```{r prisma}
+pc <- sr_prisma(m, cfg, s, draw = FALSE)
+pc[pc$key %in% c("hits_blocks", "dup_within", "dup_across", "union", "not_retrieved", "corpus",
+                 "screened_x", "included_x"), c("key", "n")]
+```
+
+Khi đã cài gói 'PRISMA2020', `draw = TRUE` vẽ thêm sơ đồ. `sr_checklist()` điền các mục suy ra được
+từ cấu hình và số liệu, đánh dấu các mục không áp dụng cho bản đồ trắc lượng, phần còn lại để tác giả
+điền (hoặc ghi sẵn trong mục `checklist:` của `sysrev.yml`):
+
+```{r checklist}
+ck <- sr_checklist(cfg, pc, m)
+ck[ck$item %in% c("6", "13b", "16a", "24a"), c("item", "topic", "text")]
+table(ck$source)
+```
+
+## 5. Kiểm tra trích dẫn của bản thảo LaTeX
+
+Mục `manuscripts:` của `sysrev.yml` khai báo tệp `.tex` và `.bib`. `sr_audit()` chạy mười ba phép kiểm
+tra A1–A13; với `check_doi = TRUE` gói còn đối chiếu từng DOI với OpenAlex.
+
+```{r audit}
+a <- sr_audit(cfg, check_doi = FALSE)[[1]]
+a
+a$checks$A1
+a$checks$A8
+```
+
+## 6. Bản thảo Word
+
+Gói đọc được tệp `.docx` (cần gói 'xml2'): trích dẫn chèn bằng Zotero, Mendeley hoặc EndNote được lấy từ
+trường (field) của phần mềm; trích dẫn gõ tay như "(Smith, 2016)" hay "Brook and Ek (2006)" được ghép
+với danh mục tài liệu tham khảo theo tác giả đầu và năm. Danh mục là trường bibliography của phần mềm
+quản lý, hoặc các đoạn sau tiêu đề "References" / "Tài liệu tham khảo".
+
+```{r docx, eval = requireNamespace("xml2", quietly = TRUE)}
+aw <- sr_audit(cfg, check_doi = FALSE)[["example_word"]]
+aw
+table(aw$cites$cmd)
+aw$checks$A1
+```
+
+## 7. Độ phủ lĩnh vực
+
+Các công trình được corpus trích nhiều nhất, và được chính corpus trích nhiều nhất, đã có trong danh mục
+tài liệu tham khảo của bài chưa?
+
+```{r coverage}
+cv <- sr_coverage(cfg, a, m, screening = s)
+cv
+cv$global[, c("title", "cited_by", "in_manuscript")]
+cv$by_paragraph
+```
+
+Danh sách "chưa trích" là gợi ý để tác giả cân nhắc, không phải lỗi.
+
+## 8. Cụm đồng trích dẫn
+
+Hai tài liệu được đồng trích khi một bài trong corpus trích cả hai. Các cụm của những tài liệu được trích
+nhiều nhất cho thấy các nhánh của lĩnh vực; kèm kết quả kiểm tra trích dẫn, mỗi cụm cho biết bài đã trích
+bao nhiêu tài liệu của cụm đó.
+
+```{r cocitation}
+cc <- sr_cocitation(cfg, m, audit = a, min_cocit = 1, lookup = FALSE, plot = FALSE)
+cc
+cc$clusters[, c("cluster", "works", "cited_in_manuscript", "central_works")]
+```
+
+## 9. Cập nhật tìm kiếm
+
+Vài tháng sau, `sr_update(cfg)` chạy lại đúng thiết kế cũ: lưu bản tải trước vào thư mục `rounds/`, tải
+tiếp qua nhiều ngày nếu hết hạn mức, rồi báo bản ghi mới, bản ghi không còn được trả về và bản ghi giao
+mới cần sàng lọc; đợt cập nhật được ghi vào nhật ký để điền PRISMA mục 24c.
+
+```{r update, eval = FALSE}
+u <- sr_update(cfg, to_date = "today")
+u$new_records
+w <- sr_screen_sheet(u$screening, cfg, ids = u$new_intersection$id)
+```
+
+## 10. Một lệnh cho cả quy trình
+
+`sr_run("sysrev.yml")` chạy nối tiếp: tìm, gộp, sàng lọc, mô tả trắc lượng (cần 'bibliometrix'), số liệu
+và sơ đồ PRISMA, hình (cần 'ggplot2'), macro và bảng LaTeX, kiểm tra trích dẫn, độ phủ, cụm đồng trích
+dẫn, bảng kiểm và báo cáo ngắn. Dữ liệu thô của Web of Science và Scopus chỉ nằm trong bộ nhớ đệm trên
+máy: điều khoản của nhà cung cấp không cho phân phối lại.
+
+## Tài liệu tham khảo
+
+Page MJ, McKenzie JE, Bossuyt PM, et al. (2021). The PRISMA 2020 statement: an updated guideline
+for reporting systematic reviews. *BMJ* 372:n71. doi:10.1136/bmj.n71
+
+Haddaway NR, Page MJ, Pritchard CC, McGuinness LA (2022). PRISMA2020: An R package and Shiny app
+for producing PRISMA 2020-compliant flow diagrams. *Campbell Systematic Reviews* 18:e1230.
+doi:10.1002/cl2.1230
+
+Cohen J (1960). A coefficient of agreement for nominal scales. *Educational and Psychological
+Measurement* 20(1):37-46. doi:10.1177/001316446002000104

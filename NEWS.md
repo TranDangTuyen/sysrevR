@@ -1,3 +1,22 @@
+# sysrevR 0.4.0 (development, 2026-12-24)
+
+* Word manuscripts: `sr_audit()` and `sr_coverage()` read .docx files (package 'xml2', in Suggests). Citations
+  inserted by Zotero, Mendeley or EndNote are read from their fields (CSL JSON, EndNote XML, including the base64
+  `EN.CITE.DATA` variant); citations typed by hand, "(Smith, 2020; Lee et al., 2019)" and "Smith (2020)", are matched
+  to the reference list by first author and year. The reference list is the reference manager's bibliography field
+  or the paragraphs after a "References" / "Tai lieu tham khao" heading. Sections come from the heading styles.
+  In sysrev.yml: `manuscripts: <name>: docx: paper.docx` (no .bib needed).
+* `sr_cocitation()`: co-citation clusters of the field (Part C3) from the OpenAlex reference lists: the `n` works the
+  corpus cites most, edges with at least `min_cocit` co-citations, Louvain clusters (package 'igraph', in Suggests;
+  connected components otherwise), titles of cited works outside the corpus looked up by OpenAlex ID (cached), which
+  clusters the manuscript cites, figure and `COCITATION.md`. New `sr_run()` step "cocitation".
+* `sr_update()`: periodic update of the searches with the same design (living review). Archives the previous downloads
+  in `<cache_dir>/rounds/<date>/`, resumes across quota limits, then reports new records, records no longer returned
+  and new intersection records, logs the round in `updates/updates_log.csv`; `sr_checklist()` reports it under item 24c.
+  `sr_screen_sheet()` gains `ids =` to put chosen records (e.g. the new ones) in the worksheet.
+* Vietnamese vignette "Tu chuoi tim kiem den bao cao PRISMA 2020 voi sysrevR"; the English vignette covers the new steps.
+* Example project: a Word manuscript with Zotero, Mendeley and EndNote fields and typed citations.
+
 # sysrevR 0.3.0 (development, 2026-12-23)
 
 * Authors' reading of the screening (PRISMA 2020 item 8): `sr_screen_sheet()` writes `prisma/review_sheet.csv`

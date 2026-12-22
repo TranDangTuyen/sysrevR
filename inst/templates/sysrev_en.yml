@@ -126,6 +126,9 @@ latex:
 #     bib: references.bib
 #     self_authors: ['tran,? *dang tuyen']   # own names: self-citations without DOI (A12)
 #     section: sec:lit                       # label of the section analysed paragraph by paragraph
+#   paper8_word:                             # a Word manuscript (Zotero/Mendeley/EndNote or typed citations; needs xml2)
+#     docx: paper8.docx
+#     section: Literature                    # words of the heading analysed paragraph by paragraph
 
 # (Optional) PRISMA 2020 checklist (sr_checklist): text of items sysrevR cannot know.
 # checklist:

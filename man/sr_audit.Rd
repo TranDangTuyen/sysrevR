@@ -2,7 +2,7 @@
 % Please edit documentation in R/audit.R
 \name{sr_audit}
 \alias{sr_audit}
-\title{Citation audit of a LaTeX manuscript}
+\title{Citation audit of a LaTeX or Word manuscript}
 \usage{
 sr_audit(
   x,
@@ -22,9 +22,9 @@ sr_audit(
 }
 \arguments{
 \item{x}{Either an `sr_config` whose `manuscripts:` section lists the documents (one audit per
-document), or the path(s) of the .tex files (globs allowed, e.g. `"tables/*.tex"`).}
+document), or the path(s) of the .tex files (globs allowed, e.g. `"tables/*.tex"`) or of one .docx file.}
 
-\item{bib}{Path(s) of the .bib files (when `x` is a path).}
+\item{bib}{Path(s) of the .bib files (when `x` is a path; optional for .docx).}
 
 \item{name}{Name of the document (folder of the results).}
 
@@ -55,6 +55,12 @@ Thirteen checks of the citations and the reference list (A1-A13, see Details) an
 of the cited works. A4-A7 compare each DOI with OpenAlex (network; cached).
 }
 \details{
+Word manuscripts (.docx; needs the 'xml2' package): citations inserted by Zotero, Mendeley or
+EndNote are read from their fields; citations typed by hand, "(Smith, 2020)" or "Smith (2020)", are
+matched to the reference list by first author and year. The reference list is the bibliography
+field of the reference manager or, without one, the paragraphs after a heading "References" (or
+"Bibliography", "Tai lieu tham khao"). For Word files A13 lists the citations typed by hand.
+
 A1 cited key missing from the .bib; A2 .bib entry never cited; A3 cited work without DOI; A4 DOI not
 found in OpenAlex; A5 title, year or first author differ from OpenAlex; A6 retracted work; A7 preprint
 or work without a source; A8 one DOI under several keys; A9 secondary citation ("as cited in");

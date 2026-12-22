@@ -46,6 +46,25 @@ tex_sections <- function(main, label = NULL) {
   list(sec_of = sec_of, para_of = para_of, input_line = input_line, main = basename(main))
 }
 
+# Is a work cited in the manuscript? DOI, OpenAlex ID (from the audit's look-up, or a corpus record with
+# the same DOI), or a nearly identical title (>= 0.90) for works without DOI.
+ms_matcher <- function(audit, m) {
+  ref <- audit$refs
+  ref_doi <- unique(stats::na.omit(ref$doi))
+  ref_W <- unique(c(stats::na.omit(ref$W), m$corpus$W[!is.na(m$corpus$doi) & m$corpus$doi %in% ref_doi]))
+  ref_tt <- norm_txt(ifelse(is.na(ref$title), "", ref$title)); ref_tt <- ref_tt[nzchar(ref_tt)]
+  in_ms <- function(doi, W, title) {
+    hit <- (!is.na(doi) & clean_doi(doi) %in% ref_doi) | (!is.na(W) & W_of(W) %in% ref_W)
+    tt <- norm_txt(ifelse(is.na(title), "", title))
+    for (i in which(!hit & nzchar(tt))) if (length(ref_tt)) {
+      sim <- 1 - as.numeric(utils::adist(tt[i], ref_tt)) / pmax(nchar(tt[i]), nchar(ref_tt))
+      hit[i] <- any(sim >= 0.90)
+    }
+    hit
+  }
+  list(doi = ref_doi, W = ref_W, in_ms = in_ms)
+}
+
 #' Coverage of the field by the manuscript's references
 #'
 #' Compares the references of a manuscript (from [sr_audit()]) with the merged corpus: citations by
@@ -60,7 +79,8 @@ tex_sections <- function(main, label = NULL) {
 #' @param top_n Works listed in C2a and C2b.
 #' @param top_block Works per block in C2c.
 #' @param top_x Included records per intersection search in C2d.
-#' @param section Label of the section analysed paragraph by paragraph (e.g. `"sec:lit"`); default from
+#' @param section Section analysed paragraph by paragraph: its LaTeX label (e.g. `"sec:lit"`) or, for a Word
+#'   manuscript, words of its heading (e.g. `"Literature"`); default from
 #'   `manuscripts: <name>: section:`.
 #' @param check_doi Passed to [sr_audit()] when `audit` is `NULL`.
 #' @param write Write the tables and `COVERAGE.md` to `<output_dir>/coverage/<document>/`?
@@ -87,31 +107,24 @@ sr_coverage <- function(cfg, audit = NULL, m = NULL, screening = NULL, top_n = 3
   if (is.null(screening) && length(cfg$intersections) && !is.null(m$intersections)) screening <- sr_screen(m, cfg, write = FALSE)
 
   ref <- audit$refs
-  ref_doi <- unique(stats::na.omit(ref$doi))
-  ref_W <- unique(c(stats::na.omit(ref$W), m$corpus$W[!is.na(m$corpus$doi) & m$corpus$doi %in% ref_doi]))
-  ref_tt <- norm_txt(ifelse(is.na(ref$title), "", ref$title)); ref_tt <- ref_tt[nzchar(ref_tt)]
-  in_ms <- function(doi, W, title) {
-    hit <- (!is.na(doi) & clean_doi(doi) %in% ref_doi) | (!is.na(W) & W_of(W) %in% ref_W)
-    tt <- norm_txt(ifelse(is.na(title), "", title))
-    for (i in which(!hit & nzchar(tt))) if (length(ref_tt)) {
-      sim <- 1 - as.numeric(utils::adist(tt[i], ref_tt)) / pmax(nchar(tt[i]), nchar(ref_tt))
-      hit[i] <- any(sim >= 0.90)
-    }
-    hit
-  }
+  mt <- ms_matcher(audit, m)
+  ref_doi <- mt$doi; ref_W <- mt$W; in_ms <- mt$in_ms
 
   # C1 citations by section / paragraph
   cites <- audit$cites
   by_section <- by_paragraph <- NULL
   if (nrow(cites)) {
-    S <- tex_sections(audit$tex[1], section)
-    at <- ifelse(cites$file == S$main, cites$line, vapply(cites$path, S$input_line, 0L))
+    if (identical(audit$format, "docx")) {
+      S <- docx_sections(audit$paras, section); at <- cites$line
+    } else {
+      S <- tex_sections(audit$tex[1], section)
+      at <- ifelse(cites$file == S$main, cites$line, vapply(cites$path, S$input_line, 0L))
+    }
     keep <- !is.na(at)
     long <- do.call(rbind, lapply(which(keep), function(i)
       data.frame(key = cites$keys[[i]], section = S$sec_of(at[i]), paragraph = S$para_of(at[i]), stringsAsFactors = FALSE)))
     if (!is.null(long)) {
-      bib <- read_bib(audit$bib)
-      long$year <- suppressWarnings(as.integer(substr(bib$year[match(long$key, bib$key)], 1, 4)))
+      long$year <- suppressWarnings(as.integer(substr(audit$refs$year[match(long$key, audit$refs$key)], 1, 4)))
       this_year <- as.integer(format(Sys.Date(), "%Y"))
       summ <- function(d, g) {
         parts <- split(d, factor(d[[g]], levels = unique(d[[g]])))

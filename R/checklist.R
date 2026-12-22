@@ -115,6 +115,13 @@ sr_checklist <- function(cfg, counts = NULL, m = NULL, type = c("map", "review")
                         if (any(c("wos", "scopus") %in% dbs)) "; Web of Science and Scopus records cannot be redistributed under the providers' terms." else ".")
   txt[["24b"]] <- paste0("The search design is declared in sysrev.yml (archived with the paper); ", A("date it was fixed, and any protocol"), ".")
   txt[["24c"]] <- A("amendments to the search design after retrieval, with dates and reasons; or 'None'")
+  ulog <- update_paths(cfg)$log
+  if (file.exists(ulog)) {
+    U <- utils::read.csv(ulog, stringsAsFactors = FALSE)
+    txt[["24c"]] <- paste0(sprintf("Searches re-run with the same strings (sr_update) on %s: %s new records and %s no longer returned in total. ",
+                                   paste(U$updated, collapse = ", "), fmt_int(sum(U$new_records)), fmt_int(sum(U$no_longer_returned))),
+                           A("other amendments, with dates and reasons; or 'None'"))
+  }
   if (type == "map") {
     for (i in c("1", "2")) txt[[i]] <- "Not applicable: the searches are one component of the paper, not a systematic review."
     for (i in c("11", "12", "13e", "13f", "14", "15", "18", "20b", "20c", "20d", "21", "22")) txt[[i]] <- na_map

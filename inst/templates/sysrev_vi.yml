@@ -126,6 +126,9 @@ latex:
 #     bib: references.bib
 #     self_authors: ['tran,? *dang tuyen']   # tên tác giả: tự trích không có DOI (A12)
 #     section: sec:lit                       # nhãn của mục được phân tích theo từng đoạn
+#   paper8_word:                             # bản thảo Word (trích dẫn Zotero/Mendeley/EndNote hoặc gõ tay; cần xml2)
+#     docx: paper8.docx
+#     section: Tổng quan                     # chữ trong tiêu đề của mục phân tích theo từng đoạn
 
 # (Tuỳ chọn) bảng kiểm PRISMA 2020 (sr_checklist): nội dung các mục gói không tự biết.
 # checklist:

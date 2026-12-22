@@ -33,7 +33,8 @@ network look-ups when `check_doi = FALSE`).}
 
 \item{top_x}{Included records per intersection search in C2d.}
 
-\item{section}{Label of the section analysed paragraph by paragraph (e.g. `"sec:lit"`); default from
+\item{section}{Section analysed paragraph by paragraph: its LaTeX label (e.g. `"sec:lit"`) or, for a Word
+manuscript, words of its heading (e.g. `"Literature"`); default from
 `manuscripts: <name>: section:`.}
 
 \item{check_doi}{Passed to [sr_audit()] when `audit` is `NULL`.}

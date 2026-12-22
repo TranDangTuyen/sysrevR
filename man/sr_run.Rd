@@ -10,7 +10,7 @@ sr_run(
   search = TRUE,
   refresh = FALSE,
   draw = TRUE,
-  steps = c("biblio", "figures", "latex", "audit", "coverage", "checklist"),
+  steps = c("biblio", "figures", "latex", "audit", "coverage", "cocitation", "checklist"),
   check_doi = search
 )
 }
@@ -26,13 +26,13 @@ sr_run(
 \item{draw}{Draw the PRISMA diagram?}
 
 \item{steps}{Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`, `"audit"`,
-`"coverage"` (both need a `manuscripts:` section) and `"checklist"`.}
+`"coverage"` (both need a `manuscripts:` section), `"cocitation"` and `"checklist"`.}
 
 \item{check_doi}{Look up the manuscripts' DOIs in OpenAlex during the audit?}
 }
 \value{
 A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex`,
-  `audit`, `coverage` and `checklist` (invisible).
+  `audit`, `coverage`, `cocitation` and `checklist` (invisible).
 }
 \description{
 search -> (when every query of every source is downloaded) merge -> screen -> bibliometric description

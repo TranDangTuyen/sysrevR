@@ -117,16 +117,34 @@ expand_paths <- function(x, base = ".") {
   unique(unlist(lapply(full, function(p) { g <- Sys.glob(p); if (length(g)) sort(g) else p })))
 }
 
+# LaTeX manuscript: reference list, citation commands, text and the patterns used by A11 and A13.
+ms_read_tex <- function(tex, bib) {
+  lines_all <- unlist(lapply(tex, function(f) {
+    l <- strip_tex_comments(readLines(f, warn = FALSE, encoding = "UTF-8")); paste0(basename(f), ":", seq_along(l), ": ", l)
+  }))
+  pat13 <- "\\((?:[^()]*?;\\s*)?\\p{Lu}[^()]{0,60}?(?:19|20)\\d{2}[a-z]?\\)"
+  list(format = "tex", B = read_bib(bib), cites = read_tex_cites(tex), txt = tex_text(tex), lines = lines_all,
+       bibitems = read_bibitems(tex), narr = "^\\s*(\\\\(textcite|citet|citeauthor|Textcite|Citet)\\{)",
+       A13 = data.frame(where = substr(grep(pat13, lines_all, perl = TRUE, value = TRUE), 1, 250), stringsAsFactors = FALSE),
+       paras = NULL)
+}
+
 AUDIT_LABELS <- c(A1 = "cited key missing from the .bib", A2 = ".bib entry never cited", A3 = "cited work without DOI",
                   A4 = "DOI not found in OpenAlex", A5 = "title, year or first author differ from OpenAlex",
                   A6 = "retracted work", A7 = "preprint or work without a source", A8 = "one DOI under several keys",
                   A9 = "secondary citation", A10 = "long citation cluster", A11 = "paragraph listing studies",
                   A12 = "self-citation without DOI", A13 = "citation typed by hand outside \\cite")
 
-#' Citation audit of a LaTeX manuscript
+#' Citation audit of a LaTeX or Word manuscript
 #'
 #' Thirteen checks of the citations and the reference list (A1-A13, see Details) and the age profile
 #' of the cited works. A4-A7 compare each DOI with OpenAlex (network; cached).
+#'
+#' Word manuscripts (.docx; needs the 'xml2' package): citations inserted by Zotero, Mendeley or
+#' EndNote are read from their fields; citations typed by hand, "(Smith, 2020)" or "Smith (2020)", are
+#' matched to the reference list by first author and year. The reference list is the bibliography
+#' field of the reference manager or, without one, the paragraphs after a heading "References" (or
+#' "Bibliography", "Tai lieu tham khao"). For Word files A13 lists the citations typed by hand.
 #'
 #' A1 cited key missing from the .bib; A2 .bib entry never cited; A3 cited work without DOI; A4 DOI not
 #' found in OpenAlex; A5 title, year or first author differ from OpenAlex; A6 retracted work; A7 preprint
@@ -135,8 +153,8 @@ AUDIT_LABELS <- c(A1 = "cited key missing from the .bib", A2 = ".bib entry never
 #' open with a narrative citation (a list of studies rather than a synthesis); A12 self-citation without
 #' DOI; A13 citation typed by hand, e.g. "(Smith, 2020)", which cannot be checked against the reference list.
 #' @param x Either an `sr_config` whose `manuscripts:` section lists the documents (one audit per
-#'   document), or the path(s) of the .tex files (globs allowed, e.g. `"tables/*.tex"`).
-#' @param bib Path(s) of the .bib files (when `x` is a path).
+#'   document), or the path(s) of the .tex files (globs allowed, e.g. `"tables/*.tex"`) or of one .docx file.
+#' @param bib Path(s) of the .bib files (when `x` is a path; optional for .docx).
 #' @param name Name of the document (folder of the results).
 #' @param out_dir Folder for the CSV files and `AUDIT.md` (`NULL`: nothing is written).
 #' @param check_doi Look up the DOIs in OpenAlex (A4-A7)?
@@ -167,27 +185,27 @@ sr_audit <- function(x, bib = NULL, name = "manuscript", out_dir = NULL, check_d
     cf <- file.path(sr_dirs(x)$enrich, "openalex_by_doi.rds")
     res <- lapply(names(ms), function(n) {
       s <- ms[[n]]
-      sr_audit(expand_paths(s$tex, x$dir), expand_paths(s$bib, x$dir), name = n,
-               out_dir = file.path(x$output_dir, "audit", n), check_doi = check_doi, cache_file = cf,
-               self_authors = s$self_authors, max_cluster = s$max_cluster %||% max_cluster,
-               title_sim_min = title_sim_min, year_tol = year_tol, secondary = secondary,
-               preprint_sources = preprint_sources)
+      tryCatch(sr_audit(expand_paths(s$tex, x$dir), expand_paths(s$bib, x$dir), name = n,
+                        out_dir = file.path(x$output_dir, "audit", n), check_doi = check_doi, cache_file = cf,
+                        self_authors = s$self_authors, max_cluster = s$max_cluster %||% max_cluster,
+                        title_sim_min = title_sim_min, year_tol = year_tol, secondary = secondary,
+                        preprint_sources = preprint_sources),
+               sr_error = function(e) { say("Citation audit of %s skipped: %s", n, conditionMessage(e)); NULL })
     })
     names(res) <- names(ms)
-    return(invisible(res))
+    return(invisible(res[!vapply(res, is.null, TRUE)]))
   }
   tex <- expand_paths(x); bib <- expand_paths(bib)
   miss <- c(tex, bib)[!file.exists(c(tex, bib))]
   if (length(miss)) sr_abort("File(s) not found: %s", paste(miss, collapse = ", "))
   say("Citation audit: %s", name)
-  B <- read_bib(bib)
-  cites <- read_tex_cites(tex)
-  txt <- tex_text(tex)
+  MS <- if (all(grepl("\\.docx$", tex, ignore.case = TRUE))) read_docx_ms(tex, bib) else ms_read_tex(tex, bib)
+  B <- MS$B; cites <- MS$cites; txt <- MS$txt
   keys_used <- setdiff(unique(unlist(cites$keys)), c("*", ""))
   nocite_all <- grepl("\\\\nocite\\{\\*\\}", txt)
   has_key <- function(k) vapply(cites$keys, function(z) k %in% z, TRUE)
 
-  A1 <- data.frame(key = setdiff(keys_used, c(B$key, read_bibitems(tex))), stringsAsFactors = FALSE)
+  A1 <- data.frame(key = setdiff(keys_used, c(B$key, MS$bibitems)), stringsAsFactors = FALSE)
   A1$where <- vapply(A1$key, function(k) { r <- cites[has_key(k), , drop = FALSE]
     paste(unique(paste0(r$file, ":", r$line)), collapse = "; ") }, "")
   A2 <- B[!B$key %in% keys_used, c("key", "author", "year", "title"), drop = FALSE]
@@ -242,18 +260,16 @@ sr_audit <- function(x, bib = NULL, name = "manuscript", out_dir = NULL, check_d
   A8 <- data.frame(doi = dups, keys = vapply(dups, function(d) paste(ref$key[ref$doi %in% d], collapse = ", "), ""),
                    stringsAsFactors = FALSE, row.names = NULL)
 
-  lines_all <- unlist(lapply(tex, function(f) {
-    l <- strip_tex_comments(readLines(f, warn = FALSE, encoding = "UTF-8")); paste0(basename(f), ":", seq_along(l), ": ", l)
-  }))
+  lines_all <- MS$lines
   A9 <- data.frame(where = grep(paste(secondary, collapse = "|"), lines_all, ignore.case = TRUE, value = TRUE), stringsAsFactors = FALSE)
   big <- cites$n_keys >= max_cluster
   A10 <- data.frame(file = cites$file[big], line = cites$line[big], n_keys = cites$n_keys[big],
                     keys = vapply(cites$keys[big], paste, "", collapse = ", "), stringsAsFactors = FALSE)
   paras <- strsplit(txt, "\n\\s*\n")[[1]]
-  narr <- "^\\s*(\\\\(textcite|citet|citeauthor|Textcite|Citet)\\{)"
+  narr <- MS$narr
   A11 <- do.call(rbind, lapply(seq_along(paras), function(i) {
     sents <- unlist(strsplit(gsub("\\s+", " ", paras[i]), "(?<=[.!?])\\s+", perl = TRUE))
-    n <- sum(grepl(narr, sents))
+    n <- sum(grepl(narr, sents, perl = TRUE))
     if (n >= 3) data.frame(paragraph = i, narrative_openings = n, sentences = length(sents), start = substr(paras[i], 1, 200),
                            stringsAsFactors = FALSE) else NULL
   }))
@@ -262,8 +278,7 @@ sr_audit <- function(x, bib = NULL, name = "manuscript", out_dir = NULL, check_d
     self <- grepl(paste(self_authors, collapse = "|"), norm_txt(ifelse(is.na(ref$author), "", ref$author)))
     ref[self & is.na(ref$doi), c("key", "author", "year", "title"), drop = FALSE]
   } else ref[0, c("key", "author", "year", "title"), drop = FALSE]
-  pat13 <- "\\((?:[^()]*?;\\s*)?\\p{Lu}[^()]{0,60}?(?:19|20)\\d{2}[a-z]?\\)"
-  A13 <- data.frame(where = substr(grep(pat13, lines_all, perl = TRUE, value = TRUE), 1, 250), stringsAsFactors = FALSE)
+  A13 <- MS$A13
 
   yrs <- suppressWarnings(as.integer(substr(ref$year, 1, 4)))
   this_year <- as.integer(format(Sys.Date(), "%Y"))
@@ -279,7 +294,7 @@ sr_audit <- function(x, bib = NULL, name = "manuscript", out_dir = NULL, check_d
                         median_year = if (any(!is.na(yrs))) stats::median(yrs, na.rm = TRUE) else NA_real_,
                         stringsAsFactors = FALSE)
   checks <- list(A1 = A1, A2 = A2, A3 = A3, A4_A7 = A4_7, A8 = A8, A9 = A9, A10 = A10, A11 = A11, A12 = A12, A13 = A13)
-  res <- structure(list(name = name, tex = tex, bib = bib, summary = summary, checks = checks,
+  res <- structure(list(name = name, tex = tex, bib = bib, format = MS$format, paras = MS$paras, summary = summary, checks = checks,
                         refs = ref[order(-ref$n_cited), c("key", "author", "year", "title", "journal", "doi", "W", "n_cited")],
                         cites = cites, online = online), class = "sr_audit")
   if (!is.null(out_dir)) audit_write(res, out_dir)

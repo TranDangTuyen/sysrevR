@@ -11,10 +11,10 @@
 #' @param refresh Passed to [sr_search()].
 #' @param draw Draw the PRISMA diagram?
 #' @param steps Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`, `"audit"`,
-#'   `"coverage"` (both need a `manuscripts:` section) and `"checklist"`.
+#'   `"coverage"` (both need a `manuscripts:` section), `"cocitation"` and `"checklist"`.
 #' @param check_doi Look up the manuscripts' DOIs in OpenAlex during the audit?
 #' @return A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex`,
-#'   `audit`, `coverage` and `checklist` (invisible).
+#'   `audit`, `coverage`, `cocitation` and `checklist` (invisible).
 #' @examples
 #' \dontrun{
 #' sr_init("my_review")                       # template
@@ -23,7 +23,7 @@
 #' }
 #' @export
 sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh = FALSE, draw = TRUE,
-                   steps = c("biblio", "figures", "latex", "audit", "coverage", "checklist"), check_doi = search) {
+                   steps = c("biblio", "figures", "latex", "audit", "coverage", "cocitation", "checklist"), check_doi = search) {
   cfg <- sr_config(path, sources = sources)
   message(paste(utils::capture.output(print(cfg)), collapse = "\n"))
   pr <- if (search) sr_search(cfg, refresh = refresh) else sr_progress(cfg, cfg$sources)
@@ -58,12 +58,14 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
       cv <- tryCatch(lapply(au, function(a) sr_coverage(cfg, a, m, screening = s)),
                      error = function(e) { say("Coverage skipped: %s", conditionMessage(e)); NULL })
   }
+  cc <- if ("cocitation" %in% steps) tryCatch(sr_cocitation(cfg, m, audit = if (length(au)) au[[1]] else NULL, lookup = check_doi),
+                                              error = function(e) { say("Co-citation clusters skipped: %s", conditionMessage(e)); NULL }) else NULL
   ck <- if ("checklist" %in% steps) tryCatch(sr_checklist(cfg, pc, m), error = function(e) {
     say("Checklist skipped: %s", conditionMessage(e)); NULL }) else NULL
   f <- sr_report(cfg, m, pc)
   say("Done. Results in %s (report: %s).", cfg$output_dir, basename(f))
   invisible(list(cfg = cfg, progress = pr, merge = m, screening = s, biblio = b, prisma = pc, figures = fg, latex = lx,
-                 audit = au, coverage = cv, checklist = ck))
+                 audit = au, coverage = cv, cocitation = cc, checklist = ck))
 }
 
 #' Write a short Markdown report of the run

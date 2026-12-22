@@ -52,6 +52,8 @@ rev_cols <- function(reviewers) as.vector(rbind(paste0("decision_", reviewers), 
 #' @param suggestions Optional data frame with columns `id`, `suggestion` (1/0) and `reason`, e.g. a
 #'   proposal prepared by an assistant; it is shown, never applied.
 #' @param file Path of the worksheet (default `<output_dir>/prisma/review_sheet.csv`).
+#' @param ids Optional record IDs to put in the worksheet instead of `which` (e.g. the new intersection
+#'   records of an update, `u$new_intersection$id` from [sr_update()]).
 #' @return The worksheet as a data frame (invisible); its path is in `attr(, "file")`.
 #' @examples
 #' f <- sr_example()
@@ -61,7 +63,7 @@ rev_cols <- function(reviewers) as.vector(rbind(paste0("decision_", reviewers), 
 #' w[, c("title", "rule_decision", "decision_R1", "decision_R2")]
 #' @export
 sr_screen_sheet <- function(s, cfg, which = c("rule_only", "rule", "all"), reviewers = c("R1", "R2"),
-                            suggestions = NULL, file = NULL) {
+                            suggestions = NULL, file = NULL, ids = NULL) {
   which <- match.arg(which)
   if (is.null(s) || is.null(s$sheet)) sr_abort("No screening to review (no intersection searches?).")
   if (!length(reviewers) || any(!valid_name(reviewers))) sr_abort("Reviewer codes must start with a letter (e.g. R1, R2).")
@@ -73,6 +75,7 @@ sr_screen_sheet <- function(s, cfg, which = c("rule_only", "rule", "all"), revie
                  rule_only = u$rule_only_outside_openalex == 1 | (u$conflict == 1 & u$decided_by == "rule"),
                  rule = u$decided_by == "rule",
                  all = rep(TRUE, nrow(u)))
+  if (!is.null(ids)) keep <- W_of(u$id) %in% W_of(ids)
   u <- u[keep, , drop = FALSE]
   w <- data.frame(id = u$id, queries = u$queries, year = u$year, type = u$type, source = u$source, dbs = u$dbs,
                   title = u$title, doi = u$doi, rule_decision = u$decision, reason = u$reason,

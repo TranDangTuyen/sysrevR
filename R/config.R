@@ -35,16 +35,18 @@ parse_mentions <- function(x, blocks) {
   list(block = b, label = as.character(x$label %||% b), pattern = pat, term_label = lab)
 }
 
-# Optional "manuscripts" section (sr_audit, sr_coverage): name -> tex (globs), bib, self_authors, section.
+# Optional "manuscripts" section (sr_audit, sr_coverage): name -> tex (globs) and bib, or docx; self_authors, section.
 parse_manuscripts <- function(x) {
   if (is.null(x)) return(NULL)
   if (!is.list(x) || is.null(names(x)) || any(!nzchar(names(x))))
     sr_abort("`manuscripts` must be a named list (name: {tex: ..., bib: ...}).")
   out <- lapply(names(x), function(n) {
     e <- x[[n]]
-    if (!is.list(e) || is.null(e$tex) || is.null(e$bib)) sr_abort("manuscripts$%s needs `tex` and `bib`.", n)
+    if (is.list(e) && is.null(e$tex) && !is.null(e$docx)) e$tex <- e$docx
+    is_docx <- is.list(e) && all(grepl("\\.docx$", unlist(e$tex), ignore.case = TRUE))
+    if (!is.list(e) || is.null(e$tex) || (is.null(e$bib) && !is_docx)) sr_abort("manuscripts$%s needs `tex` and `bib` (or `docx`).", n)
     for (p in unlist(e$self_authors)) check_regex(p, paste0("manuscripts/", n, "/self_authors"))
-    list(tex = as.character(unlist(e$tex)), bib = as.character(unlist(e$bib)),
+    list(tex = as.character(unlist(e$tex)), bib = if (!is.null(e$bib)) as.character(unlist(e$bib)) else NULL,
          self_authors = if (!is.null(e$self_authors)) as.character(unlist(e$self_authors)) else NULL,
          section = if (!is.null(e$section)) as.character(e$section) else NULL,
          max_cluster = if (!is.null(e$max_cluster)) as.integer(e$max_cluster) else NULL)

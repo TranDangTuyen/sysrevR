@@ -10,7 +10,8 @@ sr_screen_sheet(
   which = c("rule_only", "rule", "all"),
   reviewers = c("R1", "R2"),
   suggestions = NULL,
-  file = NULL
+  file = NULL,
+  ids = NULL
 )
 }
 \arguments{
@@ -27,6 +28,9 @@ alone, plus titles matching both patterns), `"rule"` (every record decided by th
 proposal prepared by an assistant; it is shown, never applied.}
 
 \item{file}{Path of the worksheet (default `<output_dir>/prisma/review_sheet.csv`).}
+
+\item{ids}{Optional record IDs to put in the worksheet instead of `which` (e.g. the new intersection
+records of an update, `u$new_intersection$id` from [sr_update()]).}
 }
 \value{
 The worksheet as a data frame (invisible); its path is in `attr(, "file")`.

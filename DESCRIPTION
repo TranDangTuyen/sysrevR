@@ -1,7 +1,7 @@
 Package: sysrevR
 Type: Package
 Title: Multi-Database Searches, Deduplication and 'PRISMA 2020' Flows
-Version: 0.3.0
+Version: 0.4.0
 Authors@R: c(
     person("Dinh Khoi", "Phan", role = c("aut", "ths"),
            email = "pdkhoi@ctu.edu.vn",
@@ -24,9 +24,11 @@ Description: Runs the same boolean searches, fixed in advance, in 'OpenAlex',
     credential store (via the 'keyring' package) or in environment variables.
     Reviewers record their title decisions in a worksheet, with agreement
     measured by Cohen's kappa (Cohen 1960 <doi:10.1177/001316446002000104>).
-    A 'LaTeX' manuscript can be checked against its reference list and
-    against the most cited works of the corpus, and the 'PRISMA 2020'
-    checklist is filled in from the counts of the run.
+    A 'LaTeX' or 'Word' manuscript can be checked against its reference
+    list, against the most cited works of the corpus and against its
+    co-citation clusters; the 'PRISMA 2020' checklist is filled in from the
+    counts of the run, and the searches can be updated later with the same
+    design.
 License: MIT + file LICENSE
 URL: https://github.com/TranDangTuyen/sysrevR
 BugReports: https://github.com/TranDangTuyen/sysrevR/issues
@@ -47,12 +49,14 @@ Suggests:
     askpass,
     bibliometrix,
     ggplot2,
+    igraph,
     keyring,
     knitr,
     PRISMA2020,
     rmarkdown,
     rsvg,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    xml2
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

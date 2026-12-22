@@ -136,11 +136,47 @@ cv$by_paragraph
 
 The lists of works not cited are prompts for the authors, not errors.
 
-## 7. One command
+## 7. Word manuscripts
+
+The same audit reads a Word file (package 'xml2'): citations inserted by Zotero, Mendeley or
+EndNote come from their fields; citations typed by hand, "(Smith, 2016)" or "Brook and Ek (2006)",
+are matched to the reference list by first author and year.
+
+```{r docx, eval = requireNamespace("xml2", quietly = TRUE)}
+aw <- sr_audit(cfg, check_doi = FALSE)[["example_word"]]
+aw
+table(aw$cites$cmd)
+aw$checks$A1
+```
+
+## 8. Co-citation clusters
+
+Two works are co-cited when a corpus work cites both. The clusters of the most cited works show
+the strands of the field; with the audit, each cluster shows how many of its works the manuscript cites.
+
+```{r cocitation}
+cc <- sr_cocitation(cfg, m, audit = a, min_cocit = 1, lookup = FALSE, plot = FALSE)
+cc
+cc$clusters[, c("cluster", "works", "cited_in_manuscript", "central_works")]
+```
+
+## 9. Updating the searches
+
+Months later, `sr_update(cfg)` runs the same design again: it archives the previous downloads,
+continues across quota limits, and reports the new records, the records no longer returned and the
+new intersection records to screen; the update is logged for PRISMA item 24c.
+
+```{r update, eval = FALSE}
+u <- sr_update(cfg, to_date = "today")
+u$new_records
+w <- sr_screen_sheet(u$screening, cfg, ids = u$new_intersection$id)
+```
+
+## 10. One command
 
 `sr_run("sysrev.yml")` chains every step: search, merge, screening, bibliometric description
 (with 'bibliometrix'), PRISMA counts and diagram, figures (with 'ggplot2'), LaTeX macros and tables,
-citation audit, coverage, checklist and a short report. Raw Web of Science and Scopus records stay
+citation audit, coverage, co-citation clusters, checklist and a short report. Raw Web of Science and Scopus records stay
 in the local cache: the providers' terms do not allow redistribution.
 
 ## References
