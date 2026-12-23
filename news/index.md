@@ -1,5 +1,20 @@
 # Changelog
 
+## sysrevR (development version)
+
+- New vignettes
+  [`vignette("sysrev-yml")`](https://trandangtuyen.github.io/sysrevR/articles/sysrev-yml.md)
+  and
+  [`vignette("sysrev-yml-vi")`](https://trandangtuyen.github.io/sysrevR/articles/sysrev-yml-vi.md):
+  how to design `sysrev.yml`, section by section (blocks and
+  intersections, core boolean strings and their translation, document
+  types, period per database, screening rule and overrides, merge rules,
+  imports, bibliometric and LaTeX outputs, manuscripts, checklist,
+  common YAML mistakes, piloting and freezing, reporting under PRISMA
+  2020). The templates written by
+  [`sr_init()`](https://trandangtuyen.github.io/sysrevR/reference/sr_init.md)
+  point to them.
+
 ## sysrevR 1.1.0 (2026-12-24)
 
 - **Citation worksheet**

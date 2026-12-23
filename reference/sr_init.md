@@ -34,7 +34,7 @@ Path to the configuration file (invisible).
 ``` r
 d <- file.path(tempdir(), "sysrev_demo")
 f <- sr_init(d, language = "en", overwrite = TRUE)
-#> Created /tmp/RtmpRQk8QQ/sysrev_demo/sysrev.yml. Next: edit it, then sr_set_key("scopus") / sr_set_key("wos") / sr_set_key("openalex"), then sr_run("/tmp/RtmpRQk8QQ/sysrev_demo/sysrev.yml").
+#> Created /tmp/RtmpLoJnP8/sysrev_demo/sysrev.yml. Next: edit it, then sr_set_key("scopus") / sr_set_key("wos") / sr_set_key("openalex"), then sr_run("/tmp/RtmpLoJnP8/sysrev_demo/sysrev.yml").
 readLines(f, n = 3)
 #> [1] "# ====================================================================================="
 #> [2] "# sysrev.yml — configuration of a multi-database literature search (R package sysrevR)" 

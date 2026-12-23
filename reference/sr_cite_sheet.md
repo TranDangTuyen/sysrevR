@@ -88,7 +88,7 @@ w <- sr_cite_sheet(cfg, top_x = Inf, format = "csv", check_doi = FALSE)
 #> Citation audit: example_paper
 #> Citation audit: example_word
 #> Merge: 20 block hits -> 13 unique -> 12 with OpenAlex metadata, 1 not retrieved.
-#> Citation worksheet: /tmp/RtmpRQk8QQ/sysrevR_example_1e5d2f90383b/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_sheet.csv (4 works, 1 already cited). Fill `decision` with cite or skip, then run sr_cite_apply().
+#> Citation worksheet: /tmp/RtmpLoJnP8/sysrevR_example_1e8324c857db/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_sheet.csv (4 works, 1 already cited). Fill `decision` with cite or skip, then run sr_cite_apply().
 w[, c("origin", "title", "in_manuscript", "decision")]
 #>      origin                                                              title
 #> 1 X_sent_rl   News sentiment and deep reinforcement learning for stock trading

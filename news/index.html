@@ -35,6 +35,10 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="sysrevr-development-version">sysrevR (development version)<a class="anchor" aria-label="anchor" href="#sysrevr-development-version"></a></h2>
+<ul><li>New vignettes <code><a href="../articles/sysrev-yml.html">vignette("sysrev-yml")</a></code> and <code><a href="../articles/sysrev-yml-vi.html">vignette("sysrev-yml-vi")</a></code>: how to design <code>sysrev.yml</code>, section by section (blocks and intersections, core boolean strings and their translation, document types, period per database, screening rule and overrides, merge rules, imports, bibliometric and LaTeX outputs, manuscripts, checklist, common YAML mistakes, piloting and freezing, reporting under PRISMA 2020). The templates written by <code><a href="../reference/sr_init.html">sr_init()</a></code> point to them.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.0" id="sysrevr-110-2026-12-24">sysrevR 1.1.0 (2026-12-24)<a class="anchor" aria-label="anchor" href="#sysrevr-110-2026-12-24"></a></h2>
 <ul><li>
 <strong>Citation worksheet</strong> <code><a href="../reference/sr_cite_sheet.html">sr_cite_sheet()</a></code>: the included intersection records (all, or the most cited per search with <code>top_x = c(X_a = Inf, default = 20)</code>) and optionally the most cited works of each block, one row per work, with the works the manuscript already cites marked (same matching as <code><a href="../reference/sr_coverage.html">sr_coverage()</a></code>), optional suggestions (shown, never applied) and a <code>decision</code> column (<code>cite</code> / <code>skip</code>). Written as <code>.xlsx</code> with a drop-down list when ‘openxlsx’ is installed, otherwise as CSV; decisions already typed are kept on rewrite.</li>

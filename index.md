@@ -52,6 +52,7 @@ s   <- sr_screen(m, cfg)       # title screening
 pc  <- sr_prisma(m, cfg, s, draw = FALSE)
 sr_checklist(cfg, pc, m)       # PRISMA 2020 checklist
 vignette("sysrevR")            # the whole workflow, step by step
+vignette("sysrev-yml")         # designing sysrev.yml, section by section
 ```
 
 ## Your own project

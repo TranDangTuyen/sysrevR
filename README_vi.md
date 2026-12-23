@@ -101,6 +101,7 @@ a <- sr_audit("bai_bao.docx")          # bản thảo Word: trích dẫn Zotero/
 cc <- sr_cocitation(cfg, audit = a)    # cụm đồng trích dẫn của lĩnh vực; bài đã phủ cụm nào (cần igraph)
 u <- sr_update(cfg, to_date = "today") # chạy lại cùng thiết kế sau vài tháng: bản ghi mới / mất, nhật ký 24c
 vignette("sysrevR-vi")                 # hướng dẫn tiếng Việt
+vignette("sysrev-yml-vi")              # thiết kế tệp sysrev.yml từng mục
 ```
 
 | Việc | Nơi lưu |
