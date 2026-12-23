@@ -72,6 +72,8 @@ sr_screen_agreement(attr(w, "file"))   # kappa Cohen
 sr_screen_apply(cfg)                   # ghi quyết định đã thống nhất vào screening_overrides.csv
 a <- sr_audit(cfg)                     # kiểm tra trích dẫn bản thảo A1–A13 (mục manuscripts: trong sysrev.yml)
 cv <- sr_coverage(cfg, a[[1]], m, s)   # các công trình được trích nhiều nhất của corpus đã có trong bài chưa?
+w <- sr_cite_sheet(cfg, top_x = c(X_cpt_rl = Inf, default = 20))   # phiếu chọn tài liệu nên trích thêm (.xlsx)
+r <- sr_cite_apply(cfg)                 # mục BibTeX cho các dòng decision = cite (cite_new.bib)
 ck <- sr_checklist(cfg)                # bảng kiểm PRISMA 2020 (md, csv, docx)
 vignette("sysrevR")                    # hướng dẫn đầy đủ
 ```
@@ -176,6 +178,11 @@ source(system.file("validation", "tai_lap_paper8_v03.R", package = "sysrevR"))
   [`sr_update()`](https://trandangtuyen.github.io/sysrevR/reference/sr_update.md)
   (cập nhật định kỳ), vignette tiếng Việt. **Xong (test 207/207; R CMD
   check –as-cran không lỗi, không cảnh báo).**
+- v1.1 —
+  [`sr_cite_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_sheet.md)
+  (phiếu chọn tài liệu nên trích thêm, .xlsx có ô chọn) và
+  [`sr_cite_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_apply.md)
+  (mục BibTeX cho các tài liệu được chọn). Chỉ đưa lên GitHub.
 - v1.0 — PubMed,
   [`sr_import()`](https://trandangtuyen.github.io/sysrevR/reference/sr_import.md)/[`sr_export()`](https://trandangtuyen.github.io/sysrevR/reference/sr_export.md),
   test HTTP giả lập cho 4 nguồn, README tiếng Anh, pkgdown,

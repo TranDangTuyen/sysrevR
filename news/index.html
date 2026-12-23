@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,16 @@
       <small>Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="sysrevr-110-2026-12-24">sysrevR 1.1.0 (2026-12-24)<a class="anchor" aria-label="anchor" href="#sysrevr-110-2026-12-24"></a></h2>
+<ul><li>
+<strong>Citation worksheet</strong> <code><a href="../reference/sr_cite_sheet.html">sr_cite_sheet()</a></code>: the included intersection records (all, or the most cited per search with <code>top_x = c(X_a = Inf, default = 20)</code>) and optionally the most cited works of each block, one row per work, with the works the manuscript already cites marked (same matching as <code><a href="../reference/sr_coverage.html">sr_coverage()</a></code>), optional suggestions (shown, never applied) and a <code>decision</code> column (<code>cite</code> / <code>skip</code>). Written as <code>.xlsx</code> with a drop-down list when ‘openxlsx’ is installed, otherwise as CSV; decisions already typed are kept on rewrite.</li>
+<li>
+<code><a href="../reference/sr_cite_apply.html">sr_cite_apply()</a></code>: BibTeX entries for the works marked <code>cite</code> that the manuscript does not cite yet (OpenAlex metadata where available), new keys that never repeat a key of the manuscript’s <code>.bib</code>, and the existing keys of chosen works already in the <code>.bib</code>.</li>
+<li>
+<code>bib_key()</code> and <code>write_bib()</code> (internal) accept keys to avoid and given keys.</li>
+<li>New suggested package: ‘openxlsx’.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="sysrevr-100-2026-12-24">sysrevR 1.0.0 (2026-12-24)<a class="anchor" aria-label="anchor" href="#sysrevr-100-2026-12-24"></a></h2>
 <p>First stable release: the functions, arguments and output files documented below are the public interface; later 1.x versions keep them compatible.</p>

@@ -72,6 +72,7 @@ sr_run("~/review/sysrev.yml")           # search -> merge -> screen -> PRISMA ->
 | PRISMA counts, diagram, checklist | [`sr_prisma()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma.md), [`sr_checklist()`](https://trandangtuyen.github.io/sysrevR/reference/sr_checklist.md) | `prisma/` |
 | Bibliometrics, figures, LaTeX | [`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md), [`sr_figures()`](https://trandangtuyen.github.io/sysrevR/reference/sr_figures.md), [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md) | `biblio/`, `figures/`, `latex/` |
 | Manuscript checks | [`sr_audit()`](https://trandangtuyen.github.io/sysrevR/reference/sr_audit.md), [`sr_coverage()`](https://trandangtuyen.github.io/sysrevR/reference/sr_coverage.md), [`sr_cocitation()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cocitation.md) | `audit/`, `coverage/`, `cocitation/` |
+| Choosing works to cite | [`sr_cite_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_sheet.md), [`sr_cite_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_apply.md) | `coverage/<document>/cite_sheet.xlsx`, `cite_new.bib` |
 | Living review, export | [`sr_update()`](https://trandangtuyen.github.io/sysrevR/reference/sr_update.md), [`sr_export()`](https://trandangtuyen.github.io/sysrevR/reference/sr_export.md) | `updates/`, `export/` |
 
 ## Design choices
@@ -209,6 +210,10 @@ MIT © Tran Dang Tuyen; Can Tho University.
   : Citation audit of a LaTeX or Word manuscript
 - [`sr_coverage()`](https://trandangtuyen.github.io/sysrevR/reference/sr_coverage.md)
   : Coverage of the field by the manuscript's references
+- [`sr_cite_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_sheet.md)
+  : Worksheet of mapped works the manuscript could still cite
+- [`sr_cite_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_apply.md)
+  : BibTeX entries for the works the authors chose to cite
 
 ## Running and exporting
 

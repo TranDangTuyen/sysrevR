@@ -9,7 +9,7 @@ of the cited works. A4-A7 compare each DOI with OpenAlex (network; cached)."></h
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,7 @@ of the cited works. A4-A7 compare each DOI with OpenAlex (network; cached).</p>
 <span>  max_cluster <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  title_sim_min <span class="op">=</span> <span class="fl">0.8</span>,</span>
 <span>  year_tol <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  secondary <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"as cited in"</span>, <span class="st">"cited in"</span>, <span class="st">"quoted in"</span>, <span class="st">"dẫn theo"</span>, <span class="st">"trích theo"</span><span class="op">)</span>,</span>
+<span>  secondary <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  preprint_sources <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"arxiv"</span>, <span class="st">"ssrn"</span>, <span class="st">"research square"</span>, <span class="st">"preprints"</span>, <span class="st">"zenodo"</span>,</span>
 <span>    <span class="st">"researchgate"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -104,7 +104,8 @@ document), or the path(s) of the .tex files (globs allowed, e.g. `"tables/*.tex"
 
 
 <dt id="arg-secondary">secondary<a class="anchor" aria-label="anchor" href="#arg-secondary"></a></dt>
-<dd><p>Phrases that mark a secondary citation (A9).</p></dd>
+<dd><p>Phrases that mark a secondary citation (A9); `NULL` (default) uses "as cited in",
+"cited in", "quoted in" and the two Vietnamese phrases with the same meaning.</p></dd>
 
 
 <dt id="arg-preprint-sources">preprint_sources<a class="anchor" aria-label="anchor" href="#arg-preprint-sources"></a></dt>

@@ -9,7 +9,7 @@ that keeps caches and keys out of version control."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@ that keeps caches and keys out of version control.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"sysrev_demo"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu">sr_init</span><span class="op">(</span><span class="va">d</span>, language <span class="op">=</span> <span class="st">"en"</span>, overwrite <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Created /tmp/RtmpLOK15w/sysrev_demo/sysrev.yml. Next: edit it, then sr_set_key("scopus") / sr_set_key("wos") / sr_set_key("openalex"), then sr_run("/tmp/RtmpLOK15w/sysrev_demo/sysrev.yml").</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Created /tmp/RtmpOeUVqu/sysrev_demo/sysrev.yml. Next: edit it, then sr_set_key("scopus") / sr_set_key("wos") / sr_set_key("openalex"), then sr_run("/tmp/RtmpOeUVqu/sysrev_demo/sysrev.yml").</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">f</span>, n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "# ====================================================================================="</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2] "# sysrev.yml — configuration of a multi-database literature search (R package sysrevR)" </span>

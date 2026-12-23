@@ -68,6 +68,10 @@
   : Citation audit of a LaTeX or Word manuscript
 - [`sr_coverage()`](https://trandangtuyen.github.io/sysrevR/reference/sr_coverage.md)
   : Coverage of the field by the manuscript's references
+- [`sr_cite_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_sheet.md)
+  : Worksheet of mapped works the manuscript could still cite
+- [`sr_cite_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_apply.md)
+  : BibTeX entries for the works the authors chose to cite
 
 ## Running and exporting
 

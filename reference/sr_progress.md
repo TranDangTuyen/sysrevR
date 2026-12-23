@@ -28,7 +28,7 @@ A data frame with one row per (source, query).
 ``` r
 d <- file.path(tempdir(), "sysrev_progress_demo")
 cfg <- sr_config(sr_init(d, language = "en", overwrite = TRUE))
-#> Created /tmp/RtmpLOK15w/sysrev_progress_demo/sysrev.yml. Next: edit it, then sr_set_key("scopus") / sr_set_key("wos") / sr_set_key("openalex"), then sr_run("/tmp/RtmpLOK15w/sysrev_progress_demo/sysrev.yml").
+#> Created /tmp/RtmpOeUVqu/sysrev_progress_demo/sysrev.yml. Next: edit it, then sr_set_key("scopus") / sr_set_key("wos") / sr_set_key("openalex"), then sr_run("/tmp/RtmpOeUVqu/sysrev_progress_demo/sysrev.yml").
 head(sr_progress(cfg, sources = "scopus"))   # nothing downloaded yet
 #>   source            qid       search  role
 #> 1 scopus       B1_cpt_1       B1_cpt block

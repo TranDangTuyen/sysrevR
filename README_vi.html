@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,6 +71,8 @@
 <span><span class="fu"><a href="reference/sr_screen_apply.html">sr_screen_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>                   <span class="co"># ghi quyết định đã thống nhất vào screening_overrides.csv</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sr_audit.html">sr_audit</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>                     <span class="co"># kiểm tra trích dẫn bản thảo A1–A13 (mục manuscripts: trong sysrev.yml)</span></span>
 <span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sr_coverage.html">sr_coverage</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">a</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="va">m</span>, <span class="va">s</span><span class="op">)</span>   <span class="co"># các công trình được trích nhiều nhất của corpus đã có trong bài chưa?</span></span>
+<span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sr_cite_sheet.html">sr_cite_sheet</a></span><span class="op">(</span><span class="va">cfg</span>, top_x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>X_cpt_rl <span class="op">=</span> <span class="cn">Inf</span>, default <span class="op">=</span> <span class="fl">20</span><span class="op">)</span><span class="op">)</span>   <span class="co"># phiếu chọn tài liệu nên trích thêm (.xlsx)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sr_cite_apply.html">sr_cite_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>                 <span class="co"># mục BibTeX cho các dòng decision = cite (cite_new.bib)</span></span>
 <span><span class="va">ck</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sr_checklist.html">sr_checklist</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>                <span class="co"># bảng kiểm PRISMA 2020 (md, csv, docx)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/vignette.html" class="external-link">vignette</a></span><span class="op">(</span><span class="st">"sysrevR"</span><span class="op">)</span>                    <span class="co"># hướng dẫn đầy đủ</span></span></code></pre></div>
 <p>Mới ở v1.0:</p>
@@ -139,6 +141,7 @@
 </li>
 <li>v0.4 — bản thảo .docx (Zotero/Mendeley/EndNote + gõ tay), <code><a href="reference/sr_cocitation.html">sr_cocitation()</a></code> (C3), <code><a href="reference/sr_update.html">sr_update()</a></code> (cập nhật định kỳ), vignette tiếng Việt. <strong>Xong (test 207/207; R CMD check –as-cran không lỗi, không cảnh báo).</strong>
 </li>
+<li>v1.1 — <code><a href="reference/sr_cite_sheet.html">sr_cite_sheet()</a></code> (phiếu chọn tài liệu nên trích thêm, .xlsx có ô chọn) và <code><a href="reference/sr_cite_apply.html">sr_cite_apply()</a></code> (mục BibTeX cho các tài liệu được chọn). Chỉ đưa lên GitHub.</li>
 <li>v1.0 — PubMed, <code><a href="reference/sr_import.html">sr_import()</a></code>/<code><a href="reference/sr_export.html">sr_export()</a></code>, test HTTP giả lập cho 4 nguồn, README tiếng Anh, pkgdown, CONTRIBUTING, codemeta, bản thảo bài JOSS. Nộp CRAN sau khi 0.2.1 được nhận.</li>
 </ul><hr></div>
 <div class="section level2">
