@@ -1,4 +1,4 @@
-# sysrevR <img src="https://img.shields.io/badge/version-1.0.0-blue" alt="version 1.0.0"/>
+# sysrevR <img src="https://img.shields.io/badge/version-1.1.0-blue" alt="version 1.1.0"/>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/TranDangTuyen/sysrevR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/TranDangTuyen/sysrevR/actions/workflows/R-CMD-check.yaml)
