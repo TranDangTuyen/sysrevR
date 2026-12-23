@@ -7,6 +7,7 @@
 #     sysrevR::sr_set_key("scopus")   # Elsevier key
 #     sysrevR::sr_set_key("wos")      # Web of Science Starter API key
 #     sysrevR::sr_set_key("openalex") # OpenAlex key (optional but recommended)
+# * Section-by-section design guide: vignette("sysrev-yml", package = "sysrevR").
 # * The example below is the pre-registered search design of paper8 (JBEF), 17/12/2026.
 # =====================================================================================
 

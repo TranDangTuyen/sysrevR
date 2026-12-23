@@ -7,6 +7,7 @@
 #     sysrevR::sr_set_key("scopus")   # khoá Elsevier
 #     sysrevR::sr_set_key("wos")      # khoá Web of Science Starter API
 #     sysrevR::sr_set_key("openalex") # khoá OpenAlex (không bắt buộc nhưng nên có)
+# * Hướng dẫn thiết kế từng mục: vignette("sysrev-yml-vi", package = "sysrevR").
 # * Ví dụ dưới đây là thiết kế tìm kiếm của bài paper8 (JBEF), ghi trước ngày 17/12/2026.
 # =====================================================================================
 

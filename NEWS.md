@@ -1,3 +1,11 @@
+# sysrevR (development version)
+
+* New vignettes `vignette("sysrev-yml")` and `vignette("sysrev-yml-vi")`: how to design `sysrev.yml`, section
+  by section (blocks and intersections, core boolean strings and their translation, document types, period
+  per database, screening rule and overrides, merge rules, imports, bibliometric and LaTeX outputs,
+  manuscripts, checklist, common YAML mistakes, piloting and freezing, reporting under PRISMA 2020).
+  The templates written by `sr_init()` point to them.
+
 # sysrevR 1.1.0 (2026-12-24)
 
 * **Citation worksheet** `sr_cite_sheet()`: the included intersection records (all, or the most cited per

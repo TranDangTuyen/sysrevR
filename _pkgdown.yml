@@ -9,7 +9,9 @@ articles:
   - title: Guides
     contents:
       - sysrevR
+      - sysrev-yml
       - sysrevR-vi
+      - sysrev-yml-vi
 reference:
   - title: Project and keys
     contents: [sr_init, sr_config, sr_example, sr_set_key, sr_get_key, sr_key_status, sr_import_keys, sr_check_keys]
