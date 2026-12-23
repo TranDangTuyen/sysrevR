@@ -41,7 +41,7 @@ manuscript's `.bib`."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>BibTeX entries for the works the authors chose to cite</h1>
-      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/v1.1.0/R/cite.R" class="external-link"><code>R/cite.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/main/R/cite.R" class="external-link"><code>R/cite.R</code></a></small>
       <div class="d-none name"><code>sr_cite_apply.Rd</code></div>
     </div>
 
@@ -108,13 +108,13 @@ manuscript's `.bib`.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Citation audit: example_paper</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Citation audit: example_word</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Merge: 20 block hits -&gt; 13 unique -&gt; 12 with OpenAlex metadata, 1 not retrieved.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Citation worksheet: /tmp/RtmpeWLOX2/sysrevR_example_1d622e639dd4/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_sheet.csv (4 works, 1 already cited). Fill `decision` with cite or skip, then run sr_cite_apply().</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Citation worksheet: /tmp/RtmpRQk8QQ/sysrevR_example_1e5d6b3b1ddd/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_sheet.csv (4 works, 1 already cited). Fill `decision` with cite or skip, then run sr_cite_apply().</span>
 <span class="r-in"><span><span class="va">w</span><span class="op">$</span><span class="va">decision</span><span class="op">[</span><span class="op">!</span><span class="va">w</span><span class="op">$</span><span class="va">in_manuscript</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"cite"</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">w</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">w</span>, <span class="st">"file"</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">sr_cite_apply</span><span class="op">(</span><span class="va">cfg</span>, file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">w</span>, <span class="st">"file"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Worksheet cite_sheet.csv: 1 to cite, 0 skipped, 2 undecided, 1 already cited.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Merge: 20 block hits -&gt; 13 unique -&gt; 12 with OpenAlex metadata, 1 not retrieved.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Wrote 1 BibTeX entries to /tmp/RtmpeWLOX2/sysrevR_example_1d622e639dd4/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_new.bib. Check them, paste them into the manuscript's .bib and cite: anon2022news</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Wrote 1 BibTeX entries to /tmp/RtmpRQk8QQ/sysrevR_example_1e5d6b3b1ddd/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_new.bib. Check them, paste them into the manuscript's .bib and cite: anon2022news</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   1 entries carry metadata from Web of Science, Scopus or imported files: complete them from the publisher's page.</span>
 <span class="r-in"><span><span class="va">r</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"key"</span>, <span class="st">"status"</span>, <span class="st">"title"</span><span class="op">)</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>            key status</span>

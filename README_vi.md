@@ -1,4 +1,4 @@
-# sysrevR 1.0.0 (tiếng Việt)
+# sysrevR 1.1.0 (tiếng Việt)
 
 *English:
 [README.md](https://trandangtuyen.github.io/sysrevR/README.md).*

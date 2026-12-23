@@ -13,7 +13,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/TranDangTuyen/sysrevR/blob/v1.1.0/inst/CITATION)
+[`inst/CITATION`](https://github.com/TranDangTuyen/sysrevR/blob/main/inst/CITATION)
 
 Phan, D. K., & Tran, D. T. (2026). sysrevR: Multi-database searches,
 deduplication and PRISMA 2020 flows (R package version 1.1.0). Can Tho

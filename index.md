@@ -1,4 +1,4 @@
-# sysrevR ![version 1.0.0](https://img.shields.io/badge/version-1.0.0-blue)
+# sysrevR ![version 1.1.0](https://img.shields.io/badge/version-1.1.0-blue)
 
 **sysrevR** runs one search design, written in advance, in several
 bibliographic databases and turns the results into a documented,
