@@ -69,7 +69,7 @@ cfg <- sr_config(f)
 s <- sr_screen(sr_merge(cfg), cfg)
 #> Merge: 20 block hits -> 13 unique -> 12 with OpenAlex metadata, 1 not retrieved.
 w <- sr_screen_sheet(s, cfg)
-#> Worksheet for the authors: /tmp/RtmpOeUVqu/sysrevR_example_1c877cc45856/sysrev_output/openalex_wos_scopus/prisma/review_sheet.csv (3 records). Fill decision_R1 ... with 1 (keep) or 0 (exclude).
+#> Worksheet for the authors: /tmp/RtmpeWLOX2/sysrevR_example_1d6226ecae00/sysrev_output/openalex_wos_scopus/prisma/review_sheet.csv (3 records). Fill decision_R1 ... with 1 (keep) or 0 (exclude).
 w[, c("title", "rule_decision", "decision_R1", "decision_R2")]
 #>                                                               title
 #> 1 Prospect-theoretic reinforcement learning for electricity trading

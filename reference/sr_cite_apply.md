@@ -65,13 +65,13 @@ w <- sr_cite_sheet(cfg, top_x = Inf, format = "csv", check_doi = FALSE)
 #> Citation audit: example_paper
 #> Citation audit: example_word
 #> Merge: 20 block hits -> 13 unique -> 12 with OpenAlex metadata, 1 not retrieved.
-#> Citation worksheet: /tmp/RtmpOeUVqu/sysrevR_example_1c8716501d5/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_sheet.csv (4 works, 1 already cited). Fill `decision` with cite or skip, then run sr_cite_apply().
+#> Citation worksheet: /tmp/RtmpeWLOX2/sysrevR_example_1d622e639dd4/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_sheet.csv (4 works, 1 already cited). Fill `decision` with cite or skip, then run sr_cite_apply().
 w$decision[!w$in_manuscript][1] <- "cite"
 write.csv(w, attr(w, "file"), row.names = FALSE)
 r <- sr_cite_apply(cfg, file = attr(w, "file"))
 #> Worksheet cite_sheet.csv: 1 to cite, 0 skipped, 2 undecided, 1 already cited.
 #> Merge: 20 block hits -> 13 unique -> 12 with OpenAlex metadata, 1 not retrieved.
-#> Wrote 1 BibTeX entries to /tmp/RtmpOeUVqu/sysrevR_example_1c8716501d5/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_new.bib. Check them, paste them into the manuscript's .bib and cite: anon2022news
+#> Wrote 1 BibTeX entries to /tmp/RtmpeWLOX2/sysrevR_example_1d622e639dd4/sysrev_output/openalex_wos_scopus/coverage/example_paper/cite_new.bib. Check them, paste them into the manuscript's .bib and cite: anon2022news
 #>   1 entries carry metadata from Web of Science, Scopus or imported files: complete them from the publisher's page.
 r[, c("key", "status", "title")]
 #>            key status

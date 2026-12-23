@@ -35,7 +35,7 @@ writeLines(c("TY  - JOUR", "TI  - Investor sentiment and stock returns", "PY  - 
              "JO  - Journal of Examples", "DO  - 10.5555/ex.9", "ER  -"), f)
 sr_import(f, "ebsco")
 #>      db                  id_db          doi
-#> 1 ebsco file1c87153eb4c7.ris:1 10.5555/ex.9
+#> 1 ebsco file1d627d8fd01b.ris:1 10.5555/ex.9
 #>                                  title year              source type cited
 #> 1 Investor sentiment and stock returns 2020 Journal of Examples JOUR    NA
 ```
