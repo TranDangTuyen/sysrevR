@@ -69,18 +69,19 @@ write_ris <- function(rows, file, note = NULL) {
 }
 
 bib_escape <- function(x) gsub("([&%$#_])", "\\\\\\1", x)
-bib_key <- function(rows) {
+bib_key <- function(rows, taken = character(0)) {
   k <- vapply(rows, function(r) {
     a <- if (length(r$authors)) sub(",.*$", "", inverted_name(r$authors[1])) else "anon"
     w <- strsplit(norm_txt(ifelse(is.na(r$title), "", r$title)), " ")[[1]]
     w <- w[nchar(w) > 3][1]
     paste0(gsub("[^A-Za-z]", "", iconv(a, to = "ASCII//TRANSLIT", sub = "")), ifelse(is.na(r$year), "", r$year), ifelse(is.na(w), "", w))
   }, "")
-  make.unique(ifelse(nzchar(k), k, "ref"), sep = "")
+  k <- ifelse(nzchar(k), k, "ref")
+  make.unique(c(as.character(taken), k), sep = "")[length(taken) + seq_along(k)]   # never reuse a key of `taken`
 }
 
-write_bib <- function(rows, file, note = NULL) {
-  keys <- bib_key(rows)
+write_bib <- function(rows, file, note = NULL, keys = NULL) {
+  keys <- keys %||% bib_key(rows)
   L <- character(0)
   for (i in seq_along(rows)) {
     r <- rows[[i]]

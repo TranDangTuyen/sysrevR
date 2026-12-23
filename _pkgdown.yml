@@ -20,7 +20,7 @@ reference:
   - title: Bibliometrics, figures and LaTeX
     contents: [sr_biblio, sr_figures, sr_latex, sr_cocitation]
   - title: Manuscript checks
-    contents: [sr_audit, sr_coverage]
+    contents: [sr_audit, sr_coverage, sr_cite_sheet, sr_cite_apply]
   - title: Running and exporting
     contents: [sr_run, sr_report, sr_export]
   - title: Package

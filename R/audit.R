@@ -129,6 +129,10 @@ ms_read_tex <- function(tex, bib) {
        paras = NULL)
 }
 
+# Default phrases of a secondary citation (A9); non-ASCII written as escapes (CRAN), kept out of the
+# usage section so that the PDF manual builds with plain LaTeX.
+SECONDARY_PHRASES <- c("as cited in", "cited in", "quoted in", "d\u1eabn theo", "tr\u00edch theo")
+
 AUDIT_LABELS <- c(A1 = "cited key missing from the .bib", A2 = ".bib entry never cited", A3 = "cited work without DOI",
                   A4 = "DOI not found in OpenAlex", A5 = "title, year or first author differ from OpenAlex",
                   A6 = "retracted work", A7 = "preprint or work without a source", A8 = "one DOI under several keys",
@@ -163,7 +167,8 @@ AUDIT_LABELS <- c(A1 = "cited key missing from the .bib", A2 = ".bib entry never
 #'   `"tran,? *dang tuyen"`.
 #' @param max_cluster Keys in one citation command from which A10 reports it.
 #' @param title_sim_min,year_tol Thresholds of A5.
-#' @param secondary Phrases that mark a secondary citation (A9).
+#' @param secondary Phrases that mark a secondary citation (A9); `NULL` (default) uses "as cited in",
+#'   "cited in", "quoted in" and the two Vietnamese phrases with the same meaning.
 #' @param preprint_sources Source names treated as preprint servers (A7).
 #' @return An object of class `sr_audit` (a list of `sr_audit` when `x` is a configuration): `summary`,
 #'   `checks` (one data frame per check), `refs` (cited works with number of citations, DOI and
@@ -177,8 +182,9 @@ AUDIT_LABELS <- c(A1 = "cited key missing from the .bib", A2 = ".bib entry never
 #' @export
 sr_audit <- function(x, bib = NULL, name = "manuscript", out_dir = NULL, check_doi = TRUE, cache_file = NULL,
                      self_authors = NULL, max_cluster = 5L, title_sim_min = 0.80, year_tol = 1L,
-                     secondary = c("as cited in", "cited in", "quoted in", "d\u1eabn theo", "tr\u00edch theo"),
+                     secondary = NULL,
                      preprint_sources = c("arxiv", "ssrn", "research square", "preprints", "zenodo", "researchgate")) {
+  secondary <- secondary %||% SECONDARY_PHRASES
   if (inherits(x, "sr_config")) {
     ms <- x$manuscripts
     if (!length(ms)) sr_abort("No `manuscripts:` section in %s.", basename(x$path))

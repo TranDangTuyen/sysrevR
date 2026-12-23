@@ -19,3 +19,5 @@
 ^paper$
 ^CODE_OF_CONDUCT\.md$
 ^CONTRIBUTING\.md$
+^sysrevR\.Rcheck$
+^sysrevR_.*\.tar\.gz$

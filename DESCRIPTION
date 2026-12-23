@@ -1,7 +1,7 @@
 Package: sysrevR
 Type: Package
 Title: Multi-Database Searches, Deduplication and 'PRISMA 2020' Flows
-Version: 1.0.0
+Version: 1.1.0
 Authors@R: c(
     person("Dinh Khoi", "Phan", role = c("aut", "ths"),
            email = "pdkhoi@ctu.edu.vn",
@@ -54,6 +54,7 @@ Suggests:
     igraph,
     keyring,
     knitr,
+    openxlsx,
     PRISMA2020,
     rmarkdown,
     rsvg,

@@ -15,7 +15,7 @@ sr_audit(
   max_cluster = 5L,
   title_sim_min = 0.8,
   year_tol = 1L,
-  secondary = c("as cited in", "cited in", "quoted in", "dẫn theo", "trích theo"),
+  secondary = NULL,
   preprint_sources = c("arxiv", "ssrn", "research square", "preprints", "zenodo",
     "researchgate")
 )
@@ -41,7 +41,8 @@ document), or the path(s) of the .tex files (globs allowed, e.g. `"tables/*.tex"
 
 \item{title_sim_min, year_tol}{Thresholds of A5.}
 
-\item{secondary}{Phrases that mark a secondary citation (A9).}
+\item{secondary}{Phrases that mark a secondary citation (A9); `NULL` (default) uses "as cited in",
+"cited in", "quoted in" and the two Vietnamese phrases with the same meaning.}
 
 \item{preprint_sources}{Source names treated as preprint servers (A7).}
 }

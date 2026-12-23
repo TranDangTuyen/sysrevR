@@ -182,5 +182,19 @@
  "%s: unsupported format (use .ris, .bib or .csv).": "%s: định dạng không hỗ trợ (dùng .ris, .bib hoặc .csv).",
  "No intersection searches in this project.": "Dự án không có chuỗi tìm kiếm giao.",
  "Exported %d records to %s.": "Đã xuất %d bản ghi ra %s.",
- "  %d records carry metadata from Web of Science, Scopus or imported files: for your own reference manager only (provider terms).": "  %d bản ghi mang siêu dữ liệu của Web of Science, Scopus hoặc tệp nhập: chỉ dùng trong phần mềm quản lý tài liệu của riêng anh/chị (điều khoản nhà cung cấp)."
+ "  %d records carry metadata from Web of Science, Scopus or imported files: for your own reference manager only (provider terms).": "  %d bản ghi mang siêu dữ liệu của Web of Science, Scopus hoặc tệp nhập: chỉ dùng trong phần mềm quản lý tài liệu của riêng anh/chị (điều khoản nhà cung cấp).",
+ "top_x: unknown intersection search(es) %s.": "top_x: không có truy vấn giao %s.",
+ "Reading %s needs the package 'openxlsx': install.packages(\"openxlsx\").": "Đọc %s cần gói 'openxlsx': install.packages(\"openxlsx\").",
+ "Package 'openxlsx' not installed: worksheet written as CSV (%s).": "Chưa cài gói 'openxlsx': phiếu được ghi dạng CSV (%s).",
+ "The citation audit of the manuscript failed; see the messages above.": "Kiểm tra trích dẫn của bản thảo không chạy được; xem thông báo ở trên.",
+ "Nothing to list: no included intersection record and top_block = 0.": "Không có gì để liệt kê: không có bản ghi giao được giữ và top_block = 0.",
+ "Citation worksheet: %s (%d works, %d already cited). Fill `decision` with cite or skip, then run sr_cite_apply().": "Phiếu chọn tài liệu trích dẫn: %s (%d tài liệu, %d đã trích). Điền cột `decision` bằng cite hoặc skip, rồi chạy sr_cite_apply().",
+ "Worksheet not found: %s (write it with sr_cite_sheet()).": "Không thấy phiếu: %s (tạo bằng sr_cite_sheet()).",
+ "%s needs columns id and decision.": "%s cần các cột id và decision.",
+ "Unknown decision(s) in %s: %s (use cite or skip).": "Quyết định không hợp lệ trong %s: %s (dùng cite hoặc skip).",
+ "Worksheet %s: %d to cite, %d skipped, %d undecided, %d already cited.": "Phiếu %s: %d trích thêm, %d bỏ qua, %d chưa quyết định, %d đã trích.",
+ "No new work to cite.": "Không có tài liệu mới cần trích.",
+ "  %d chosen works are already in the .bib (only the \\cite is missing): %s": "  %d tài liệu được chọn đã có trong .bib (chỉ thiếu lệnh \\cite): %s",
+ "Wrote %d BibTeX entries to %s. Check them, paste them into the manuscript's .bib and cite: %s": "Đã ghi %d mục BibTeX vào %s. Kiểm tra lại, dán vào .bib của bản thảo và trích: %s",
+ "  %d entries carry metadata from Web of Science, Scopus or imported files: complete them from the publisher's page.": "  %d mục mang siêu dữ liệu từ Web of Science, Scopus hoặc tệp nhập: bổ sung từ trang của nhà xuất bản."
 }

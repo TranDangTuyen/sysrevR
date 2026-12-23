@@ -1,3 +1,16 @@
+# sysrevR 1.1.0 (2026-12-24)
+
+* **Citation worksheet** `sr_cite_sheet()`: the included intersection records (all, or the most cited per
+  search with `top_x = c(X_a = Inf, default = 20)`) and optionally the most cited works of each block, one row
+  per work, with the works the manuscript already cites marked (same matching as `sr_coverage()`), optional
+  suggestions (shown, never applied) and a `decision` column (`cite` / `skip`). Written as `.xlsx` with a
+  drop-down list when 'openxlsx' is installed, otherwise as CSV; decisions already typed are kept on rewrite.
+* `sr_cite_apply()`: BibTeX entries for the works marked `cite` that the manuscript does not cite yet
+  (OpenAlex metadata where available), new keys that never repeat a key of the manuscript's `.bib`, and the
+  existing keys of chosen works already in the `.bib`.
+* `bib_key()` and `write_bib()` (internal) accept keys to avoid and given keys.
+* New suggested package: 'openxlsx'.
+
 # sysrevR 1.0.0 (2026-12-24)
 
 First stable release: the functions, arguments and output files documented below are the public interface;

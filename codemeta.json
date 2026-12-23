@@ -4,7 +4,7 @@
   "identifier": "sysrevR",
   "name": "sysrevR: Multi-Database Searches, Deduplication and PRISMA 2020 Flows",
   "description": "Runs one search design, fixed in advance, in OpenAlex, Web of Science, Scopus and PubMed, imports records exported from other databases, merges them with declared de-duplication rules, links every record to OpenAlex, screens titles with a declared rule and reviewers' decisions, and reports every count of a multi-database PRISMA 2020 flow, a filled-in PRISMA checklist, bibliometric descriptions and citation checks of the manuscript.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "https://spdx.org/licenses/MIT",
   "codeRepository": "https://github.com/TranDangTuyen/sysrevR",
   "issueTracker": "https://github.com/TranDangTuyen/sysrevR/issues",
@@ -21,6 +21,6 @@
   "funder": [{"type": "Organization", "name": "Can Tho University"}],
   "keywords": ["systematic review", "bibliometrics", "PRISMA 2020", "OpenAlex", "Web of Science", "Scopus", "PubMed", "deduplication", "reproducibility", "R"],
   "softwareRequirements": ["grDevices", "graphics", "grid", "httr2 (>= 1.0.0)", "jsonlite", "stats", "tools", "utils", "yaml"],
-  "softwareSuggestions": ["askpass", "bibliometrix", "ggplot2", "igraph", "keyring", "knitr", "PRISMA2020", "rmarkdown", "rsvg", "testthat", "xml2"],
+  "softwareSuggestions": ["askpass", "bibliometrix", "ggplot2", "igraph", "keyring", "knitr", "openxlsx", "PRISMA2020", "rmarkdown", "rsvg", "testthat", "xml2"],
   "developmentStatus": "https://www.repostatus.org/#active"
 }

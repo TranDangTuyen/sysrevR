@@ -65,6 +65,7 @@ sr_run("~/review/sysrev.yml")           # search -> merge -> screen -> PRISMA ->
 | PRISMA counts, diagram, checklist | `sr_prisma()`, `sr_checklist()` | `prisma/` |
 | Bibliometrics, figures, LaTeX | `sr_biblio()`, `sr_figures()`, `sr_latex()` | `biblio/`, `figures/`, `latex/` |
 | Manuscript checks | `sr_audit()`, `sr_coverage()`, `sr_cocitation()` | `audit/`, `coverage/`, `cocitation/` |
+| Choosing works to cite | `sr_cite_sheet()`, `sr_cite_apply()` | `coverage/<document>/cite_sheet.xlsx`, `cite_new.bib` |
 | Living review, export | `sr_update()`, `sr_export()` | `updates/`, `export/` |
 
 ## Design choices
