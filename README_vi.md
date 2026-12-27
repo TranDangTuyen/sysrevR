@@ -1,4 +1,4 @@
-# sysrevR 1.1.0 (tiếng Việt)
+# sysrevR 1.2.0 (tiếng Việt)
 
 *English: [README.md](README.md).*
 
@@ -39,7 +39,25 @@ sr_import_keys("~/.../ELSEVIER_API_KEY.txt")
 ```
 
 Từng bước riêng: `sr_config()`, `sr_check_keys()`, `sr_search()`, `sr_progress()`, `sr_merge()`,
-`sr_screen()`, `sr_biblio()`, `sr_prisma()`, `sr_figures()`, `sr_latex()`, `sr_report()`.
+`sr_screen()`, `sr_biblio()`, `sr_biblio_report()`, `sr_prisma()`, `sr_figures()`, `sr_latex()`, `sr_report()`.
+
+Mới ở v1.2 — báo cáo mẫu bibliometrix (bộ hình 1a–6c):
+
+```r
+cfg <- sr_config("~/NghienCuu/luoc_khao_moi/sysrev.yml")
+sr_biblio_report(cfg, corpus = "kept")                    # nhanh: các bản ghi giao đã giữ sau sàng lọc
+r <- sr_biblio_report(cfg, corpus = c("all", "blocks"))   # toàn corpus + từng khối truy vấn
+r$corpora                                                 # số tài liệu và số tệp của mỗi corpus
+sr_run("~/NghienCuu/luoc_khao_moi/sysrev.yml", steps = c("biblio", "figures", "latex", "report"))
+```
+
+Kết quả ở `biblio/report/<corpus>/` (`ALL`, `KEPT`, mỗi khối một thư mục), theo sáu mục của báo cáo mẫu
+(Aria & Cuccurullo): 1 mô tả (`1_summary.txt`, 1a–1e, `1f_most_cited_references.csv`); 2 đồng trích dẫn tài
+liệu và tạp chí (2a, 2b); 3 historiograph; 4 đồng xuất hiện từ khoá và MCA (4a, 4b); 5 bản đồ chủ đề; 6 hợp
+tác tác giả, cơ sở, quốc gia (6a–6c). 2.000 tài liệu được trích nhiều nhất được gắn nhãn "TÁC GIẢ, NĂM,
+NGUỒN" (từ corpus hoặc OpenAlex, có bộ nhớ đệm). Corpus dưới 100 tài liệu dùng ngưỡng nới, ghi trong
+`log.txt`. Bản ghi chỉ có ở WoS/Scopus (không nối được OpenAlex) không vào báo cáo. Không nằm trong các bước
+mặc định của `sr_run()` vì chạy lâu với corpus lớn.
 
 Mới ở v0.3:
 
@@ -124,6 +142,7 @@ source(system.file("validation", "tai_lap_paper8_v03.R", package = "sysrevR"))
 
 * v0.1 — cấu hình yml, khoá, tìm 3 nguồn, gộp, sàng lọc, PRISMA, báo cáo ngắn. **Xong (45/45 khớp paper8).**
 * v0.2 — `sr_biblio()` (bibliometrix), `sr_figures()` F01–F11, `sr_latex()` macro + bảng. **Xong (46/46 khớp Phần D paper8).**
+* v1.2 — `sr_biblio_report()`: báo cáo mẫu bibliometrix (Aria & Cuccurullo 2022), sáu mục, bộ hình 1a–6c cho toàn corpus (`"all"`), các bản ghi giao đã giữ (`"kept"`) và từng khối (`"blocks"`); kết quả ở `biblio/report/<corpus>/`.
 * v0.2.1 — câu thông báo tiếng Việt chuyển ra `inst/i18n/vi.json`; mã R chỉ còn ký tự ASCII (yêu cầu của CRAN). **Xong.**
 * v0.3 — phiếu đọc tiêu đề cho tác giả + kappa Cohen, `sr_audit()` (A1–A13), `sr_coverage()`, `sr_checklist()` (PRISMA 2020), `sr_example()`, vignette. **Xong (R CMD check 0 lỗi/0 note; 20/20 khớp Phần A paper8).**
 * v0.4 — bản thảo .docx (Zotero/Mendeley/EndNote + gõ tay), `sr_cocitation()` (C3), `sr_update()` (cập nhật định kỳ), vignette tiếng Việt. **Xong (test 207/207; R CMD check --as-cran không lỗi, không cảnh báo).**
