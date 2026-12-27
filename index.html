@@ -48,7 +48,7 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="sysrevr-">sysrevR <img src="https://img.shields.io/badge/version-1.1.0-blue" alt="version 1.1.0"><a class="anchor" aria-label="anchor" href="#sysrevr-"></a>
+<div class="page-header"><h1 id="sysrevr-">sysrevR <img src="https://img.shields.io/badge/version-1.2.0-blue" alt="version 1.2.0"><a class="anchor" aria-label="anchor" href="#sysrevr-"></a>
 </h1></div>
 <!-- badges: start -->
 
@@ -64,6 +64,8 @@
 <strong>Screen</strong> titles with a declared rule, record two reviewers’ decisions in a worksheet, measure their agreement (Cohen’s kappa) and apply the agreed decisions.</li>
 <li>
 <strong>Report</strong> every PRISMA 2020 count, the diagram (with the PRISMA2020 package), a filled-in PRISMA checklist, LaTeX macros and tables, and bibliometric figures (with bibliometrix).</li>
+<li>
+<strong>Describe the field</strong> with the standard bibliometrix report (figures 1a-6c: production, citations, co-citation, historiograph, keywords, thematic map, collaboration) for the whole corpus, the kept records and each search block – new in 1.2.0, <code>sr_biblio_report()</code>.</li>
 <li>
 <strong>Check a manuscript</strong> (LaTeX or Word): thirteen citation checks, coverage of the most cited works of the field, co-citation clusters.</li>
 <li>
@@ -156,6 +158,13 @@
 </td>
 </tr>
 <tr>
+<td>Standard bibliometrix report (1a-6c)</td>
+<td>
+<code>sr_biblio_report()</code>, or <code>sr_run(steps = c(..., "report"))</code>
+</td>
+<td><code>biblio/report/&lt;corpus&gt;/</code></td>
+</tr>
+<tr>
 <td>Manuscript checks</td>
 <td>
 <code><a href="reference/sr_audit.html">sr_audit()</a></code>, <code><a href="reference/sr_coverage.html">sr_coverage()</a></code>, <code><a href="reference/sr_cocitation.html">sr_cocitation()</a></code>
@@ -186,6 +195,64 @@
 </table>
 </div>
 <div class="section level2">
+<h2 id="standard-bibliometrix-report-new-in-120">Standard bibliometrix report (new in 1.2.0)<a class="anchor" aria-label="anchor" href="#standard-bibliometrix-report-new-in-120"></a>
+</h2>
+<p><code>sr_biblio_report()</code> runs the six sections of the bibliometrix example report (Aria and Cuccurullo, 2017; “Science Mapping Analysis with bibliometrix R-package: an example”, 2022) on the corpus that sysrevR built, so the descriptive figures no longer need separate scripts.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sr_config.html">sr_config</a></span><span class="op">(</span><span class="st">"~/review/sysrev.yml"</span><span class="op">)</span></span>
+<span><span class="fu">sr_biblio_report</span><span class="op">(</span><span class="va">cfg</span>, corpus <span class="op">=</span> <span class="st">"kept"</span><span class="op">)</span>                     <span class="co"># quick: intersection records kept by the screening</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">sr_biblio_report</span><span class="op">(</span><span class="va">cfg</span>, corpus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"blocks"</span><span class="op">)</span><span class="op">)</span>    <span class="co"># whole corpus and one report per search block</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">corpora</span>                                                  <span class="co"># documents and files per corpus</span></span>
+<span><span class="fu"><a href="reference/sr_run.html">sr_run</a></span><span class="op">(</span><span class="st">"~/review/sysrev.yml"</span>, steps <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"biblio"</span>, <span class="st">"figures"</span>, <span class="st">"latex"</span>, <span class="st">"report"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># as a pipeline step</span></span></code></pre></div>
+<p>Each corpus gets its own folder <code>biblio/report/&lt;corpus&gt;/</code> (<code>ALL</code>, <code>KEPT</code>, one per block):</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Section</th>
+<th>Files</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>1. Descriptive analysis</td>
+<td>
+<code>1_summary.txt</code>; <code>1a</code>-<code>1e</code> most productive authors and countries, annual production, average citations per year and per article; <code>1f_most_cited_references.csv</code>
+</td>
+</tr>
+<tr>
+<td>2. Intellectual structure</td>
+<td>
+<code>2a_cocitation_references.png</code>, <code>2b_cocitation_sources.png</code> (+ network statistics)</td>
+</tr>
+<tr>
+<td>3. Historiograph</td>
+<td>
+<code>3_historiograph.png</code>, <code>3_historiograph_LCS_GCS.csv</code>
+</td>
+</tr>
+<tr>
+<td>4. Conceptual structure</td>
+<td>
+<code>4a_keyword_cooccurrences.png</code>, <code>4b_MCA_*.png</code> (terms, documents)</td>
+</tr>
+<tr>
+<td>5. Thematic map</td>
+<td>
+<code>5_thematic_map.png</code>, <code>5_thematic_clusters.csv</code>
+</td>
+</tr>
+<tr>
+<td>6. Social structure</td>
+<td>
+<code>6a</code>-<code>6c</code> collaboration of authors, institutions and countries (+ network statistics)</td>
+</tr>
+</tbody>
+</table>
+<p>The data are the OpenAlex works of the corpus (the bibliometrix data frame of <code><a href="reference/sr_biblio.html">sr_biblio()</a></code>). The <code>n_refs</code> most cited references (default 2,000) are labelled “AUTHOR I, YEAR, SOURCE” from the corpus or from OpenAlex (cached), which also gives the sources for journal co-citation. Corpora below <code>small</code> documents (default 100) use the lower thresholds of the example for small collections, recorded in each <code>log.txt</code>; a step that fails is skipped with a message. Kept records that exist only in Web of Science or Scopus have no OpenAlex work and are not in the report (the count is printed). The report is not in the default <code><a href="reference/sr_run.html">sr_run()</a></code> steps because it is slow on large corpora.</p>
+</div>
+<div class="section level2">
 <h2 id="design-choices">Design choices<a class="anchor" aria-label="anchor" href="#design-choices"></a>
 </h2>
 <ul>
@@ -203,7 +270,7 @@
 <div class="section level2">
 <h2 id="upgrading-from-02x">Upgrading from 0.2.x<a class="anchor" aria-label="anchor" href="#upgrading-from-02x"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"TranDangTuyen/sysrevR"</span><span class="op">)</span></span></code></pre></div>
 <p>Existing projects keep working: <code>sysrev.yml</code>, <code>sysrev_cache/</code> and stored keys are unchanged. New sections (<code>manuscripts:</code>, <code>checklist:</code>, <code>imports:</code>) are optional. <code><a href="reference/sr_run.html">sr_run()</a></code> now also runs the co-citation clusters and the checklist; use <code>steps = c("biblio", "figures", "latex")</code> for the 0.2 behaviour. See <code>NEWS.md</code>.</p>
 </div>

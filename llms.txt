@@ -1,4 +1,4 @@
-# sysrevR ![version 1.1.0](https://img.shields.io/badge/version-1.1.0-blue)
+# sysrevR ![version 1.2.0](https://img.shields.io/badge/version-1.2.0-blue)
 
 **sysrevR** runs one search design, written in advance, in several
 bibliographic databases and turns the results into a documented,
@@ -20,6 +20,10 @@ diagram. *Phiên bản tiếng Việt:
 - **Report** every PRISMA 2020 count, the diagram (with the PRISMA2020
   package), a filled-in PRISMA checklist, LaTeX macros and tables, and
   bibliometric figures (with bibliometrix).
+- **Describe the field** with the standard bibliometrix report (figures
+  1a-6c: production, citations, co-citation, historiograph, keywords,
+  thematic map, collaboration) for the whole corpus, the kept records
+  and each search block – new in 1.2.0, `sr_biblio_report()`.
 - **Check a manuscript** (LaTeX or Word): thirteen citation checks,
   coverage of the most cited works of the field, co-citation clusters.
 - **Update** the searches months later with the same design, and
@@ -72,9 +76,52 @@ sr_run("~/review/sysrev.yml")           # search -> merge -> screen -> PRISMA ->
 | Screen, reviewers’ worksheet, kappa | [`sr_screen()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen.md), [`sr_screen_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_sheet.md), [`sr_screen_agreement()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_agreement.md), [`sr_screen_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_apply.md) | `prisma/review_sheet.csv` |
 | PRISMA counts, diagram, checklist | [`sr_prisma()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma.md), [`sr_checklist()`](https://trandangtuyen.github.io/sysrevR/reference/sr_checklist.md) | `prisma/` |
 | Bibliometrics, figures, LaTeX | [`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md), [`sr_figures()`](https://trandangtuyen.github.io/sysrevR/reference/sr_figures.md), [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md) | `biblio/`, `figures/`, `latex/` |
+| Standard bibliometrix report (1a-6c) | `sr_biblio_report()`, or `sr_run(steps = c(..., "report"))` | `biblio/report/<corpus>/` |
 | Manuscript checks | [`sr_audit()`](https://trandangtuyen.github.io/sysrevR/reference/sr_audit.md), [`sr_coverage()`](https://trandangtuyen.github.io/sysrevR/reference/sr_coverage.md), [`sr_cocitation()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cocitation.md) | `audit/`, `coverage/`, `cocitation/` |
 | Choosing works to cite | [`sr_cite_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_sheet.md), [`sr_cite_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_apply.md) | `coverage/<document>/cite_sheet.xlsx`, `cite_new.bib` |
 | Living review, export | [`sr_update()`](https://trandangtuyen.github.io/sysrevR/reference/sr_update.md), [`sr_export()`](https://trandangtuyen.github.io/sysrevR/reference/sr_export.md) | `updates/`, `export/` |
+
+## Standard bibliometrix report (new in 1.2.0)
+
+`sr_biblio_report()` runs the six sections of the bibliometrix example
+report (Aria and Cuccurullo, 2017; “Science Mapping Analysis with
+bibliometrix R-package: an example”, 2022) on the corpus that sysrevR
+built, so the descriptive figures no longer need separate scripts.
+
+``` r
+
+cfg <- sr_config("~/review/sysrev.yml")
+sr_biblio_report(cfg, corpus = "kept")                     # quick: intersection records kept by the screening
+r <- sr_biblio_report(cfg, corpus = c("all", "blocks"))    # whole corpus and one report per search block
+r$corpora                                                  # documents and files per corpus
+sr_run("~/review/sysrev.yml", steps = c("biblio", "figures", "latex", "report"))   # as a pipeline step
+```
+
+Each corpus gets its own folder `biblio/report/<corpus>/` (`ALL`,
+`KEPT`, one per block):
+
+| Section | Files |
+|----|----|
+| 1\. Descriptive analysis | `1_summary.txt`; `1a`-`1e` most productive authors and countries, annual production, average citations per year and per article; `1f_most_cited_references.csv` |
+| 2\. Intellectual structure | `2a_cocitation_references.png`, `2b_cocitation_sources.png` (+ network statistics) |
+| 3\. Historiograph | `3_historiograph.png`, `3_historiograph_LCS_GCS.csv` |
+| 4\. Conceptual structure | `4a_keyword_cooccurrences.png`, `4b_MCA_*.png` (terms, documents) |
+| 5\. Thematic map | `5_thematic_map.png`, `5_thematic_clusters.csv` |
+| 6\. Social structure | `6a`-`6c` collaboration of authors, institutions and countries (+ network statistics) |
+
+The data are the OpenAlex works of the corpus (the bibliometrix data
+frame of
+[`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md)).
+The `n_refs` most cited references (default 2,000) are labelled “AUTHOR
+I, YEAR, SOURCE” from the corpus or from OpenAlex (cached), which also
+gives the sources for journal co-citation. Corpora below `small`
+documents (default 100) use the lower thresholds of the example for
+small collections, recorded in each `log.txt`; a step that fails is
+skipped with a message. Kept records that exist only in Web of Science
+or Scopus have no OpenAlex work and are not in the report (the count is
+printed). The report is not in the default
+[`sr_run()`](https://trandangtuyen.github.io/sysrevR/reference/sr_run.md)
+steps because it is slow on large corpora.
 
 ## Design choices
 
