@@ -58,7 +58,7 @@ f <- sr_example()
 cfg <- sr_config(f)
 out <- sr_export(cfg, "corpus", "ris")
 #> Merge: 20 block hits -> 13 unique -> 12 with OpenAlex metadata, 1 not retrieved.
-#> Exported 12 records to /tmp/Rtmptcx82H/sysrevR_example_1bdf2151d0b0/sysrev_output/openalex_wos_scopus/export/corpus.ris.
+#> Exported 12 records to /tmp/RtmpxXbiZv/sysrevR_example_1cb67a0fb89/sysrev_output/openalex_wos_scopus/export/corpus.ris.
 readLines(out, n = 8)
 #> [1] "TY  - JOUR"                                                       
 #> [2] "TI  - Prospect theory and portfolio choice: an illustrative model"

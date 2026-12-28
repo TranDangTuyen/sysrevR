@@ -1,4 +1,4 @@
-# sysrevR 1.2.0 (tiếng Việt)
+# sysrevR 1.3.0 (tiếng Việt)
 
 *English:
 [README.md](https://trandangtuyen.github.io/sysrevR/README.md).*
@@ -55,7 +55,7 @@ Từng bước riêng:
 [`sr_merge()`](https://trandangtuyen.github.io/sysrevR/reference/sr_merge.md),
 [`sr_screen()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen.md),
 [`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md),
-`sr_biblio_report()`,
+[`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md),
 [`sr_prisma()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma.md),
 [`sr_figures()`](https://trandangtuyen.github.io/sysrevR/reference/sr_figures.md),
 [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md),
@@ -187,10 +187,11 @@ source(system.file("validation", "tai_lap_paper8_v03.R", package = "sysrevR"))
   F01–F11,
   [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md)
   macro + bảng. **Xong (46/46 khớp Phần D paper8).**
-- v1.2 — `sr_biblio_report()`: báo cáo mẫu bibliometrix (Aria &
-  Cuccurullo 2022), sáu mục, bộ hình 1a–6c cho toàn corpus (`"all"`),
-  các bản ghi giao đã giữ (`"kept"`) và từng khối (`"blocks"`); kết quả
-  ở `biblio/report/<corpus>/`.
+- v1.2 —
+  [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md):
+  báo cáo mẫu bibliometrix (Aria & Cuccurullo 2022), sáu mục, bộ hình
+  1a–6c cho toàn corpus (`"all"`), các bản ghi giao đã giữ (`"kept"`) và
+  từng khối (`"blocks"`); kết quả ở `biblio/report/<corpus>/`.
 - v0.2.1 — câu thông báo tiếng Việt chuyển ra `inst/i18n/vi.json`; mã R
   chỉ còn ký tự ASCII (yêu cầu của CRAN). **Xong.**
 - v0.3 — phiếu đọc tiêu đề cho tác giả + kappa Cohen,

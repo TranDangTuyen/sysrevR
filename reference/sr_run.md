@@ -50,7 +50,10 @@ sr_run(
 
   Optional steps after the merge: any of \`"biblio"\`, \`"figures"\`,
   \`"latex"\`, \`"audit"\`, \`"coverage"\` (both need a \`manuscripts:\`
-  section), \`"cocitation"\` and \`"checklist"\`.
+  section), \`"cocitation"\`, \`"checklist"\` and \`"report"\` (the
+  standard bibliometrix report of \[sr_biblio_report()\] for the corpus
+  and the kept records; not run by default because it is slow on large
+  corpora).
 
 - check_doi:
 
@@ -60,7 +63,7 @@ sr_run(
 
 A list with \`cfg\`, \`progress\`, \`merge\`, \`screening\`, \`biblio\`,
 \`prisma\`, \`figures\`, \`latex\`, \`audit\`, \`coverage\`,
-\`cocitation\` and \`checklist\` (invisible).
+\`cocitation\`, \`checklist\` and \`report\` (invisible).
 
 ## Examples
 

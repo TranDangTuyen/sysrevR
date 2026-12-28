@@ -155,13 +155,13 @@ q <- '("prospect theory" OR "loss aversion") AND "reinforcement learning"'
 for (s in c("openalex", "wos", "scopus", "pubmed"))
   cat(s, ":\n  ", sr_translate(q, s, cfg, role = "intersection"), "\n", sep = "")
 #> openalex:
-#>   title_and_abstract.search:("prospect theory" OR "loss aversion") AND "reinforcement learning",type:article|preprint|book-chapter,from_publication_date:1990-01-01,to_publication_date:2026-12-27
+#>   title_and_abstract.search:("prospect theory" OR "loss aversion") AND "reinforcement learning",type:article|preprint|book-chapter,from_publication_date:1990-01-01,to_publication_date:2026-12-28
 #> wos:
 #>   TS=(("prospect theory" OR "loss aversion") AND "reinforcement learning") AND DT=("Article" OR "Proceedings Paper" OR "Book Chapter")
 #> scopus:
 #>   TITLE-ABS-KEY(("prospect theory" OR "loss aversion") AND "reinforcement learning") AND DOCTYPE(ar OR cp OR ch) AND PUBYEAR > 1989
 #> pubmed:
-#>   (("prospect theory"[tiab] OR "loss aversion"[tiab]) AND "reinforcement learning"[tiab]) AND ("Journal Article"[pt] OR "Congress"[pt] OR "Preprint"[pt]) AND 1990/01/01:2026/12/27[dp]
+#>   (("prospect theory"[tiab] OR "loss aversion"[tiab]) AND "reinforcement learning"[tiab]) AND ("Journal Article"[pt] OR "Congress"[pt] OR "Preprint"[pt]) AND 1990/01/01:2026/12/28[dp]
 ```
 
 Khi đọc tệp,

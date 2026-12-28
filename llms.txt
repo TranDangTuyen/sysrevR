@@ -1,4 +1,4 @@
-# sysrevR ![version 1.2.0](https://img.shields.io/badge/version-1.2.0-blue)
+# sysrevR ![version 1.3.0](https://img.shields.io/badge/version-1.3.0-blue)
 
 **sysrevR** runs one search design, written in advance, in several
 bibliographic databases and turns the results into a documented,
@@ -23,7 +23,8 @@ diagram. *Phiên bản tiếng Việt:
 - **Describe the field** with the standard bibliometrix report (figures
   1a-6c: production, citations, co-citation, historiograph, keywords,
   thematic map, collaboration) for the whole corpus, the kept records
-  and each search block – new in 1.2.0, `sr_biblio_report()`.
+  and each search block – new in 1.2.0,
+  [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md).
 - **Check a manuscript** (LaTeX or Word): thirteen citation checks,
   coverage of the most cited works of the field, co-citation clusters.
 - **Update** the searches months later with the same design, and
@@ -76,17 +77,19 @@ sr_run("~/review/sysrev.yml")           # search -> merge -> screen -> PRISMA ->
 | Screen, reviewers’ worksheet, kappa | [`sr_screen()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen.md), [`sr_screen_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_sheet.md), [`sr_screen_agreement()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_agreement.md), [`sr_screen_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_apply.md) | `prisma/review_sheet.csv` |
 | PRISMA counts, diagram, checklist | [`sr_prisma()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma.md), [`sr_checklist()`](https://trandangtuyen.github.io/sysrevR/reference/sr_checklist.md) | `prisma/` |
 | Bibliometrics, figures, LaTeX | [`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md), [`sr_figures()`](https://trandangtuyen.github.io/sysrevR/reference/sr_figures.md), [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md) | `biblio/`, `figures/`, `latex/` |
-| Standard bibliometrix report (1a-6c) | `sr_biblio_report()`, or `sr_run(steps = c(..., "report"))` | `biblio/report/<corpus>/` |
+| Standard bibliometrix report (1a-6c) | [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md), or `sr_run(steps = c(..., "report"))` | `biblio/report/<corpus>/` |
+| Blinded screening, full text, extraction, review flow (1.3.0) | [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md), [`sr_screen_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_collect.md), [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md), [`sr_fulltext_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_apply.md), [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md), [`sr_extract_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_collect.md), [`sr_snowball()`](https://trandangtuyen.github.io/sysrevR/reference/sr_snowball.md), [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md) | `prisma/blind/`, `fulltext/`, `extraction/`, `review/` |
 | Manuscript checks | [`sr_audit()`](https://trandangtuyen.github.io/sysrevR/reference/sr_audit.md), [`sr_coverage()`](https://trandangtuyen.github.io/sysrevR/reference/sr_coverage.md), [`sr_cocitation()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cocitation.md) | `audit/`, `coverage/`, `cocitation/` |
 | Choosing works to cite | [`sr_cite_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_sheet.md), [`sr_cite_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_apply.md) | `coverage/<document>/cite_sheet.xlsx`, `cite_new.bib` |
 | Living review, export | [`sr_update()`](https://trandangtuyen.github.io/sysrevR/reference/sr_update.md), [`sr_export()`](https://trandangtuyen.github.io/sysrevR/reference/sr_export.md) | `updates/`, `export/` |
 
 ## Standard bibliometrix report (new in 1.2.0)
 
-`sr_biblio_report()` runs the six sections of the bibliometrix example
-report (Aria and Cuccurullo, 2017; “Science Mapping Analysis with
-bibliometrix R-package: an example”, 2022) on the corpus that sysrevR
-built, so the descriptive figures no longer need separate scripts.
+[`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md)
+runs the six sections of the bibliometrix example report (Aria and
+Cuccurullo, 2017; “Science Mapping Analysis with bibliometrix R-package:
+an example”, 2022) on the corpus that sysrevR built, so the descriptive
+figures no longer need separate scripts.
 
 ``` r
 
@@ -122,6 +125,36 @@ or Scopus have no OpenAlex work and are not in the report (the count is
 printed). The report is not in the default
 [`sr_run()`](https://trandangtuyen.github.io/sysrevR/reference/sr_run.md)
 steps because it is slow on large corpora.
+
+## Full systematic review (new in 1.3.0)
+
+The intersection searches can be the evidence base of a full systematic
+review. Declare the reasons for exclusion, the extraction fields and the
+appraisal items in a `review:` section of `sysrev.yml`:
+
+``` yaml
+review:
+  reasons: {E1: not about investment decisions, E4: not a quantitative study, E6: outside the time window}
+  extraction:
+    algorithm: {label: RL algorithm, options: [DQN, PPO, A2C, DDPG, SAC, other]}
+    market: Market and period
+  appraisal: {Q1: Out-of-sample test separated in time?, Q3: Transaction costs included?}
+  check_share: 0.2      # share checked by the second reviewer at full text and extraction
+  calibration: 50       # first records screened jointly before independent screening
+```
+
+``` r
+
+s <- sr_screen(sr_merge(cfg), cfg)
+sr_screen_blind(s, cfg)          # prisma/blind/screen_R1.xlsx, screen_R2.xlsx: titles, abstracts, links; no rule, no other reviewer
+sr_screen_collect(cfg, s)        # kappa (overall and calibration) -> review_sheet.csv
+sr_screen_apply(cfg)             # agreed decisions -> overrides file
+sr_fulltext_sheet(cfg)           # fulltext/fulltext_R1.xlsx (all), fulltext_R2.xlsx (check sample)
+sr_fulltext_apply(cfg)           # counts, reasons, included_studies.csv
+sr_extract_sheet(cfg); sr_extract_collect(cfg)
+cand <- sr_snowball(cfg)         # backward and forward citations in OpenAlex
+sr_prisma_review(cfg)            # review/prisma_review.pdf
+```
 
 ## Design choices
 
@@ -241,10 +274,32 @@ MIT © Tran Dang Tuyen; Can Tho University.
 - [`sr_checklist()`](https://trandangtuyen.github.io/sysrevR/reference/sr_checklist.md)
   : PRISMA 2020 checklist filled in from the run
 
+## Full systematic review
+
+- [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md)
+  : Blinded title and abstract worksheets, one per reviewer
+- [`sr_screen_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_collect.md)
+  : Gather the blinded worksheets
+- [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md)
+  : Full-text eligibility worksheets
+- [`sr_fulltext_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_apply.md)
+  : Apply the full-text assessments
+- [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md)
+  : Data-extraction and appraisal worksheets
+- [`sr_extract_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_collect.md)
+  : Collect the extraction
+- [`sr_snowball()`](https://trandangtuyen.github.io/sysrevR/reference/sr_snowball.md)
+  : One round of citation searching (snowballing) in OpenAlex
+- [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
+  : PRISMA 2020 flow of the systematic review
+
 ## Bibliometrics, figures and LaTeX
 
 - [`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md)
   : Bibliometric description of the merged corpus
+- [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md)
+  : Standard bibliometrix report (figures 1a-6c) for the corpus and the
+  kept records
 - [`sr_figures()`](https://trandangtuyen.github.io/sysrevR/reference/sr_figures.md)
   : Draw the figures F01-F11
 - [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md)

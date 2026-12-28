@@ -47,5 +47,5 @@ sr_translate('"loss aversion" AND portfolio', "scopus", cfg)
 sr_translate('"loss aversion" AND portfolio', "wos", cfg)
 #> [1] "TS=(\"loss aversion\" AND portfolio) AND DT=(\"Article\" OR \"Proceedings Paper\")"
 sr_translate('"loss aversion" AND (portfolio OR "stock returns")', "pubmed", cfg)
-#> [1] "(\"loss aversion\"[tiab] AND (portfolio[tiab] OR \"stock returns\"[tiab])) AND (\"Journal Article\"[pt] OR \"Congress\"[pt]) AND 1990/01/01:2026/12/27[dp]"
+#> [1] "(\"loss aversion\"[tiab] AND (portfolio[tiab] OR \"stock returns\"[tiab])) AND (\"Journal Article\"[pt] OR \"Congress\"[pt]) AND 1990/01/01:2026/12/28[dp]"
 ```

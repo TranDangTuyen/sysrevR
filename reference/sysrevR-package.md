@@ -13,8 +13,8 @@ Typical use:
 
 Each stage is also a function: \[sr_config()\], \[sr_check_keys()\],
 \[sr_search()\], \[sr_progress()\], \[sr_records()\], \[sr_merge()\],
-\[sr_screen()\], \[sr_biblio()\], \[sr_prisma()\], \[sr_figures()\],
-\[sr_latex()\], \[sr_report()\].
+\[sr_screen()\], \[sr_biblio()\], \[sr_biblio_report()\],
+\[sr_prisma()\], \[sr_figures()\], \[sr_latex()\], \[sr_report()\].
 
 ## Details
 

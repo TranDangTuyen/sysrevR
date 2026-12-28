@@ -51,10 +51,32 @@
 - [`sr_checklist()`](https://trandangtuyen.github.io/sysrevR/reference/sr_checklist.md)
   : PRISMA 2020 checklist filled in from the run
 
+## Full systematic review
+
+- [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md)
+  : Blinded title and abstract worksheets, one per reviewer
+- [`sr_screen_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_collect.md)
+  : Gather the blinded worksheets
+- [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md)
+  : Full-text eligibility worksheets
+- [`sr_fulltext_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_apply.md)
+  : Apply the full-text assessments
+- [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md)
+  : Data-extraction and appraisal worksheets
+- [`sr_extract_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_collect.md)
+  : Collect the extraction
+- [`sr_snowball()`](https://trandangtuyen.github.io/sysrevR/reference/sr_snowball.md)
+  : One round of citation searching (snowballing) in OpenAlex
+- [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
+  : PRISMA 2020 flow of the systematic review
+
 ## Bibliometrics, figures and LaTeX
 
 - [`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md)
   : Bibliometric description of the merged corpus
+- [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md)
+  : Standard bibliometrix report (figures 1a-6c) for the corpus and the
+  kept records
 - [`sr_figures()`](https://trandangtuyen.github.io/sysrevR/reference/sr_figures.md)
   : Draw the figures F01-F11
 - [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md)

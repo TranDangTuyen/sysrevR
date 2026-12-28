@@ -29,7 +29,7 @@ cfg
 #>   period:    1990-01-01 - 2026-12-20
 #>   blocks:    3 (3 queries)
 #>   intersect: 2
-#>   output:    /tmp/RtmpskYCps/sysrevR_example_1eef3b0b43db/sysrev_output/openalex_wos_scopus
+#>   output:    /tmp/RtmpLYii4N/sysrevR_example_20412f211ab6/sysrev_output/openalex_wos_scopus
 cfg$searches[, c("qid", "role", "query")]
 #>           qid         role                                              query
 #> 1    B1_cpt_1        block                    "prospect theory" AND portfolio
@@ -310,6 +310,39 @@ cc$clusters[, c("cluster", "works", "cited_in_manuscript", "central_works")]
 #>                                                                                                       central_works
 #> 1 Prospect theory and portfolio (2005) | Deep reinforcement learning for (2017) | Loss aversion in portfolio (2012)
 #> 2                                      Investor sentiment and stock (2006) | Retail sentiment, attention and (2016)
+```
+
+Báo cáo mẫu bibliometrix (Aria và Cuccurullo 2022) – hình mô tả 1a–1f,
+đồng trích dẫn tài liệu và tạp chí, historiograph, đồng xuất hiện từ
+khoá và MCA, bản đồ chủ đề, hợp tác tác giả, cơ sở và quốc gia – do
+[`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md)
+ghi cho toàn corpus, các bản ghi giao đã giữ và (nếu yêu cầu) từng khối,
+ở `biblio/report/<corpus>/`. Hàm cần gói ‘bibliometrix’ và chạy chậm với
+corpus lớn nên không nằm trong các bước mặc định của
+[`sr_run()`](https://trandangtuyen.github.io/sysrevR/reference/sr_run.md).
+
+``` r
+
+r <- sr_biblio_report(cfg, corpus = c("all", "kept"))   # hoặc sr_run(path, steps = c(..., "report"))
+r$corpora
+```
+
+**Tổng quan hệ thống đầy đủ (1.3.0).** Khi các truy vấn giao là tập bằng
+chứng của một tổng quan hệ thống, mỗi người đọc sàng lọc tiêu đề và tóm
+tắt trên phiếu mù riêng; quyết định được gộp (kappa Cohen) và áp dụng
+như trên; tiếp theo là đánh giá toàn văn, trích xuất và đánh giá chất
+lượng trên các phiếu khai báo ở mục `review:` của `sysrev.yml`, và
+[`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
+vẽ luồng PRISMA của tổng quan.
+
+``` r
+
+sr_screen_blind(s, cfg)                     # prisma/blind/screen_R1.xlsx, screen_R2.xlsx
+sr_screen_collect(cfg, s); sr_screen_apply(cfg)
+sr_fulltext_sheet(cfg); sr_fulltext_apply(cfg)
+sr_extract_sheet(cfg); sr_extract_collect(cfg)
+cand <- sr_snowball(cfg); sr_screen_blind(cand, cfg, name = "snowball")
+sr_prisma_review(cfg)
 ```
 
 ## 9. Cập nhật tìm kiếm

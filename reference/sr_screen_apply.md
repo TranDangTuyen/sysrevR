@@ -57,7 +57,7 @@ cfg <- sr_config(f)
 s <- sr_screen(sr_merge(cfg), cfg)
 #> Merge: 20 block hits -> 13 unique -> 12 with OpenAlex metadata, 1 not retrieved.
 w <- sr_screen_sheet(s, cfg)
-#> Worksheet for the authors: /tmp/Rtmptcx82H/sysrevR_example_1bdf2d7f590/sysrev_output/openalex_wos_scopus/prisma/review_sheet.csv (3 records). Fill decision_R1 ... with 1 (keep) or 0 (exclude).
+#> Worksheet for the authors: /tmp/RtmpxXbiZv/sysrevR_example_1cb62fe3b9d2/sysrev_output/openalex_wos_scopus/prisma/review_sheet.csv (3 records). Fill decision_R1 ... with 1 (keep) or 0 (exclude).
 w$decision_R1 <- w$decision_R2 <- "1"
 write.csv(w, attr(w, "file"), row.names = FALSE)
 r <- sr_screen_apply(cfg, dry_run = TRUE)

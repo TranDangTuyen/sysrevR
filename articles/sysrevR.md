@@ -27,7 +27,7 @@ cfg
 #>   period:    1990-01-01 - 2026-12-20
 #>   blocks:    3 (3 queries)
 #>   intersect: 2
-#>   output:    /tmp/RtmpZgSB9G/sysrevR_example_1f2e75537a35/sysrev_output/openalex_wos_scopus
+#>   output:    /tmp/RtmpmxhImA/sysrevR_example_208037ef1604/sysrev_output/openalex_wos_scopus
 cfg$searches[, c("qid", "role", "query")]
 #>           qid         role                                              query
 #> 1    B1_cpt_1        block                    "prospect theory" AND portfolio
@@ -309,6 +309,41 @@ cc$clusters[, c("cluster", "works", "cited_in_manuscript", "central_works")]
 #>                                                                                                       central_works
 #> 1 Prospect theory and portfolio (2005) | Deep reinforcement learning for (2017) | Loss aversion in portfolio (2012)
 #> 2                                      Investor sentiment and stock (2006) | Retail sentiment, attention and (2016)
+```
+
+The standard bibliometrix report (Aria and Cuccurullo 2022) –
+descriptive figures 1a-1f, co-citation of references and sources,
+historiograph, keyword co-occurrences and MCA, thematic map,
+collaboration of authors, institutions and countries – is written by
+[`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md)
+for the whole corpus, the kept intersection records and, if asked, each
+block (`biblio/report/<corpus>/`). It needs ‘bibliometrix’ and is slow
+on large corpora, so it is not part of the default
+[`sr_run()`](https://trandangtuyen.github.io/sysrevR/reference/sr_run.md)
+steps.
+
+``` r
+
+r <- sr_biblio_report(cfg, corpus = c("all", "kept"))   # or sr_run(path, steps = c(..., "report"))
+r$corpora
+```
+
+**Full systematic review (1.3.0).** When the intersection searches are
+the evidence base of a full review, each reviewer screens titles and
+abstracts in a blinded worksheet; the decisions are gathered (Cohen’s
+kappa) and applied as above; full texts, extraction and appraisal follow
+in worksheets declared in the `review:` section of `sysrev.yml`, and
+[`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
+draws the flow of the review.
+
+``` r
+
+sr_screen_blind(s, cfg)                     # prisma/blind/screen_R1.xlsx, screen_R2.xlsx
+sr_screen_collect(cfg, s); sr_screen_apply(cfg)
+sr_fulltext_sheet(cfg); sr_fulltext_apply(cfg)
+sr_extract_sheet(cfg); sr_extract_collect(cfg)
+cand <- sr_snowball(cfg); sr_screen_blind(cand, cfg, name = "snowball")
+sr_prisma_review(cfg)
 ```
 
 ## 9. Updating the searches

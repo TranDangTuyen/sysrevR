@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,8 +35,33 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="sysrevr-development-version">sysrevR (development version)<a class="anchor" aria-label="anchor" href="#sysrevr-development-version"></a></h2>
-<ul><li>New vignettes <code><a href="../articles/sysrev-yml.html">vignette("sysrev-yml")</a></code> and <code><a href="../articles/sysrev-yml-vi.html">vignette("sysrev-yml-vi")</a></code>: how to design <code>sysrev.yml</code>, section by section (blocks and intersections, core boolean strings and their translation, document types, period per database, screening rule and overrides, merge rules, imports, bibliometric and LaTeX outputs, manuscripts, checklist, common YAML mistakes, piloting and freezing, reporting under PRISMA 2020). The templates written by <code><a href="../reference/sr_init.html">sr_init()</a></code> point to them.</li>
+<h2 class="pkg-version" data-toc-text="1.3.0" id="sysrevr-130-2026-12-29">sysrevR 1.3.0 (2026-12-29)<a class="anchor" aria-label="anchor" href="#sysrevr-130-2026-12-29"></a></h2>
+<ul><li>
+<strong>Full systematic review</strong> after the searches, with the intersection searches as evidence base:
+<ul><li>
+<code><a href="../reference/sr_screen_blind.html">sr_screen_blind()</a></code>: one title/abstract worksheet per reviewer (<code>prisma/blind/screen_&lt;R&gt;.xlsx</code>), same random order for all, abstracts and open-access links from OpenAlex (looked up by OpenAlex ID or DOI, cached), DOI links, drop-down lists for decisions and reason codes, the first <code>calibration</code> rows marked for a joint calibration exercise. The worksheets never show the title rule, suggestions or the other reviewer’s decisions. Also for other record sets (e.g. <code>name = "snowball"</code>).</li>
+<li>
+<code><a href="../reference/sr_screen_collect.html">sr_screen_collect()</a></code>: gathers the blinded worksheets, Cohen’s kappa overall and on the calibration rows, <code>final</code> for disagreements, and copies the decisions to <code>review_sheet.csv</code> for <code><a href="../reference/sr_screen_apply.html">sr_screen_apply()</a></code>.</li>
+<li>
+<code><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet()</a></code> / <code><a href="../reference/sr_fulltext_apply.html">sr_fulltext_apply()</a></code>: full-text eligibility (retrieved, decision, reason code) by the first reviewer and an independent check sample by the second (stable sample, <code>check_share</code>), disagreements settled in <code>fulltext_disagreements.csv</code>; counts, excluded reports with reasons (PRISMA item 16b) and <code>included_studies.csv</code>.</li>
+<li>
+<code><a href="../reference/sr_extract_sheet.html">sr_extract_sheet()</a></code> / <code><a href="../reference/sr_extract_collect.html">sr_extract_collect()</a></code>: extraction fields and appraisal items declared in <code>sysrev.yml</code>, codebook, check sample, discrepancies and agreement.</li>
+<li>
+<code><a href="../reference/sr_snowball.html">sr_snowball()</a></code>: one round of backward and forward citation searching in OpenAlex, restricted to the review window and to records not yet screened.</li>
+<li>
+<code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code>: PRISMA 2020 flow of the review (identification by database, duplicates, screening, reports sought / not retrieved / assessed / excluded with reasons, included; optional citation-searching arm), drawn with PRISMA2020 in <code>review/</code>.</li>
+</ul></li>
+<li>New optional <code>review:</code> section of <code>sysrev.yml</code> (<code>reasons</code>, <code>extraction</code>, <code>appraisal</code>, <code>check_share</code>, <code>seed</code>, <code>calibration</code>); default reasons E1-E7.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.2.0" id="sysrevr-120-2026-12-28">sysrevR 1.2.0 (2026-12-28)<a class="anchor" aria-label="anchor" href="#sysrevr-120-2026-12-28"></a></h2>
+<ul><li>
+<strong>Standard bibliometrix report</strong> <code><a href="../reference/sr_biblio_report.html">sr_biblio_report()</a></code>: the six sections of the bibliometrix example report (Aria and Cuccurullo 2022) – descriptive analysis (1a-1e, <code>1_summary.txt</code>) and most cited references (1f), co-citation of references (2a) and sources (2b), historiograph (3), keyword co-occurrences (4a) and MCA conceptual structure (4b), thematic map and clusters (5), collaboration of authors, institutions and countries (6a-6c) – for the whole corpus (<code>"all"</code>), the intersection records kept by the screening (<code>"kept"</code>, those linked to OpenAlex) and each block (<code>"blocks"</code>). Output in <code>&lt;output_dir&gt;/biblio/report/&lt;corpus&gt;/</code> with a <code>log.txt</code> per corpus. The most cited references (<code>n_refs</code>, default 2,000) are labelled “AUTHOR I, YEAR, SOURCE” from the corpus or from OpenAlex (cached with <code><a href="../reference/sr_cocitation.html">sr_cocitation()</a></code>), which also gives the sources needed for 2b; corpora below <code>small</code> documents use the small-collection thresholds. Until now these figures had to come from separate scripts; <code><a href="../reference/sr_biblio.html">sr_biblio()</a></code> and <code><a href="../reference/sr_figures.html">sr_figures()</a></code> are unchanged.</li>
+<li>
+<code><a href="../reference/sr_run.html">sr_run()</a></code> gains the optional step <code>"report"</code> (not in the default steps: slow on large corpora).</li>
+<li>The report keeps the console and the working folder clean: the historiograph legend is not printed (it is saved as <code>3_historiograph_LCS_GCS.csv</code>) and plots that ‘bibliometrix’ draws on the current device go to a null device instead of a stray <code>Rplots.pdf</code>.</li>
+<li>Tested on the TLTQ project (three sources, 11,904 documents; corpora all, kept and six blocks).</li>
+<li>New vignettes <code><a href="../articles/sysrev-yml.html">vignette("sysrev-yml")</a></code> and <code><a href="../articles/sysrev-yml-vi.html">vignette("sysrev-yml-vi")</a></code>: how to design <code>sysrev.yml</code>, section by section (blocks and intersections, core boolean strings and their translation, document types, period per database, screening rule and overrides, merge rules, imports, bibliometric and LaTeX outputs, manuscripts, checklist, common YAML mistakes, piloting and freezing, reporting under PRISMA 2020). The templates written by <code><a href="../reference/sr_init.html">sr_init()</a></code> point to them.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.0" id="sysrevr-110-2026-12-24">sysrevR 1.1.0 (2026-12-24)<a class="anchor" aria-label="anchor" href="#sysrevr-110-2026-12-24"></a></h2>

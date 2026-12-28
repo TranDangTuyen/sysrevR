@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,7 @@ mạng và không cần khoá API. Các bản ghi trong dự án mẫu là dữ 
 <span><span class="co">#&gt;   period:    1990-01-01 - 2026-12-20</span></span>
 <span><span class="co">#&gt;   blocks:    3 (3 queries)</span></span>
 <span><span class="co">#&gt;   intersect: 2</span></span>
-<span><span class="co">#&gt;   output:    /tmp/RtmpskYCps/sysrevR_example_1eef3b0b43db/sysrev_output/openalex_wos_scopus</span></span>
+<span><span class="co">#&gt;   output:    /tmp/RtmpLYii4N/sysrevR_example_20412f211ab6/sysrev_output/openalex_wos_scopus</span></span>
 <span><span class="va">cfg</span><span class="op">$</span><span class="va">searches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"qid"</span>, <span class="st">"role"</span>, <span class="st">"query"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;           qid         role                                              query</span></span>
 <span><span class="co">#&gt; 1    B1_cpt_1        block                    "prospect theory" AND portfolio</span></span>
@@ -333,6 +333,31 @@ bao nhiêu tài liệu của cụm đó.</p>
 <span><span class="co">#&gt;                                                                                                       central_works</span></span>
 <span><span class="co">#&gt; 1 Prospect theory and portfolio (2005) | Deep reinforcement learning for (2017) | Loss aversion in portfolio (2012)</span></span>
 <span><span class="co">#&gt; 2                                      Investor sentiment and stock (2006) | Retail sentiment, attention and (2016)</span></span></code></pre></div>
+<p>Báo cáo mẫu bibliometrix (Aria và Cuccurullo 2022) – hình mô tả
+1a–1f, đồng trích dẫn tài liệu và tạp chí, historiograph, đồng xuất hiện
+từ khoá và MCA, bản đồ chủ đề, hợp tác tác giả, cơ sở và quốc gia – do
+<code><a href="../reference/sr_biblio_report.html">sr_biblio_report()</a></code> ghi cho toàn corpus, các bản ghi giao đã
+giữ và (nếu yêu cầu) từng khối, ở
+<code>biblio/report/&lt;corpus&gt;/</code>. Hàm cần gói ‘bibliometrix’
+và chạy chậm với corpus lớn nên không nằm trong các bước mặc định của
+<code><a href="../reference/sr_run.html">sr_run()</a></code>.</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_biblio_report.html">sr_biblio_report</a></span><span class="op">(</span><span class="va">cfg</span>, corpus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"kept"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># hoặc sr_run(path, steps = c(..., "report"))</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">corpora</span></span></code></pre></div>
+<p><strong>Tổng quan hệ thống đầy đủ (1.3.0).</strong> Khi các truy vấn
+giao là tập bằng chứng của một tổng quan hệ thống, mỗi người đọc sàng
+lọc tiêu đề và tóm tắt trên phiếu mù riêng; quyết định được gộp (kappa
+Cohen) và áp dụng như trên; tiếp theo là đánh giá toàn văn, trích xuất
+và đánh giá chất lượng trên các phiếu khai báo ở mục
+<code>review:</code> của <code>sysrev.yml</code>, và
+<code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code> vẽ luồng PRISMA của tổng quan.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">cfg</span><span class="op">)</span>                     <span class="co"># prisma/blind/screen_R1.xlsx, screen_R2.xlsx</span></span>
+<span><span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">s</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_screen_apply.html">sr_screen_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_fulltext_apply.html">sr_fulltext_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_extract_sheet.html">sr_extract_sheet</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_extract_collect.html">sr_extract_collect</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
+<span><span class="va">cand</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_snowball.html">sr_snowball</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">cand</span>, <span class="va">cfg</span>, name <span class="op">=</span> <span class="st">"snowball"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_prisma_review.html">sr_prisma_review</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="cập-nhật-tìm-kiếm">9. Cập nhật tìm kiếm<a class="anchor" aria-label="anchor" href="#c%E1%BA%ADp-nh%E1%BA%ADt-t%C3%ACm-ki%E1%BA%BFm"></a>
@@ -342,7 +367,7 @@ lưu bản tải trước vào thư mục <code>rounds/</code>, tải tiếp qua
 ngày nếu hết hạn mức, rồi báo bản ghi mới, bản ghi không còn được trả về
 và bản ghi giao mới cần sàng lọc; đợt cập nhật được ghi vào nhật ký để
 điền PRISMA mục 24c.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_update.html">sr_update</a></span><span class="op">(</span><span class="va">cfg</span>, to_date <span class="op">=</span> <span class="st">"today"</span><span class="op">)</span></span>
 <span><span class="va">u</span><span class="op">$</span><span class="va">new_records</span></span>
 <span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_sheet.html">sr_screen_sheet</a></span><span class="op">(</span><span class="va">u</span><span class="op">$</span><span class="va">screening</span>, <span class="va">cfg</span>, ids <span class="op">=</span> <span class="va">u</span><span class="op">$</span><span class="va">new_intersection</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span></code></pre></div>
@@ -357,7 +382,7 @@ liệu không có API (EBSCOhost, ProQuest, Dimensions…) đi vào cùng quy
 trình qua tệp xuất khai báo ở mục <code>imports:</code>, mỗi chuỗi tìm
 kiếm một tệp; <code><a href="../reference/sr_import.html">sr_import()</a></code> cho xem trước những gì sẽ được
 đọc:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ris</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">dirname</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span>, <span class="st">"ebsco_B1.ris"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TY  - JOUR"</span>, <span class="st">"TI  - Investor sentiment and stock returns: a simple index"</span>, <span class="st">"PY  - 2006"</span>,</span>
 <span>             <span class="st">"DO  - 10.5555/ex.201"</span>, <span class="st">"ER  - "</span><span class="op">)</span>, <span class="va">ris</span><span class="op">)</span></span>
@@ -366,14 +391,14 @@ kiếm một tệp; <code><a href="../reference/sr_import.html">sr_import()</a><
 <span><span class="co">#&gt; 1 ebsco ebsco_B1.ris:1 10.5555/ex.201 Investor sentiment and stock returns: a simple index 2006</span></span>
 <span><span class="co">#&gt;   source type cited</span></span>
 <span><span class="co">#&gt; 1   &lt;NA&gt; JOUR    NA</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">imports</span><span class="kw">:</span></span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="at">  </span><span class="fu">ebsco</span><span class="kw">:</span></span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="at">    </span><span class="fu">label</span><span class="kw">:</span><span class="at"> EBSCOhost Business Source Complete</span></span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="at">    </span><span class="fu">date</span><span class="kw">:</span><span class="at"> 2027-01-15</span><span class="co">          # ngày xuất dữ liệu</span></span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="at">    </span><span class="fu">files</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">B1_cpt</span><span class="kw">:</span><span class="at"> ebsco_B1.ris</span><span class="kw">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">imports</span><span class="kw">:</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="at">  </span><span class="fu">ebsco</span><span class="kw">:</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="at">    </span><span class="fu">label</span><span class="kw">:</span><span class="at"> EBSCOhost Business Source Complete</span></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="at">    </span><span class="fu">date</span><span class="kw">:</span><span class="at"> 2027-01-15</span><span class="co">          # ngày xuất dữ liệu</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="at">    </span><span class="fu">files</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">B1_cpt</span><span class="kw">:</span><span class="at"> ebsco_B1.ris</span><span class="kw">}</span></span></code></pre></div>
 <p>Xuất bản ghi sang Zotero, EndNote (RIS) hoặc BibTeX bằng
 <code><a href="../reference/sr_export.html">sr_export()</a></code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_export.html">sr_export</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="st">"corpus"</span>, <span class="st">"ris"</span>, m <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span>, <span class="fl">9</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "TY  - JOUR"                                                       </span></span>

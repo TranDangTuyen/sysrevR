@@ -15,7 +15,7 @@ run it again later, or pass `sources =` to preview the sources already complete.
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -90,7 +90,9 @@ run it again later, or pass `sources =` to preview the sources already complete.
 
 <dt id="arg-steps">steps<a class="anchor" aria-label="anchor" href="#arg-steps"></a></dt>
 <dd><p>Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`, `"audit"`,
-`"coverage"` (both need a `manuscripts:` section), `"cocitation"` and `"checklist"`.</p></dd>
+`"coverage"` (both need a `manuscripts:` section), `"cocitation"`, `"checklist"` and `"report"` (the
+  standard bibliometrix report of [sr_biblio_report()] for the corpus and the kept records; not run by
+  default because it is slow on large corpora).</p></dd>
 
 
 <dt id="arg-check-doi">check_doi<a class="anchor" aria-label="anchor" href="#arg-check-doi"></a></dt>
@@ -100,7 +102,7 @@ run it again later, or pass `sources =` to preview the sources already complete.
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex`,
-  `audit`, `coverage`, `cocitation` and `checklist` (invisible).</p>
+  `audit`, `coverage`, `cocitation`, `checklist` and `report` (invisible).</p>
     </div>
 
     <div class="section level2">
