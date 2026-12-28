@@ -136,3 +136,23 @@ latex:
 #   "24a": "Not registered."
 #   "25": "Funding statement on the title page."
 #   "26": "Declaration of competing interests (separate file)."
+
+# (Tuỳ chọn) tổng quan hệ thống đầy đủ (sr_screen_blind, sr_fulltext_sheet, sr_extract_sheet, sr_prisma_review):
+# lý do loại, trường trích xuất, mục đánh giá chất lượng. Không có mục này thì lý do loại là E1-E7 mặc định.
+# review:
+#   reasons:
+#     E1: không thuộc quyết định tài chính / đầu tư
+#     E3: thành phần của câu hỏi nghiên cứu không dùng trong mô hình
+#     E4: không phải nghiên cứu định lượng
+#     E6: ngoài cửa sổ thời gian
+#   extraction:
+#     algorithm: {label: Thuật toán RL, options: [DQN, PPO, A2C, DDPG, SAC, other, none]}
+#     cpt_place: {label: Vị trí của CPT, options: [reward, constraint, objective, none]}
+#     market: Thị trường và giai đoạn dữ liệu
+#   appraisal:
+#     Q1: Kiểm tra ngoài mẫu tách biệt theo thời gian?
+#     Q3: Có tính chi phí giao dịch?
+#     Q4: Có chuẩn so sánh đơn giản (1/N hoặc mua-và-giữ)?
+#   check_share: 0.2        # tỷ lệ người đọc thứ hai kiểm (toàn văn, trích xuất)
+#   calibration: 50         # số bản ghi đầu đọc chung để hiệu chuẩn
+#   seed: 2026

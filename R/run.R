@@ -11,10 +11,12 @@
 #' @param refresh Passed to [sr_search()].
 #' @param draw Draw the PRISMA diagram?
 #' @param steps Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`, `"audit"`,
-#'   `"coverage"` (both need a `manuscripts:` section), `"cocitation"` and `"checklist"`.
+#'   `"coverage"` (both need a `manuscripts:` section), `"cocitation"`, `"checklist"` and `"report"` (the
+#'   standard bibliometrix report of [sr_biblio_report()] for the corpus and the kept records; not run by
+#'   default because it is slow on large corpora).
 #' @param check_doi Look up the manuscripts' DOIs in OpenAlex during the audit?
 #' @return A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex`,
-#'   `audit`, `coverage`, `cocitation` and `checklist` (invisible).
+#'   `audit`, `coverage`, `cocitation`, `checklist` and `report` (invisible).
 #' @examples
 #' \dontrun{
 #' sr_init("my_review")                       # template
@@ -49,6 +51,8 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
     if (requireNamespace("ggplot2", quietly = TRUE)) fg <- sr_figures(cfg, m, b, screening = s)
     else say("Package 'ggplot2' not installed: figures skipped.")
   }
+  rp <- if ("report" %in% steps && !is.null(b)) tryCatch(sr_biblio_report(cfg, b, screening = s),
+                                                         error = function(e) { say("Bibliometrix report skipped: %s", conditionMessage(e)); NULL }) else NULL
   lx <- if ("latex" %in% steps) sr_latex(cfg, m, pc, b) else NULL
   au <- cv <- NULL
   if (length(cfg$manuscripts)) {
@@ -65,7 +69,7 @@ sr_run <- function(path = "sysrev.yml", sources = NULL, search = TRUE, refresh =
   f <- sr_report(cfg, m, pc)
   say("Done. Results in %s (report: %s).", cfg$output_dir, basename(f))
   invisible(list(cfg = cfg, progress = pr, merge = m, screening = s, biblio = b, prisma = pc, figures = fg, latex = lx,
-                 audit = au, coverage = cv, cocitation = cc, checklist = ck))
+                 audit = au, coverage = cv, cocitation = cc, checklist = ck, report = rp))
 }
 
 #' Write a short Markdown report of the run

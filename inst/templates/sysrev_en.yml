@@ -136,3 +136,23 @@ latex:
 #   "24a": "Not registered."
 #   "25": "Funding statement on the title page."
 #   "26": "Declaration of competing interests (separate file)."
+
+# (Optional) full systematic review (sr_screen_blind, sr_fulltext_sheet, sr_extract_sheet, sr_prisma_review):
+# reasons for exclusion, extraction fields, appraisal items. Without this section the reasons are E1-E7.
+# review:
+#   reasons:
+#     E1: not about financial or investment decisions
+#     E3: component of the review question not used in the model
+#     E4: not a quantitative study
+#     E6: outside the time window
+#   extraction:
+#     algorithm: {label: RL algorithm, options: [DQN, PPO, A2C, DDPG, SAC, other, none]}
+#     cpt_place: {label: Where CPT enters, options: [reward, constraint, objective, none]}
+#     market: Market and data period
+#   appraisal:
+#     Q1: Out-of-sample test separated in time?
+#     Q3: Transaction costs included?
+#     Q4: Simple benchmark (1/N or buy-and-hold)?
+#   check_share: 0.2        # share checked by the second reviewer (full text, extraction)
+#   calibration: 50         # first records screened jointly before independent screening
+#   seed: 2026

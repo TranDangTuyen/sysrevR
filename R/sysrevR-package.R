@@ -8,7 +8,7 @@
 #'   \item `sr_run("my_review/sysrev.yml")` searches, merges, screens and writes the PRISMA flow.
 #' }
 #' Each stage is also a function: [sr_config()], [sr_check_keys()], [sr_search()], [sr_progress()],
-#' [sr_records()], [sr_merge()], [sr_screen()], [sr_biblio()], [sr_prisma()], [sr_figures()], [sr_latex()], [sr_report()].
+#' [sr_records()], [sr_merge()], [sr_screen()], [sr_biblio()], [sr_biblio_report()], [sr_prisma()], [sr_figures()], [sr_latex()], [sr_report()].
 #'
 #' Set `options(sysrevR.lang = "vi")` (or `language: vi` in sysrev.yml) for Vietnamese messages.
 #' @keywords internal

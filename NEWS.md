@@ -1,5 +1,44 @@
-# sysrevR (development version)
+# sysrevR 1.3.0 (2026-12-29)
 
+* **Full systematic review** after the searches, with the intersection searches as evidence base:
+  * `sr_screen_blind()`: one title/abstract worksheet per reviewer (`prisma/blind/screen_<R>.xlsx`), same
+    random order for all, abstracts and open-access links from OpenAlex (looked up by OpenAlex ID or DOI,
+    cached), DOI links, drop-down lists for decisions and reason codes, the first `calibration` rows marked
+    for a joint calibration exercise. The worksheets never show the title rule, suggestions or the other
+    reviewer's decisions. Also for other record sets (e.g. `name = "snowball"`).
+  * `sr_screen_collect()`: gathers the blinded worksheets, Cohen's kappa overall and on the calibration
+    rows, `final` for disagreements, and copies the decisions to `review_sheet.csv` for `sr_screen_apply()`.
+  * `sr_fulltext_sheet()` / `sr_fulltext_apply()`: full-text eligibility (retrieved, decision, reason code)
+    by the first reviewer and an independent check sample by the second (stable sample, `check_share`),
+    disagreements settled in `fulltext_disagreements.csv`; counts, excluded reports with reasons (PRISMA item
+    16b) and `included_studies.csv`.
+  * `sr_extract_sheet()` / `sr_extract_collect()`: extraction fields and appraisal items declared in
+    `sysrev.yml`, codebook, check sample, discrepancies and agreement.
+  * `sr_snowball()`: one round of backward and forward citation searching in OpenAlex, restricted to the
+    review window and to records not yet screened.
+  * `sr_prisma_review()`: PRISMA 2020 flow of the review (identification by database, duplicates,
+    screening, reports sought / not retrieved / assessed / excluded with reasons, included; optional
+    citation-searching arm), drawn with PRISMA2020 in `review/`.
+* New optional `review:` section of `sysrev.yml` (`reasons`, `extraction`, `appraisal`, `check_share`,
+  `seed`, `calibration`); default reasons E1-E7.
+
+# sysrevR 1.2.0 (2026-12-28)
+
+* **Standard bibliometrix report** `sr_biblio_report()`: the six sections of the bibliometrix example report
+  (Aria and Cuccurullo 2022) -- descriptive analysis (1a-1e, `1_summary.txt`) and most cited references (1f),
+  co-citation of references (2a) and sources (2b), historiograph (3), keyword co-occurrences (4a) and MCA
+  conceptual structure (4b), thematic map and clusters (5), collaboration of authors, institutions and
+  countries (6a-6c) -- for the whole corpus (`"all"`), the intersection records kept by the screening
+  (`"kept"`, those linked to OpenAlex) and each block (`"blocks"`). Output in `<output_dir>/biblio/report/<corpus>/`
+  with a `log.txt` per corpus. The most cited references (`n_refs`, default 2,000) are labelled
+  "AUTHOR I, YEAR, SOURCE" from the corpus or from OpenAlex (cached with `sr_cocitation()`), which also gives
+  the sources needed for 2b; corpora below `small` documents use the small-collection thresholds.
+  Until now these figures had to come from separate scripts; `sr_biblio()` and `sr_figures()` are unchanged.
+* `sr_run()` gains the optional step `"report"` (not in the default steps: slow on large corpora).
+* The report keeps the console and the working folder clean: the historiograph legend is not printed (it is
+  saved as `3_historiograph_LCS_GCS.csv`) and plots that 'bibliometrix' draws on the current device go to a
+  null device instead of a stray `Rplots.pdf`.
+* Tested on the TLTQ project (three sources, 11,904 documents; corpora all, kept and six blocks).
 * New vignettes `vignette("sysrev-yml")` and `vignette("sysrev-yml-vi")`: how to design `sysrev.yml`, section
   by section (blocks and intersections, core boolean strings and their translation, document types, period
   per database, screening rule and overrides, merge rules, imports, bibliometric and LaTeX outputs,

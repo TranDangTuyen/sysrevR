@@ -1,4 +1,4 @@
-# sysrevR 1.2.0 (tiếng Việt)
+# sysrevR 1.3.0 (tiếng Việt)
 
 *English: [README.md](README.md).*
 

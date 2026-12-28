@@ -33,7 +33,7 @@ DOC_TYPES <- list(
 
 KNOWN_FIELDS <- c("project", "title", "language", "from_date", "to_date", "sources", "output_dir", "cache_dir",
                   "doc_types", "blocks", "intersections", "screening", "merge", "wos", "scopus", "openalex", "pubmed", "imports",
-                  "biblio", "mentions", "latex", "manuscripts", "checklist", "notes")
+                  "biblio", "mentions", "latex", "manuscripts", "checklist", "review", "notes")
 
 # Optional "mentions" section: share of the records of one block whose title, abstract or keywords match
 # each pattern (paper8 Table 1, Panel C). Returns NULL when absent.
@@ -274,6 +274,7 @@ sr_config <- function(path = "sysrev.yml", sources = NULL) {
   cfg$mentions <- parse_mentions(y$mentions, cfg$blocks)
   cfg$manuscripts <- parse_manuscripts(y$manuscripts)
   cfg$checklist <- parse_checklist(y$checklist)
+  cfg$review <- parse_review(y$review)
   cfg$imports <- parse_imports(y$imports, cfg$searches, rel)
   .sr$import_label <- lapply(cfg$imports, function(e) e$label)
   .sr$import_short <- lapply(cfg$imports, function(e) e$short)

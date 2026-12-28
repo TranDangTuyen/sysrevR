@@ -26,13 +26,15 @@ sr_run(
 \item{draw}{Draw the PRISMA diagram?}
 
 \item{steps}{Optional steps after the merge: any of `"biblio"`, `"figures"`, `"latex"`, `"audit"`,
-`"coverage"` (both need a `manuscripts:` section), `"cocitation"` and `"checklist"`.}
+`"coverage"` (both need a `manuscripts:` section), `"cocitation"`, `"checklist"` and `"report"` (the
+  standard bibliometrix report of [sr_biblio_report()] for the corpus and the kept records; not run by
+  default because it is slow on large corpora).}
 
 \item{check_doi}{Look up the manuscripts' DOIs in OpenAlex during the audit?}
 }
 \value{
 A list with `cfg`, `progress`, `merge`, `screening`, `biblio`, `prisma`, `figures`, `latex`,
-  `audit`, `coverage`, `cocitation` and `checklist` (invisible).
+  `audit`, `coverage`, `cocitation`, `checklist` and `report` (invisible).
 }
 \description{
 search -> (when every query of every source is downloaded) merge -> screen -> bibliometric description

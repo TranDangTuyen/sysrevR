@@ -1,4 +1,4 @@
-# sysrevR <img src="https://img.shields.io/badge/version-1.2.0-blue" alt="version 1.2.0"/>
+# sysrevR <img src="https://img.shields.io/badge/version-1.3.0-blue" alt="version 1.3.0"/>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/TranDangTuyen/sysrevR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/TranDangTuyen/sysrevR/actions/workflows/R-CMD-check.yaml)
@@ -69,6 +69,7 @@ sr_run("~/review/sysrev.yml")           # search -> merge -> screen -> PRISMA ->
 | PRISMA counts, diagram, checklist | `sr_prisma()`, `sr_checklist()` | `prisma/` |
 | Bibliometrics, figures, LaTeX | `sr_biblio()`, `sr_figures()`, `sr_latex()` | `biblio/`, `figures/`, `latex/` |
 | Standard bibliometrix report (1a-6c) | `sr_biblio_report()`, or `sr_run(steps = c(..., "report"))` | `biblio/report/<corpus>/` |
+| Blinded screening, full text, extraction, review flow (1.3.0) | `sr_screen_blind()`, `sr_screen_collect()`, `sr_fulltext_sheet()`, `sr_fulltext_apply()`, `sr_extract_sheet()`, `sr_extract_collect()`, `sr_snowball()`, `sr_prisma_review()` | `prisma/blind/`, `fulltext/`, `extraction/`, `review/` |
 | Manuscript checks | `sr_audit()`, `sr_coverage()`, `sr_cocitation()` | `audit/`, `coverage/`, `cocitation/` |
 | Choosing works to cite | `sr_cite_sheet()`, `sr_cite_apply()` | `coverage/<document>/cite_sheet.xlsx`, `cite_new.bib` |
 | Living review, export | `sr_update()`, `sr_export()` | `updates/`, `export/` |
@@ -105,6 +106,34 @@ documents (default 100) use the lower thresholds of the example for small collec
 `log.txt`; a step that fails is skipped with a message. Kept records that exist only in Web of Science or
 Scopus have no OpenAlex work and are not in the report (the count is printed). The report is not in the
 default `sr_run()` steps because it is slow on large corpora.
+
+## Full systematic review (new in 1.3.0)
+
+The intersection searches can be the evidence base of a full systematic review. Declare the reasons
+for exclusion, the extraction fields and the appraisal items in a `review:` section of `sysrev.yml`:
+
+```yaml
+review:
+  reasons: {E1: not about investment decisions, E4: not a quantitative study, E6: outside the time window}
+  extraction:
+    algorithm: {label: RL algorithm, options: [DQN, PPO, A2C, DDPG, SAC, other]}
+    market: Market and period
+  appraisal: {Q1: Out-of-sample test separated in time?, Q3: Transaction costs included?}
+  check_share: 0.2      # share checked by the second reviewer at full text and extraction
+  calibration: 50       # first records screened jointly before independent screening
+```
+
+```r
+s <- sr_screen(sr_merge(cfg), cfg)
+sr_screen_blind(s, cfg)          # prisma/blind/screen_R1.xlsx, screen_R2.xlsx: titles, abstracts, links; no rule, no other reviewer
+sr_screen_collect(cfg, s)        # kappa (overall and calibration) -> review_sheet.csv
+sr_screen_apply(cfg)             # agreed decisions -> overrides file
+sr_fulltext_sheet(cfg)           # fulltext/fulltext_R1.xlsx (all), fulltext_R2.xlsx (check sample)
+sr_fulltext_apply(cfg)           # counts, reasons, included_studies.csv
+sr_extract_sheet(cfg); sr_extract_collect(cfg)
+cand <- sr_snowball(cfg)         # backward and forward citations in OpenAlex
+sr_prisma_review(cfg)            # review/prisma_review.pdf
+```
 
 ## Design choices
 

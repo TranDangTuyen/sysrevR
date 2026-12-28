@@ -160,6 +160,31 @@ cc
 cc$clusters[, c("cluster", "works", "cited_in_manuscript", "central_works")]
 ```
 
+The standard bibliometrix report (Aria and Cuccurullo 2022) -- descriptive figures 1a-1f, co-citation of
+references and sources, historiograph, keyword co-occurrences and MCA, thematic map, collaboration of
+authors, institutions and countries -- is written by `sr_biblio_report()` for the whole corpus, the kept
+intersection records and, if asked, each block (`biblio/report/<corpus>/`). It needs 'bibliometrix' and
+is slow on large corpora, so it is not part of the default `sr_run()` steps.
+
+```{r report, eval = FALSE}
+r <- sr_biblio_report(cfg, corpus = c("all", "kept"))   # or sr_run(path, steps = c(..., "report"))
+r$corpora
+```
+
+**Full systematic review (1.3.0).** When the intersection searches are the evidence base of a full
+review, each reviewer screens titles and abstracts in a blinded worksheet; the decisions are gathered
+(Cohen's kappa) and applied as above; full texts, extraction and appraisal follow in worksheets declared
+in the `review:` section of `sysrev.yml`, and `sr_prisma_review()` draws the flow of the review.
+
+```{r fullreview, eval = FALSE}
+sr_screen_blind(s, cfg)                     # prisma/blind/screen_R1.xlsx, screen_R2.xlsx
+sr_screen_collect(cfg, s); sr_screen_apply(cfg)
+sr_fulltext_sheet(cfg); sr_fulltext_apply(cfg)
+sr_extract_sheet(cfg); sr_extract_collect(cfg)
+cand <- sr_snowball(cfg); sr_screen_blind(cand, cfg, name = "snowball")
+sr_prisma_review(cfg)
+```
+
 ## 9. Updating the searches
 
 Months later, `sr_update(cfg)` runs the same design again: it archives the previous downloads,
