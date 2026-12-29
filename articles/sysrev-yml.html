@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,20 +54,21 @@
       <h1>Designing sysrev.yml: the complete guide</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/v1.3.0/vignettes/sysrev-yml.Rmd" class="external-link"><code>vignettes/sysrev-yml.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/main/vignettes/sysrev-yml.Rmd" class="external-link"><code>vignettes/sysrev-yml.Rmd</code></a></small>
       <div class="d-none name"><code>sysrev-yml.Rmd</code></div>
     </div>
 
     
     
-<p><code>sysrev.yml</code> is the <strong>pre-registered search
-design</strong> of a project. Every function of sysrevR reads it: where
-to search, with which strings, over which period, for which document
-types, with which de-duplication rules, how titles are screened, and for
-which manuscript the numbers are written. The file is written and frozen
-before any result is seen, so it is the protocol of the search (PRISMA
-2020 items 5–8; Page et al., 2021). The manuscript, the PRISMA flow and
-every number come from this file plus the downloaded data.</p>
+<p><code>sysrev.yml</code> is the <strong>search design, written in
+advance,</strong> of a project. Every function of sysrevR reads it:
+where to search, with which strings, over which period, for which
+document types, with which de-duplication rules, how titles are
+screened, and for which manuscript the numbers are written. The file is
+written and frozen before any result is seen, so it is the protocol of
+the search (PRISMA 2020 items 5–8; Page et al., 2021). The manuscript,
+the PRISMA flow and every number come from this file plus the downloaded
+data.</p>
 <p>Three principles:</p>
 <ol style="list-style-type: decimal">
 <li>
@@ -142,6 +143,12 @@ research question?</td>
 <td>7</td>
 <td>Which PRISMA checklist items must the authors write themselves?</td>
 <td><code>checklist</code></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>For a full systematic review: which reasons for exclusion, which
+data to extract, which appraisal questions?</td>
+<td><code>review</code></td>
 </tr>
 </tbody>
 </table>
@@ -302,6 +309,15 @@ Intersections never change the corpus.</p>
 <td><code><a href="../reference/sr_checklist.html">sr_checklist()</a></code></td>
 </tr>
 <tr class="odd">
+<td><code>review</code></td>
+<td>no</td>
+<td>reasons E1-E7, no fields, 20% check sample</td>
+<td>
+<code><a href="../reference/sr_screen_blind.html">sr_screen_blind()</a></code>, <code><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet()</a></code>,
+<code><a href="../reference/sr_extract_sheet.html">sr_extract_sheet()</a></code>, <code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code>
+(section 11)</td>
+</tr>
+<tr class="even">
 <td><code>notes</code></td>
 <td>no</td>
 <td>—</td>
@@ -432,13 +448,13 @@ document types and period of each database:</p>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">s</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"openalex"</span>, <span class="st">"wos"</span>, <span class="st">"scopus"</span>, <span class="st">"pubmed"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">s</span>, <span class="st">":\n  "</span>, <span class="fu"><a href="../reference/sr_translate.html">sr_translate</a></span><span class="op">(</span><span class="va">q</span>, <span class="va">s</span>, <span class="va">cfg</span>, role <span class="op">=</span> <span class="st">"intersection"</span><span class="op">)</span>, <span class="st">"\n"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
 <span><span class="co">#&gt; openalex:</span></span>
-<span><span class="co">#&gt;   title_and_abstract.search:("prospect theory" OR "loss aversion") AND "reinforcement learning",type:article|preprint|book-chapter,from_publication_date:1990-01-01,to_publication_date:2026-12-28</span></span>
+<span><span class="co">#&gt;   title_and_abstract.search:("prospect theory" OR "loss aversion") AND "reinforcement learning",type:article|preprint|book-chapter,from_publication_date:1990-01-01,to_publication_date:2026-12-29</span></span>
 <span><span class="co">#&gt; wos:</span></span>
 <span><span class="co">#&gt;   TS=(("prospect theory" OR "loss aversion") AND "reinforcement learning") AND DT=("Article" OR "Proceedings Paper" OR "Book Chapter")</span></span>
 <span><span class="co">#&gt; scopus:</span></span>
 <span><span class="co">#&gt;   TITLE-ABS-KEY(("prospect theory" OR "loss aversion") AND "reinforcement learning") AND DOCTYPE(ar OR cp OR ch) AND PUBYEAR &gt; 1989</span></span>
 <span><span class="co">#&gt; pubmed:</span></span>
-<span><span class="co">#&gt;   (("prospect theory"[tiab] OR "loss aversion"[tiab]) AND "reinforcement learning"[tiab]) AND ("Journal Article"[pt] OR "Congress"[pt] OR "Preprint"[pt]) AND 1990/01/01:2026/12/28[dp]</span></span></code></pre></div>
+<span><span class="co">#&gt;   (("prospect theory"[tiab] OR "loss aversion"[tiab]) AND "reinforcement learning"[tiab]) AND ("Journal Article"[pt] OR "Congress"[pt] OR "Preprint"[pt]) AND 1990/01/01:2026/12/29[dp]</span></span></code></pre></div>
 <p><code><a href="../reference/sr_config.html">sr_config()</a></code> stops with a plain message when a string is
 empty, has unbalanced parentheses or an odd number of double quotes,
 contains a comma while OpenAlex is a source (OpenAlex separates filters
@@ -732,7 +748,181 @@ manuscript of <code><a href="../reference/sr_cite_sheet.html">sr_cite_sheet()</a
 given there replaces what sysrevR would write.</p>
 </div>
 <div class="section level2">
-<h2 id="common-yaml-mistakes">11. Common YAML mistakes<a class="anchor" aria-label="anchor" href="#common-yaml-mistakes"></a>
+<h2 id="full-systematic-review-review">11. Full systematic review (<code>review</code>)<a class="anchor" aria-label="anchor" href="#full-systematic-review-review"></a>
+</h2>
+<p>The <code>review:</code> section is read only by the stages of a full
+systematic review (vignette <code>sysrevR</code>, section 10). It is
+optional: without it the reasons for exclusion are E1-E7, no extraction
+field or appraisal item is defined, and the second reviewer checks 20%
+of the full texts and extractions.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">review</span><span class="kw">:</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="at">  </span><span class="fu">reasons</span><span class="kw">:</span><span class="co">                          # codes for exclusion (title/abstract and full text)</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="at">    </span><span class="fu">E1</span><span class="kw">:</span><span class="at"> not about financial or investment decisions</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="at">    </span><span class="fu">E2</span><span class="kw">:</span><span class="at"> no financial asset</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="at">    </span><span class="fu">E3</span><span class="kw">:</span><span class="at"> component of the review question not used in the model</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="at">    </span><span class="fu">E4</span><span class="kw">:</span><span class="at"> not a quantitative study</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="at">    </span><span class="fu">E5</span><span class="kw">:</span><span class="at"> ineligible publication type (abstract only / thesis / duplicate version)</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="at">    </span><span class="fu">E6</span><span class="kw">:</span><span class="at"> outside the time window</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="at">    </span><span class="fu">E7</span><span class="kw">:</span><span class="at"> language not readable</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="at">  </span><span class="fu">extraction</span><span class="kw">:</span><span class="co">                       # one column per field in the extraction worksheet</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="at">    </span><span class="fu">algorithm</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">label</span><span class="kw">:</span><span class="at"> RL algorithm</span><span class="kw">,</span><span class="at"> </span><span class="fu">options</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">DQN</span><span class="kw">,</span><span class="at"> PPO</span><span class="kw">,</span><span class="at"> A2C</span><span class="kw">,</span><span class="at"> DDPG</span><span class="kw">,</span><span class="at"> SAC</span><span class="kw">,</span><span class="at"> other</span><span class="kw">,</span><span class="at"> none</span><span class="kw">]}</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="at">    </span><span class="fu">cpt_place</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">label</span><span class="kw">:</span><span class="at"> Where CPT enters</span><span class="kw">,</span><span class="at"> </span><span class="fu">options</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">reward</span><span class="kw">,</span><span class="at"> constraint</span><span class="kw">,</span><span class="at"> objective</span><span class="kw">,</span><span class="at"> none</span><span class="kw">]}</span></span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a><span class="at">    </span><span class="fu">market</span><span class="kw">:</span><span class="at"> Market and data period</span><span class="co">  # free text: label only</span></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="at">  </span><span class="fu">appraisal</span><span class="kw">:</span><span class="co">                        # answered yes / no / unclear</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="at">    </span><span class="fu">Q1</span><span class="kw">:</span><span class="at"> Out-of-sample test separated in time?</span></span>
+<span id="cb11-16"><a href="#cb11-16" tabindex="-1"></a><span class="at">    </span><span class="fu">Q2</span><span class="kw">:</span><span class="at"> Transaction costs included?</span></span>
+<span id="cb11-17"><a href="#cb11-17" tabindex="-1"></a><span class="at">    </span><span class="fu">Q3</span><span class="kw">:</span><span class="at"> Simple benchmark (1/N or buy-and-hold)?</span></span>
+<span id="cb11-18"><a href="#cb11-18" tabindex="-1"></a><span class="at">  </span><span class="fu">check_share</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.2</span><span class="co">                  # share checked by the second reviewer (full text, extraction)</span></span>
+<span id="cb11-19"><a href="#cb11-19" tabindex="-1"></a><span class="at">  </span><span class="fu">calibration</span><span class="kw">:</span><span class="at"> </span><span class="dv">50</span><span class="co">                   # first records screened jointly before independent screening</span></span>
+<span id="cb11-20"><a href="#cb11-20" tabindex="-1"></a><span class="at">  </span><span class="fu">seed</span><span class="kw">:</span><span class="at"> </span><span class="dv">2026</span><span class="co">                        # order of the blinded worksheets and check samples</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="25%">
+<col width="25%">
+<col width="25%">
+<col width="25%">
+</colgroup>
+<thead><tr class="header">
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+<th>Used by</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>reasons</code></td>
+<td>E1-E7 above</td>
+<td>code: label; the codes are the drop-down list of the
+<code>reason</code> columns; the labels appear in the PRISMA
+diagram</td>
+<td>
+<code><a href="../reference/sr_screen_blind.html">sr_screen_blind()</a></code>, <code><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet()</a></code>,
+<code><a href="../reference/sr_fulltext_apply.html">sr_fulltext_apply()</a></code>, <code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td><code>extraction</code></td>
+<td>none</td>
+<td>field: label, or field: {label, options}; options become a drop-down
+list</td>
+<td>
+<code><a href="../reference/sr_extract_sheet.html">sr_extract_sheet()</a></code>,
+<code><a href="../reference/sr_extract_collect.html">sr_extract_collect()</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>appraisal</code></td>
+<td>none</td>
+<td>item: question; answers yes / no / unclear</td>
+<td>
+<code><a href="../reference/sr_extract_sheet.html">sr_extract_sheet()</a></code>,
+<code><a href="../reference/sr_extract_collect.html">sr_extract_collect()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td><code>check_share</code></td>
+<td>0.2</td>
+<td>share (0-1) of records assessed again by the second reviewer; the
+sample is drawn once and kept</td>
+<td>
+<code><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet()</a></code>,
+<code><a href="../reference/sr_extract_sheet.html">sr_extract_sheet()</a></code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>calibration</code></td>
+<td>50</td>
+<td>number of records, at the top of the blinded worksheets, marked for
+joint calibration; kappa is reported on them separately</td>
+<td>
+<code><a href="../reference/sr_screen_blind.html">sr_screen_blind()</a></code>,
+<code><a href="../reference/sr_screen_collect.html">sr_screen_collect()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td><code>seed</code></td>
+<td>2026</td>
+<td>seed of the random order and of the check samples</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>Rules:</p>
+<ul>
+<li>Field and item names follow the search-name rule (letters, digits,
+<code>_</code>; first character a letter) and must be unique across
+<code>extraction</code> and <code>appraisal</code>; they become column
+names.</li>
+<li>Quote options that YAML would read as logical values:
+<code>options: ["no", reward, constraint]</code>.</li>
+<li>Codes in <code>reasons</code> can be renamed or added
+(<code>E8: retracted</code>), but should not change after screening has
+started: the worksheets store the codes, not the labels.</li>
+<li>Choose the reasons from the eligibility criteria of the protocol
+(PRISMA 2020 item 5), so that every exclusion at full text maps to one
+criterion (item 16b).</li>
+<li>The check sample is drawn once and kept in
+<code>*_check_sample.csv</code>; records added later (for example from
+citation searching) are sampled at the current <code>check_share</code>,
+and records already drawn are not drawn again.</li>
+</ul>
+<p>Where the files go:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Stage</th>
+<th>Folder (under <code>output_dir</code>)</th>
+<th>Files</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Blinded screening</td>
+<td><code>prisma/blind/</code></td>
+<td>
+<code>screen_R1.xlsx</code>, <code>screen_R2.xlsx</code>,
+<code>screen_collected.csv</code>; <code>review_sheet.csv</code> in
+<code>prisma/</code>
+</td>
+</tr>
+<tr class="even">
+<td>Full text</td>
+<td><code>fulltext/</code></td>
+<td>
+<code>fulltext_R1.xlsx</code>, <code>fulltext_R2.xlsx</code>,
+<code>fulltext_check_sample.csv</code>,
+<code>fulltext_disagreements.csv</code>,
+<code>fulltext_counts.csv</code>, <code>fulltext_excluded.csv</code>,
+<code>included_studies.csv</code>
+</td>
+</tr>
+<tr class="odd">
+<td>Extraction</td>
+<td><code>extraction/</code></td>
+<td>
+<code>codebook.csv</code>, <code>extraction_R1.xlsx</code>,
+<code>extraction_R2.xlsx</code>, <code>extraction.csv</code>,
+<code>discrepancies.csv</code>
+</td>
+</tr>
+<tr class="even">
+<td>Flow of the review</td>
+<td><code>review/</code></td>
+<td>
+<code>prisma_review_counts.csv</code>,
+<code>PRISMA2020_review_data.csv</code>,
+<code>prisma_review.html</code>, <code>.pdf</code>, <code>.png</code>,
+<code>.svg</code>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="common-yaml-mistakes">12. Common YAML mistakes<a class="anchor" aria-label="anchor" href="#common-yaml-mistakes"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -794,13 +984,30 @@ given there replaces what sysrevR would write.</p>
 <td>file mapped to a name that is not a search</td>
 <td>use a block or intersection name</td>
 </tr>
+<tr class="odd">
+<td><code>review$reasons must map codes to labels</code></td>
+<td>reasons written as a list (<code>- not about finance</code>)</td>
+<td><code>E1: not about finance</code></td>
+</tr>
+<tr class="even">
+<td><code>Invalid field name(s) in review</code></td>
+<td>field name with <code>-</code>, space or a leading digit</td>
+<td>
+<code>cpt_place</code>, <code>Q1</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>review$check_share must be between 0 and 1</code></td>
+<td><code>check_share: 20</code></td>
+<td><code>check_share: 0.2</code></td>
+</tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="check-pilot-and-freeze">12. Check, pilot and freeze<a class="anchor" aria-label="anchor" href="#check-pilot-and-freeze"></a>
+<h2 id="check-pilot-and-freeze">13. Check, pilot and freeze<a class="anchor" aria-label="anchor" href="#check-pilot-and-freeze"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_config.html">sr_config</a></span><span class="op">(</span><span class="st">"sysrev.yml"</span><span class="op">)</span>                       <span class="co"># 1. read and validate</span></span>
 <span><span class="va">cfg</span>; <span class="va">cfg</span><span class="op">$</span><span class="va">searches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"qid"</span>, <span class="st">"role"</span>, <span class="st">"query"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/sr_translate.html">sr_translate</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">$</span><span class="va">searches</span><span class="op">$</span><span class="va">query</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="st">"scopus"</span>, <span class="va">cfg</span><span class="op">)</span>   <span class="co"># 2. strings as sent</span></span>
@@ -811,7 +1018,7 @@ given there replaces what sysrevR would write.</p>
 many off-topic records, widen those that miss classics the authors know
 must be there. Then: (1) set <code>to_date</code> if the period is to be
 fixed; (2) commit <code>sysrev.yml</code> with its date — the evidence
-of pre-registration; (3) run every database with
+that the design came before the results; (3) run every database with
 <code>sr_run("sysrev.yml")</code>. WoS and Scopus have daily or weekly
 quotas: the run stops cleanly and continues where it stopped the next
 day. Later, update with <code>sr_update(cfg)</code> and the
@@ -819,7 +1026,7 @@ day. Later, update with <code>sr_update(cfg)</code> and the
 comparison.</p>
 </div>
 <div class="section level2">
-<h2 id="reporting-in-the-methods">13. Reporting in the methods<a class="anchor" aria-label="anchor" href="#reporting-in-the-methods"></a>
+<h2 id="reporting-in-the-methods">14. Reporting in the methods<a class="anchor" aria-label="anchor" href="#reporting-in-the-methods"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -856,6 +1063,38 @@ comparison.</p>
 reviewers, kappa</td>
 </tr>
 <tr class="odd">
+<td>9 Data collection process</td>
+<td>
+<code>review$check_share</code>: one reviewer extracts, a second
+checks a sample; <code>extraction/discrepancies.csv</code>
+</td>
+</tr>
+<tr class="even">
+<td>10a-b Data items</td>
+<td>
+<code>review$extraction</code>:
+<code>extraction/codebook.csv</code>
+</td>
+</tr>
+<tr class="odd">
+<td>11 Study risk of bias assessment</td>
+<td>
+<code>review$appraisal</code> (answers yes / no / unclear)</td>
+</tr>
+<tr class="even">
+<td>16a Study selection</td>
+<td>
+<code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code>:
+<code>review/prisma_review_counts.csv</code> and diagram</td>
+</tr>
+<tr class="odd">
+<td>16b Excluded studies</td>
+<td>
+<code>review$reasons</code>:
+<code>fulltext/fulltext_excluded.csv</code>
+</td>
+</tr>
+<tr class="even">
 <td>24a Registration</td>
 <td>
 <code>checklist</code>; the commit holding <code>sysrev.yml</code>

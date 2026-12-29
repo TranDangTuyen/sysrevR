@@ -108,5 +108,4 @@
 
 - [`sysrevR`](https://trandangtuyen.github.io/sysrevR/reference/sysrevR-package.md)
   [`sysrevR-package`](https://trandangtuyen.github.io/sysrevR/reference/sysrevR-package.md)
-  : sysrevR: multi-database literature searches, de-duplication and
-  PRISMA 2020 flows
+  : sysrevR: multi-database systematic reviews and bibliometric maps

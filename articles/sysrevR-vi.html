@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,29 +54,78 @@
       <h1>Từ chuỗi tìm kiếm đến báo cáo PRISMA 2020 với sysrevR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/v1.3.0/vignettes/sysrevR-vi.Rmd" class="external-link"><code>vignettes/sysrevR-vi.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/main/vignettes/sysrevR-vi.Rmd" class="external-link"><code>vignettes/sysrevR-vi.Rmd</code></a></small>
       <div class="d-none name"><code>sysrevR-vi.Rmd</code></div>
     </div>
 
     
     
 <p>sysrevR chạy <strong>một thiết kế tìm kiếm ghi trước</strong> trên
-OpenAlex, Web of Science và Scopus; gộp và bỏ trùng bản ghi theo quy tắc
-công bố trước; sàng lọc tiêu đề; và xuất mọi con số của sơ đồ PRISMA
-2020 nhiều cơ sở dữ liệu (Page và cộng sự, 2021). Hướng dẫn này dùng một
-dự án mẫu có sẵn dữ liệu đã tải, nên mọi bước chạy được khi không có
-mạng và không cần khoá API. Các bản ghi trong dự án mẫu là dữ liệu bịa
-để minh hoạ.</p>
+OpenAlex, Web of Science, Scopus và PubMed (và đọc tệp xuất từ các cơ sở
+dữ liệu không có API); gộp và bỏ trùng bản ghi theo quy tắc công bố
+trước; sàng lọc tiêu đề; xuất mọi con số của sơ đồ PRISMA 2020 nhiều cơ
+sở dữ liệu (Page và cộng sự, 2021); mô tả lĩnh vực bằng bibliometrix
+(Aria và Cuccurullo, 2017); kiểm tra bản thảo với danh mục tài liệu; và,
+với một tổng quan hệ thống đầy đủ, tổ chức sàng lọc mù tiêu đề/tóm tắt,
+đánh giá toàn văn, trích xuất dữ liệu và đánh giá chất lượng, rồi vẽ
+luồng PRISMA 2020 của tổng quan.</p>
+<p>Hướng dẫn này dùng một dự án mẫu có sẵn dữ liệu đã tải, nên mọi bước
+chạy được khi không có mạng và không cần khoá API. Các bản ghi trong dự
+án mẫu là dữ liệu bịa để minh hoạ. Hướng dẫn đi kèm
+<code><a href="../articles/sysrev-yml-vi.html">vignette("sysrev-yml-vi", package = "sysrevR")</a></code> giải thích
+từng trường của tệp cấu hình.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Mục đích</th>
+<th>Mục</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Bản đồ trắc lượng để định vị một bài báo (tìm kiếm, gộp, quy tắc
+tiêu đề, số PRISMA)</td>
+<td>1–4, 9</td>
+</tr>
+<tr class="even">
+<td>Kiểm tra bản thảo</td>
+<td>5–8</td>
+</tr>
+<tr class="odd">
+<td>Tổng quan hệ thống đầy đủ (hai người đọc, toàn văn, trích xuất,
+luồng tổng quan)</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>Cập nhật tìm kiếm, cơ sở dữ liệu khác, một lệnh</td>
+<td>11–13</td>
+</tr>
+</tbody>
+</table>
+<div class="section level2">
+<h2 id="cài-đặt-và-trích-dẫn">0. Cài đặt và trích dẫn<a class="anchor" aria-label="anchor" href="#c%C3%A0i-%C4%91%E1%BA%B7t-v%C3%A0-tr%C3%ADch-d%E1%BA%ABn"></a>
+</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"TranDangTuyen/sysrevR"</span>, build_vignettes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"sysrevR"</span><span class="op">)</span>       <span class="co"># 1.3.1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"sysrevR"</span><span class="op">)</span></span></code></pre></div>
+<p>Gói tuỳ chọn: ‘bibliometrix’ (mục 9), ‘ggplot2’ (hình), ‘PRISMA2020’
+và ‘rsvg’ (sơ đồ), ‘openxlsx’ (phiếu có danh sách chọn), ‘xml2’ (bản
+thảo Word), ‘keyring’ (khoá API).</p>
 <p>Muốn xem thông báo của gói bằng tiếng Việt, đặt
 <code>language: vi</code> trong <code>sysrev.yml</code> hoặc
 <code>options(sysrevR.lang = "vi")</code>.</p>
+</div>
 <div class="section level2">
 <h2 id="dự-án">1. Dự án<a class="anchor" aria-label="anchor" href="#d%E1%BB%B1-%C3%A1n"></a>
 </h2>
 <p>Một dự án là một thư mục có tệp <code>sysrev.yml</code>.
 <code><a href="../reference/sr_init.html">sr_init()</a></code> tạo tệp mẫu có chú thích;
 <code><a href="../reference/sr_example.html">sr_example()</a></code> chép dự án mẫu vào một thư mục tạm.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/TranDangTuyen/sysrevR" class="external-link">sysrevR</a></span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_example.html">sr_example</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_config.html">sr_config</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
@@ -86,7 +135,7 @@ mạng và không cần khoá API. Các bản ghi trong dự án mẫu là dữ 
 <span><span class="co">#&gt;   period:    1990-01-01 - 2026-12-20</span></span>
 <span><span class="co">#&gt;   blocks:    3 (3 queries)</span></span>
 <span><span class="co">#&gt;   intersect: 2</span></span>
-<span><span class="co">#&gt;   output:    /tmp/Rtmpt67iN8/sysrevR_example_1f5a2ed47429/sysrev_output/openalex_wos_scopus</span></span>
+<span><span class="co">#&gt;   output:    /tmp/RtmpS86IFi/sysrevR_example_201338f75942/sysrev_output/openalex_wos_scopus</span></span>
 <span><span class="va">cfg</span><span class="op">$</span><span class="va">searches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"qid"</span>, <span class="st">"role"</span>, <span class="st">"query"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;           qid         role                                              query</span></span>
 <span><span class="co">#&gt; 1    B1_cpt_1        block                    "prospect theory" AND portfolio</span></span>
@@ -96,7 +145,7 @@ mạng và không cần khoá API. Các bản ghi trong dự án mẫu là dữ 
 <span><span class="co">#&gt; 5 X_sent_rl_1 intersection sentiment AND "reinforcement learning" AND trading</span></span></code></pre></div>
 <p>Chuỗi boolean lõi giống nhau ở mọi cơ sở dữ liệu; gói tự thêm cú pháp
 trường và bộ lọc:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">cfg</span><span class="op">$</span><span class="va">searches</span><span class="op">$</span><span class="va">query</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/sr_translate.html">sr_translate</a></span><span class="op">(</span><span class="va">q</span>, <span class="st">"wos"</span>, <span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "TS=(\"prospect theory\" AND portfolio) AND DT=(\"Article\" OR \"Proceedings Paper\")"</span></span>
@@ -109,7 +158,7 @@ hết hạn mức. Ở đây dữ liệu đã có sẵn trong bộ nhớ đệm.
 <div class="section level2">
 <h2 id="gộp-và-bỏ-trùng">2. Gộp và bỏ trùng<a class="anchor" aria-label="anchor" href="#g%E1%BB%99p-v%C3%A0-b%E1%BB%8F-tr%C3%B9ng"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_merge.html">sr_merge</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="va">m</span></span>
 <span><span class="co">#&gt; sysrevR merge (OpenAlex + Web of Science Core Collection + Scopus)</span></span>
@@ -134,7 +183,7 @@ truy xuất được”.</p>
 <p>Các chuỗi giao đo mức gặp nhau của các nhánh tài liệu. Kết quả của
 chúng được sàng lọc bằng quy tắc tiêu đề khai báo trước cộng quyết định
 đọc tay:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen.html">sr_screen</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="va">s</span><span class="op">$</span><span class="va">sheet</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"dbs"</span>, <span class="st">"decision"</span>, <span class="st">"reason"</span>, <span class="st">"rule_only_outside_openalex"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                                                                title             dbs decision</span></span>
@@ -157,7 +206,7 @@ chúng được sàng lọc bằng quy tắc tiêu đề khai báo trước cộ
 loại, vẫn cần người đọc (PRISMA 2020 mục 8).
 <code><a href="../reference/sr_screen_sheet.html">sr_screen_sheet()</a></code> tạo phiếu đọc, mỗi người đọc một cột
 quyết định; ghi lại phiếu không xoá quyết định đã điền.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_sheet.html">sr_screen_sheet</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="va">w</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"rule_decision"</span>, <span class="st">"conflict"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                                                               title rule_decision conflict</span></span>
@@ -167,7 +216,7 @@ quyết định; ghi lại phiếu không xoá quyết định đã điền.</p>
 <p>Hai người đọc mở <code>review_sheet.csv</code> bằng Excel và điền 1
 (giữ) hoặc 0 (loại). Ở đây ta giả lập hai người đọc bất đồng ở một tiêu
 đề:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span><span class="op">$</span><span class="va">decision_R1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0"</span>, <span class="st">"0"</span>, <span class="st">"1"</span><span class="op">)</span></span>
 <span><span class="va">w</span><span class="op">$</span><span class="va">decision_R2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"0"</span>, <span class="st">"1"</span><span class="op">)</span></span>
 <span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">w</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">w</span>, <span class="st">"file"</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -176,7 +225,7 @@ quyết định; ghi lại phiếu không xoá quyết định đã điền.</p>
 <span><span class="co">#&gt;   1 disagreements: fill `final` in the worksheet</span></span></code></pre></div>
 <p>Quyết định đã thống nhất được ghi vào tệp quyết định tay; trường hợp
 bất đồng chờ cột <code>final</code>:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_apply.html">sr_screen_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">unresolved</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"decision_R1"</span>, <span class="st">"decision_R2"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                                                               title decision_R1 decision_R2</span></span>
@@ -190,7 +239,7 @@ bất đồng chờ cột <code>final</code>:</p>
 <div class="section level2">
 <h2 id="số-liệu-và-bảng-kiểm-prisma-2020">4. Số liệu và bảng kiểm PRISMA 2020<a class="anchor" aria-label="anchor" href="#s%E1%BB%91-li%E1%BB%87u-v%C3%A0-b%E1%BA%A3ng-ki%E1%BB%83m-prisma-2020"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_prisma.html">sr_prisma</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">cfg</span>, <span class="va">s</span>, draw <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">pc</span><span class="op">[</span><span class="va">pc</span><span class="op">$</span><span class="va">key</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hits_blocks"</span>, <span class="st">"dup_within"</span>, <span class="st">"dup_across"</span>, <span class="st">"union"</span>, <span class="st">"not_retrieved"</span>, <span class="st">"corpus"</span>,</span>
 <span>                 <span class="st">"screened_x"</span>, <span class="st">"included_x"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"key"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
@@ -208,7 +257,7 @@ bất đồng chờ cột <code>final</code>:</p>
 liệu, đánh dấu các mục không áp dụng cho bản đồ trắc lượng, phần còn lại
 để tác giả điền (hoặc ghi sẵn trong mục <code>checklist:</code> của
 <code>sysrev.yml</code>):</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ck</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_checklist.html">sr_checklist</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">pc</span>, <span class="va">m</span><span class="op">)</span></span>
 <span><span class="va">ck</span><span class="op">[</span><span class="va">ck</span><span class="op">$</span><span class="va">item</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6"</span>, <span class="st">"13b"</span>, <span class="st">"16a"</span>, <span class="st">"24a"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"item"</span>, <span class="st">"topic"</span>, <span class="st">"text"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    item                                topic</span></span>
@@ -233,7 +282,7 @@ liệu, đánh dấu các mục không áp dụng cho bản đồ trắc lượn
 tệp <code>.tex</code> và <code>.bib</code>. <code><a href="../reference/sr_audit.html">sr_audit()</a></code> chạy
 mười ba phép kiểm tra A1–A13; với <code>check_doi = TRUE</code> gói còn
 đối chiếu từng DOI với OpenAlex.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_audit.html">sr_audit</a></span><span class="op">(</span><span class="va">cfg</span>, check_doi <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">a</span></span>
 <span><span class="co">#&gt; Citation audit example_paper: 16 citation commands, 11 cited works</span></span>
@@ -263,7 +312,7 @@ mềm; trích dẫn gõ tay như “(Smith, 2016)” hay “Brook and Ek (2006)�
 ghép với danh mục tài liệu tham khảo theo tác giả đầu và năm. Danh mục
 là trường bibliography của phần mềm quản lý, hoặc các đoạn sau tiêu đề
 “References” / “Tài liệu tham khảo”.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">aw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_audit.html">sr_audit</a></span><span class="op">(</span><span class="va">cfg</span>, check_doi <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[[</span><span class="st">"example_word"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">aw</span></span>
 <span><span class="co">#&gt; Citation audit example_word: 9 citation commands, 7 cited works</span></span>
@@ -288,7 +337,7 @@ là trường bibliography của phần mềm quản lý, hoặc các đoạn sa
 <p>Các công trình được corpus trích nhiều nhất, và được chính corpus
 trích nhiều nhất, đã có trong danh mục tài liệu tham khảo của bài
 chưa?</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_coverage.html">sr_coverage</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">a</span>, <span class="va">m</span>, screening <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
 <span><span class="va">cv</span></span>
 <span><span class="co">#&gt; Coverage of the field by example_paper (10 cited works)</span></span>
@@ -322,7 +371,7 @@ lỗi.</p>
 Các cụm của những tài liệu được trích nhiều nhất cho thấy các nhánh của
 lĩnh vực; kèm kết quả kiểm tra trích dẫn, mỗi cụm cho biết bài đã trích
 bao nhiêu tài liệu của cụm đó.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_cocitation.html">sr_cocitation</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">m</span>, audit <span class="op">=</span> <span class="va">a</span>, min_cocit <span class="op">=</span> <span class="fl">1</span>, lookup <span class="op">=</span> <span class="cn">FALSE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">cc</span></span>
 <span><span class="co">#&gt; Co-citation network: 5 works, 4 edges (&gt;= 1 co-citations), 2 clusters (louvain)</span></span>
@@ -333,47 +382,215 @@ bao nhiêu tài liệu của cụm đó.</p>
 <span><span class="co">#&gt;                                                                                                       central_works</span></span>
 <span><span class="co">#&gt; 1 Prospect theory and portfolio (2005) | Deep reinforcement learning for (2017) | Loss aversion in portfolio (2012)</span></span>
 <span><span class="co">#&gt; 2                                      Investor sentiment and stock (2006) | Retail sentiment, attention and (2016)</span></span></code></pre></div>
-<p>Báo cáo mẫu bibliometrix (Aria và Cuccurullo 2022) – hình mô tả
-1a–1f, đồng trích dẫn tài liệu và tạp chí, historiograph, đồng xuất hiện
-từ khoá và MCA, bản đồ chủ đề, hợp tác tác giả, cơ sở và quốc gia – do
-<code><a href="../reference/sr_biblio_report.html">sr_biblio_report()</a></code> ghi cho toàn corpus, các bản ghi giao đã
-giữ và (nếu yêu cầu) từng khối, ở
-<code>biblio/report/&lt;corpus&gt;/</code>. Hàm cần gói ‘bibliometrix’
-và chạy chậm với corpus lớn nên không nằm trong các bước mặc định của
-<code><a href="../reference/sr_run.html">sr_run()</a></code>.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_biblio_report.html">sr_biblio_report</a></span><span class="op">(</span><span class="va">cfg</span>, corpus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"kept"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># hoặc sr_run(path, steps = c(..., "report"))</span></span>
-<span><span class="va">r</span><span class="op">$</span><span class="va">corpora</span></span></code></pre></div>
-<p><strong>Tổng quan hệ thống đầy đủ (1.3.0).</strong> Khi các truy vấn
-giao là tập bằng chứng của một tổng quan hệ thống, mỗi người đọc sàng
-lọc tiêu đề và tóm tắt trên phiếu mù riêng; quyết định được gộp (kappa
-Cohen) và áp dụng như trên; tiếp theo là đánh giá toàn văn, trích xuất
-và đánh giá chất lượng trên các phiếu khai báo ở mục
-<code>review:</code> của <code>sysrev.yml</code>, và
-<code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code> vẽ luồng PRISMA của tổng quan.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">cfg</span><span class="op">)</span>                     <span class="co"># prisma/blind/screen_R1.xlsx, screen_R2.xlsx</span></span>
-<span><span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">s</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_screen_apply.html">sr_screen_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_fulltext_apply.html">sr_fulltext_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sr_extract_sheet.html">sr_extract_sheet</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_extract_collect.html">sr_extract_collect</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
-<span><span class="va">cand</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_snowball.html">sr_snowball</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">cand</span>, <span class="va">cfg</span>, name <span class="op">=</span> <span class="st">"snowball"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sr_prisma_review.html">sr_prisma_review</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="cập-nhật-tìm-kiếm">9. Cập nhật tìm kiếm<a class="anchor" aria-label="anchor" href="#c%E1%BA%ADp-nh%E1%BA%ADt-t%C3%ACm-ki%E1%BA%BFm"></a>
+<h2 id="mô-tả-trắc-lượng-và-báo-cáo-mẫu-bibliometrix">9. Mô tả trắc lượng và báo cáo mẫu bibliometrix<a class="anchor" aria-label="anchor" href="#m%C3%B4-t%E1%BA%A3-tr%E1%BA%AFc-l%C6%B0%E1%BB%A3ng-v%C3%A0-b%C3%A1o-c%C3%A1o-m%E1%BA%ABu-bibliometrix"></a>
+</h2>
+<p><code><a href="../reference/sr_biblio.html">sr_biblio()</a></code> chuyển corpus sang dạng dữ liệu của
+‘bibliometrix’ và ghi hồ sơ từng khối, trích dẫn chéo giữa các khối, các
+truy vấn giao và tỷ lệ nhắc chủ đề khai ở <code>mentions:</code>;
+<code><a href="../reference/sr_figures.html">sr_figures()</a></code> vẽ hình F01–F11 và <code><a href="../reference/sr_latex.html">sr_latex()</a></code> ghi
+macro và bảng LaTeX (Bảng 1 của bài báo). Báo cáo mẫu bibliometrix –
+hình mô tả 1a–1f, đồng trích dẫn tài liệu và tạp chí, historiograph,
+đồng xuất hiện từ khoá và MCA, bản đồ chủ đề, hợp tác tác giả, cơ sở và
+quốc gia (sáu mục, hình 1a–6c) – do <code><a href="../reference/sr_biblio_report.html">sr_biblio_report()</a></code> ghi
+cho toàn corpus (<code>"all"</code>), các bản ghi giao được giữ sau sàng
+lọc (<code>"kept"</code>) và, nếu yêu cầu, từng khối
+(<code>"blocks"</code>), ở <code>biblio/report/&lt;corpus&gt;/</code>.
+Các bước này cần ‘bibliometrix’ và ‘ggplot2’, chạy chậm với corpus lớn;
+báo cáo mẫu không nằm trong các bước mặc định của
+<code><a href="../reference/sr_run.html">sr_run()</a></code>.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_biblio.html">sr_biblio</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">cfg</span>, screening <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_figures.html">sr_figures</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">m</span>, <span class="va">b</span>, screening <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_latex.html">sr_latex</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">m</span>, <span class="va">pc</span>, <span class="va">b</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_biblio_report.html">sr_biblio_report</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">b</span>, screening <span class="op">=</span> <span class="va">s</span>, corpus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"kept"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">corpora</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="tổng-quan-hệ-thống-đầy-đủ">10. Tổng quan hệ thống đầy đủ<a class="anchor" aria-label="anchor" href="#t%E1%BB%95ng-quan-h%E1%BB%87-th%E1%BB%91ng-%C4%91%E1%BA%A7y-%C4%91%E1%BB%A7"></a>
+</h2>
+<p>Khi các truy vấn giao là tập bằng chứng của một tổng quan đầy đủ, các
+bản ghi được giữ đi qua các bước ứng với PRISMA 2020 mục 8–11 và 16: hai
+người đọc sàng lọc độc lập tiêu đề và tóm tắt, đánh giá toàn văn (người
+thứ hai kiểm một mẫu), trích xuất dữ liệu và đánh giá chất lượng nghiên
+cứu, rồi báo cáo luồng của tổng quan. Lý do loại, trường trích xuất và
+câu hỏi đánh giá khai ở mục <code>review:</code> của
+<code>sysrev.yml</code> (<code><a href="../articles/sysrev-yml-vi.html">vignette("sysrev-yml-vi")</a></code>, mục
+11). Mỗi phiếu là một bảng tính (<code>.xlsx</code> có danh sách chọn
+khi đã cài ‘openxlsx’; ở đây dùng <code>.csv</code>); ghi lại phiếu
+không xoá những gì đã nhập.</p>
+<p>Bắt đầu từ một bản sao mới của dự án mẫu:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cfg2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_config.html">sr_config</a></span><span class="op">(</span><span class="fu"><a href="../reference/sr_example.html">sr_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_merge.html">sr_merge</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen.html">sr_screen</a></span><span class="op">(</span><span class="va">m2</span>, <span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s2</span><span class="op">$</span><span class="va">sheet</span><span class="op">)</span>                         <span class="co"># số bản ghi giao cần sàng lọc</span></span>
+<span><span class="co">#&gt; [1] 7</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="sàng-lọc-mù-tiêu-đề-và-tóm-tắt">10.1 Sàng lọc mù tiêu đề và tóm tắt<a class="anchor" aria-label="anchor" href="#s%C3%A0ng-l%E1%BB%8Dc-m%C3%B9-ti%C3%AAu-%C4%91%E1%BB%81-v%C3%A0-t%C3%B3m-t%E1%BA%AFt"></a>
+</h3>
+<p><code><a href="../reference/sr_screen_blind.html">sr_screen_blind()</a></code> ghi mỗi người đọc một phiếu, cùng một
+thứ tự ngẫu nhiên, có tiêu đề, tóm tắt và liên kết lấy từ OpenAlex.
+Phiếu không bao giờ hiện quy tắc tiêu đề, gợi ý hay quyết định của người
+kia; <code>calibration</code> bản ghi đầu được đánh dấu để hai người
+hiệu chuẩn chung. Ở đây bỏ tóm tắt để chạy không cần mạng.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">s2</span>, <span class="va">cfg2</span>, abstracts <span class="op">=</span> <span class="cn">FALSE</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "screen_R1.csv" "screen_R2.csv"</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  [1] "seq"         "id"          "calibration" "year"        "type"        "source"     </span></span>
+<span><span class="co">#&gt;  [7] "title"       "abstract"    "doi_url"     "oa_url"      "decision"    "reason"     </span></span>
+<span><span class="co">#&gt; [13] "note"</span></span></code></pre></div>
+<p>Mỗi người đọc ghi 1 (giữ) hoặc 0 (loại) ở cột <code>decision</code>,
+và mã lý do (mặc định E1–E7) khi loại. Giả lập hai người đọc khác nhau ở
+một bản ghi:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R2"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="va">a</span><span class="op">$</span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="st">"1"</span></span>
+<span><span class="va">b</span><span class="op">$</span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="st">"1"</span>; <span class="va">b</span><span class="op">$</span><span class="va">decision</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"0"</span>; <span class="va">b</span><span class="op">$</span><span class="va">reason</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"E1"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">b</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R2"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg2</span>, <span class="va">s2</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">agreement</span></span>
+<span><span class="co">#&gt; Agreement R1 vs R2: 7 records decided by both, 6 agree (85.7%), Cohen's kappa = 0.00</span></span>
+<span><span class="co">#&gt;   1 disagreements: fill `final` in the worksheet</span></span></code></pre></div>
+<p><code><a href="../reference/sr_screen_collect.html">sr_screen_collect()</a></code> báo kappa Cohen (toàn bộ và trên các
+dòng hiệu chuẩn), ghi <code>screen_collected.csv</code> có cột
+<code>final</code> cho các bất đồng và chép quyết định sang
+<code>review_sheet.csv</code>. Sau khi hai người thống nhất,
+<code><a href="../reference/sr_screen_apply.html">sr_screen_apply()</a></code> chuyển quyết định vào tệp ghi đè như ở
+mục 3:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">file</span>, colClasses <span class="op">=</span> <span class="st">"character"</span>, fileEncoding <span class="op">=</span> <span class="st">"UTF-8-BOM"</span><span class="op">)</span></span>
+<span><span class="va">cl</span><span class="op">$</span><span class="va">final</span><span class="op">[</span><span class="va">cl</span><span class="op">$</span><span class="va">decision_R1</span> <span class="op">!=</span> <span class="va">cl</span><span class="op">$</span><span class="va">decision_R2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"1"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">cl</span>, <span class="va">r</span><span class="op">$</span><span class="va">file</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg2</span>, <span class="va">s2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="../reference/sr_screen_apply.html">sr_screen_apply</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen.html">sr_screen</a></span><span class="op">(</span><span class="va">m2</span>, <span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>kept <span class="op">=</span> <span class="va">s2</span><span class="op">$</span><span class="va">sheet</span><span class="op">$</span><span class="va">decision</span><span class="op">)</span></span>
+<span><span class="co">#&gt; kept</span></span>
+<span><span class="co">#&gt; 1 </span></span>
+<span><span class="co">#&gt; 7</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="đánh-giá-toàn-văn">10.2 Đánh giá toàn văn<a class="anchor" aria-label="anchor" href="#%C4%91%C3%A1nh-gi%C3%A1-to%C3%A0n-v%C4%83n"></a>
+</h3>
+<p>Người đọc thứ nhất đánh giá mọi bản ghi được giữ; người thứ hai đánh
+giá một mẫu kiểm (<code>check_share</code>, mặc định 20%, rút một lần và
+giữ nguyên). Các cột: <code>retrieved</code> (1 có toàn văn, 0 không lấy
+được), <code>decision</code> (1 đưa vào, 0 loại) và
+<code>reason</code>.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet</a></span><span class="op">(</span><span class="va">cfg2</span>, <span class="va">s2</span>, lookup <span class="op">=</span> <span class="cn">FALSE</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="va">a</span><span class="op">$</span><span class="va">retrieved</span> <span class="op">&lt;-</span> <span class="st">"1"</span>; <span class="va">a</span><span class="op">$</span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="st">"1"</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span> <span class="va">a</span><span class="op">$</span><span class="va">decision</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"0"</span>; <span class="va">a</span><span class="op">$</span><span class="va">reason</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"E4"</span> <span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R2"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">b</span><span class="op">$</span><span class="va">id</span>, <span class="va">a</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span>
+<span>  <span class="va">b</span><span class="op">$</span><span class="va">retrieved</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">$</span><span class="va">retrieved</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>; <span class="va">b</span><span class="op">$</span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">$</span><span class="va">decision</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>; <span class="va">b</span><span class="op">$</span><span class="va">reason</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">$</span><span class="va">reason</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">b</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R2"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">ft</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_fulltext_apply.html">sr_fulltext_apply</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="va">ft</span><span class="op">$</span><span class="va">counts</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"key"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;             key n</span></span>
+<span><span class="co">#&gt; 1        sought 7</span></span>
+<span><span class="co">#&gt; 2 not_retrieved 0</span></span>
+<span><span class="co">#&gt; 3      assessed 7</span></span>
+<span><span class="co">#&gt; 4      excluded 1</span></span>
+<span><span class="co">#&gt; 5   excluded_E4 1</span></span>
+<span><span class="co">#&gt; 6      included 6</span></span>
+<span><span class="co">#&gt; 7       pending 0</span></span></code></pre></div>
+<p>Bất đồng giữa hai người đọc nằm ở
+<code>fulltext/fulltext_disagreements.csv</code> và được giải quyết ở
+hai cột <code>final</code> và <code>final_reason</code>; báo cáo bị loại
+kèm lý do (PRISMA mục 16b) ở <code>fulltext_excluded.csv</code>, nghiên
+cứu được đưa vào ở <code>included_studies.csv</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="trích-xuất-dữ-liệu-và-đánh-giá-chất-lượng">10.3 Trích xuất dữ liệu và đánh giá chất lượng<a class="anchor" aria-label="anchor" href="#tr%C3%ADch-xu%E1%BA%A5t-d%E1%BB%AF-li%E1%BB%87u-v%C3%A0-%C4%91%C3%A1nh-gi%C3%A1-ch%E1%BA%A5t-l%C6%B0%E1%BB%A3ng"></a>
+</h3>
+<p>Trường trích xuất và câu hỏi đánh giá lấy từ mục <code>review:</code>
+của <code>sysrev.yml</code>. Để minh hoạ, ta thêm chúng vào cấu hình
+trong bộ nhớ:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cfg2</span><span class="op">$</span><span class="va">review</span><span class="op">$</span><span class="va">extraction</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"RL algorithm"</span>, options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PPO"</span>, <span class="st">"DQN"</span>, <span class="st">"other"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                               market <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Market and data period"</span>, options <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cfg2</span><span class="op">$</span><span class="va">review</span><span class="op">$</span><span class="va">appraisal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Q1 <span class="op">=</span> <span class="st">"Out-of-sample test separated in time?"</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_extract_sheet.html">sr_extract_sheet</a></span><span class="op">(</span><span class="va">cfg2</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
+<span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "id"        "year"      "title"     "doi_url"   "algorithm" "market"    "Q1"        "note"</span></span>
+<span><span class="va">e</span><span class="op">$</span><span class="va">algorithm</span> <span class="op">&lt;-</span> <span class="st">"PPO"</span>; <span class="va">e</span><span class="op">$</span><span class="va">market</span> <span class="op">&lt;-</span> <span class="st">"US equities, 2010-2020"</span>; <span class="va">e</span><span class="op">$</span><span class="va">Q1</span> <span class="op">&lt;-</span> <span class="st">"yes"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">e</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_extract_collect.html">sr_extract_collect</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="va">x</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"algorithm"</span>, <span class="st">"Q1"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                             id algorithm  Q1</span></span>
+<span><span class="co">#&gt; 1 https://openalex.org/W900304       PPO yes</span></span>
+<span><span class="co">#&gt; 2           doi:10.5555/ex.503       PPO yes</span></span>
+<span><span class="co">#&gt; 3 https://openalex.org/W900501       PPO yes</span></span>
+<span><span class="co">#&gt; 4 https://openalex.org/W900303       PPO yes</span></span>
+<span><span class="co">#&gt; 5 https://openalex.org/W900502       PPO yes</span></span>
+<span><span class="co">#&gt; 6           doi:10.5555/ex.505       PPO yes</span></span></code></pre></div>
+<p>Sổ mã (<code>extraction/codebook.csv</code>) liệt kê từng trường với
+nhãn và lựa chọn; các trường người thứ hai kiểm mà khác nhau nằm ở
+<code>extraction/discrepancies.csv</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="tìm-theo-trích-dẫn-và-luồng-của-tổng-quan">10.4 Tìm theo trích dẫn và luồng của tổng quan<a class="anchor" aria-label="anchor" href="#t%C3%ACm-theo-tr%C3%ADch-d%E1%BA%ABn-v%C3%A0-lu%E1%BB%93ng-c%E1%BB%A7a-t%E1%BB%95ng-quan"></a>
+</h3>
+<p><code><a href="../reference/sr_snowball.html">sr_snowball()</a></code> chạy một vòng tìm ngược (tài liệu được
+trích) và xuôi (tài liệu trích) trên OpenAlex từ các nghiên cứu được đưa
+vào, giữ bản ghi trong cửa sổ thời gian và chưa được sàng lọc, rồi trả
+về danh sách ứng viên để sàng lọc như bản ghi từ cơ sở dữ liệu (cần
+mạng):</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cand</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_snowball.html">sr_snowball</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">cand</span>, <span class="va">cfg2</span>, name <span class="op">=</span> <span class="st">"snowball"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg2</span>, name <span class="op">=</span> <span class="st">"snowball"</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code> xuất luồng PRISMA 2020 của tổng quan
+– bản ghi theo từng cơ sở dữ liệu, bản trùng, đã sàng lọc, bị loại, báo
+cáo cần tìm, không lấy được, được đánh giá, bị loại kèm lý do, được đưa
+vào – và, khi có ‘PRISMA2020’, vẽ sơ đồ ở <code>review/</code>:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_prisma_review.html">sr_prisma_review</a></span><span class="op">(</span><span class="va">cfg2</span>, draw <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">pr</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"key"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                    key n</span></span>
+<span><span class="co">#&gt; 1           identified 8</span></span>
+<span><span class="co">#&gt; 2  identified_openalex 4</span></span>
+<span><span class="co">#&gt; 3       identified_wos 1</span></span>
+<span><span class="co">#&gt; 4    identified_scopus 3</span></span>
+<span><span class="co">#&gt; 5           duplicates 1</span></span>
+<span><span class="co">#&gt; 6             screened 7</span></span>
+<span><span class="co">#&gt; 7   excluded_screening 0</span></span>
+<span><span class="co">#&gt; 8               sought 7</span></span>
+<span><span class="co">#&gt; 9        not_retrieved 0</span></span>
+<span><span class="co">#&gt; 10            assessed 7</span></span>
+<span><span class="co">#&gt; 11   excluded_fulltext 1</span></span>
+<span><span class="co">#&gt; 12            included 6</span></span>
+<span><span class="co">#&gt; 13    pending_fulltext 0</span></span>
+<span><span class="co">#&gt; 14         excluded_E4 1</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="cập-nhật-tìm-kiếm">11. Cập nhật tìm kiếm<a class="anchor" aria-label="anchor" href="#c%E1%BA%ADp-nh%E1%BA%ADt-t%C3%ACm-ki%E1%BA%BFm"></a>
 </h2>
 <p>Vài tháng sau, <code>sr_update(cfg)</code> chạy lại đúng thiết kế cũ:
 lưu bản tải trước vào thư mục <code>rounds/</code>, tải tiếp qua nhiều
 ngày nếu hết hạn mức, rồi báo bản ghi mới, bản ghi không còn được trả về
 và bản ghi giao mới cần sàng lọc; đợt cập nhật được ghi vào nhật ký để
 điền PRISMA mục 24c.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_update.html">sr_update</a></span><span class="op">(</span><span class="va">cfg</span>, to_date <span class="op">=</span> <span class="st">"today"</span><span class="op">)</span></span>
 <span><span class="va">u</span><span class="op">$</span><span class="va">new_records</span></span>
 <span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_sheet.html">sr_screen_sheet</a></span><span class="op">(</span><span class="va">u</span><span class="op">$</span><span class="va">screening</span>, <span class="va">cfg</span>, ids <span class="op">=</span> <span class="va">u</span><span class="op">$</span><span class="va">new_intersection</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="pubmed-cơ-sở-dữ-liệu-khác-và-phần-mềm-quản-lý-tài-liệu">10. PubMed, cơ sở dữ liệu khác và phần mềm quản lý tài liệu<a class="anchor" aria-label="anchor" href="#pubmed-c%C6%A1-s%E1%BB%9F-d%E1%BB%AF-li%E1%BB%87u-kh%C3%A1c-v%C3%A0-ph%E1%BA%A7n-m%E1%BB%81m-qu%E1%BA%A3n-l%C3%BD-t%C3%A0i-li%E1%BB%87u"></a>
+<h2 id="pubmed-cơ-sở-dữ-liệu-khác-và-phần-mềm-quản-lý-tài-liệu">12. PubMed, cơ sở dữ liệu khác và phần mềm quản lý tài liệu<a class="anchor" aria-label="anchor" href="#pubmed-c%C6%A1-s%E1%BB%9F-d%E1%BB%AF-li%E1%BB%87u-kh%C3%A1c-v%C3%A0-ph%E1%BA%A7n-m%E1%BB%81m-qu%E1%BA%A3n-l%C3%BD-t%C3%A0i-li%E1%BB%87u"></a>
 </h2>
 <p>PubMed là nguồn tìm kiếm thứ tư: thêm <code>pubmed</code> vào
 <code>sources:</code>; mỗi từ của chuỗi lõi được gắn <code>[tiab]</code>
@@ -382,7 +599,7 @@ liệu không có API (EBSCOhost, ProQuest, Dimensions…) đi vào cùng quy
 trình qua tệp xuất khai báo ở mục <code>imports:</code>, mỗi chuỗi tìm
 kiếm một tệp; <code><a href="../reference/sr_import.html">sr_import()</a></code> cho xem trước những gì sẽ được
 đọc:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ris</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">dirname</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span>, <span class="st">"ebsco_B1.ris"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TY  - JOUR"</span>, <span class="st">"TI  - Investor sentiment and stock returns: a simple index"</span>, <span class="st">"PY  - 2006"</span>,</span>
 <span>             <span class="st">"DO  - 10.5555/ex.201"</span>, <span class="st">"ER  - "</span><span class="op">)</span>, <span class="va">ris</span><span class="op">)</span></span>
@@ -391,14 +608,14 @@ kiếm một tệp; <code><a href="../reference/sr_import.html">sr_import()</a><
 <span><span class="co">#&gt; 1 ebsco ebsco_B1.ris:1 10.5555/ex.201 Investor sentiment and stock returns: a simple index 2006</span></span>
 <span><span class="co">#&gt;   source type cited</span></span>
 <span><span class="co">#&gt; 1   &lt;NA&gt; JOUR    NA</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">imports</span><span class="kw">:</span></span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="at">  </span><span class="fu">ebsco</span><span class="kw">:</span></span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="at">    </span><span class="fu">label</span><span class="kw">:</span><span class="at"> EBSCOhost Business Source Complete</span></span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="at">    </span><span class="fu">date</span><span class="kw">:</span><span class="at"> 2027-01-15</span><span class="co">          # ngày xuất dữ liệu</span></span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="at">    </span><span class="fu">files</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">B1_cpt</span><span class="kw">:</span><span class="at"> ebsco_B1.ris</span><span class="kw">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">imports</span><span class="kw">:</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="at">  </span><span class="fu">ebsco</span><span class="kw">:</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="at">    </span><span class="fu">label</span><span class="kw">:</span><span class="at"> EBSCOhost Business Source Complete</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="at">    </span><span class="fu">date</span><span class="kw">:</span><span class="at"> 2027-01-15</span><span class="co">          # ngày xuất dữ liệu</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="at">    </span><span class="fu">files</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">B1_cpt</span><span class="kw">:</span><span class="at"> ebsco_B1.ris</span><span class="kw">}</span></span></code></pre></div>
 <p>Xuất bản ghi sang Zotero, EndNote (RIS) hoặc BibTeX bằng
 <code><a href="../reference/sr_export.html">sr_export()</a></code>:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_export.html">sr_export</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="st">"corpus"</span>, <span class="st">"ris"</span>, m <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span>, <span class="fl">9</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "TY  - JOUR"                                                       </span></span>
@@ -412,14 +629,17 @@ kiếm một tệp; <code><a href="../reference/sr_import.html">sr_import()</a><
 <span><span class="co">#&gt; [9] "ER  - "</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="một-lệnh-cho-cả-quy-trình">11. Một lệnh cho cả quy trình<a class="anchor" aria-label="anchor" href="#m%E1%BB%99t-l%E1%BB%87nh-cho-c%E1%BA%A3-quy-tr%C3%ACnh"></a>
+<h2 id="một-lệnh-cho-cả-quy-trình">13. Một lệnh cho cả quy trình<a class="anchor" aria-label="anchor" href="#m%E1%BB%99t-l%E1%BB%87nh-cho-c%E1%BA%A3-quy-tr%C3%ACnh"></a>
 </h2>
-<p><code>sr_run("sysrev.yml")</code> chạy nối tiếp: tìm, gộp, sàng lọc,
-mô tả trắc lượng (cần ‘bibliometrix’), số liệu và sơ đồ PRISMA, hình
-(cần ‘ggplot2’), macro và bảng LaTeX, kiểm tra trích dẫn, độ phủ, cụm
-đồng trích dẫn, bảng kiểm và báo cáo ngắn. Dữ liệu thô của Web of
-Science và Scopus chỉ nằm trong bộ nhớ đệm trên máy: điều khoản của nhà
-cung cấp không cho phân phối lại.</p>
+<p><code>sr_run("sysrev.yml")</code> chạy nối tiếp các bước của một bản
+đồ trắc lượng: tìm, gộp, sàng lọc, mô tả trắc lượng (cần
+‘bibliometrix’), số liệu và sơ đồ PRISMA, hình (cần ‘ggplot2’), macro và
+bảng LaTeX, kiểm tra trích dẫn, độ phủ, cụm đồng trích dẫn, bảng kiểm và
+báo cáo ngắn; <code>steps = c(..., "report")</code> thêm báo cáo mẫu
+bibliometrix. Các bước của tổng quan đầy đủ (mục 10) phải chờ người đọc
+nên chạy từng bước. Dữ liệu thô của Web of Science và Scopus chỉ nằm
+trong bộ nhớ đệm trên máy: điều khoản của nhà cung cấp không cho phân
+phối lại.</p>
 </div>
 <div class="section level2">
 <h2 id="tài-liệu-tham-khảo">Tài liệu tham khảo<a class="anchor" aria-label="anchor" href="#t%C3%A0i-li%E1%BB%87u-tham-kh%E1%BA%A3o"></a>
@@ -432,6 +652,9 @@ An R package and Shiny app for producing PRISMA 2020-compliant flow
 diagrams. <em>Campbell Systematic Reviews</em> 18:e1230. <a href="doi:10.1002/cl2.1230" class="uri">doi:10.1002/cl2.1230</a></p>
 <p>Cohen J (1960). A coefficient of agreement for nominal scales.
 <em>Educational and Psychological Measurement</em> 20(1):37-46. <a href="doi:10.1177/001316446002000104" class="uri">doi:10.1177/001316446002000104</a></p>
+<p>Aria M, Cuccurullo C (2017). bibliometrix: An R-tool for
+comprehensive science mapping analysis. <em>Journal of Informetrics</em>
+11(4):959-975. <a href="doi:10.1016/j.joi.2017.08.007" class="uri">doi:10.1016/j.joi.2017.08.007</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

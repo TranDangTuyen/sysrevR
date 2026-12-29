@@ -1,11 +1,41 @@
 # Từ chuỗi tìm kiếm đến báo cáo PRISMA 2020 với sysrevR
 
 sysrevR chạy **một thiết kế tìm kiếm ghi trước** trên OpenAlex, Web of
-Science và Scopus; gộp và bỏ trùng bản ghi theo quy tắc công bố trước;
-sàng lọc tiêu đề; và xuất mọi con số của sơ đồ PRISMA 2020 nhiều cơ sở
-dữ liệu (Page và cộng sự, 2021). Hướng dẫn này dùng một dự án mẫu có sẵn
-dữ liệu đã tải, nên mọi bước chạy được khi không có mạng và không cần
-khoá API. Các bản ghi trong dự án mẫu là dữ liệu bịa để minh hoạ.
+Science, Scopus và PubMed (và đọc tệp xuất từ các cơ sở dữ liệu không có
+API); gộp và bỏ trùng bản ghi theo quy tắc công bố trước; sàng lọc tiêu
+đề; xuất mọi con số của sơ đồ PRISMA 2020 nhiều cơ sở dữ liệu (Page và
+cộng sự, 2021); mô tả lĩnh vực bằng bibliometrix (Aria và Cuccurullo,
+2017); kiểm tra bản thảo với danh mục tài liệu; và, với một tổng quan hệ
+thống đầy đủ, tổ chức sàng lọc mù tiêu đề/tóm tắt, đánh giá toàn văn,
+trích xuất dữ liệu và đánh giá chất lượng, rồi vẽ luồng PRISMA 2020 của
+tổng quan.
+
+Hướng dẫn này dùng một dự án mẫu có sẵn dữ liệu đã tải, nên mọi bước
+chạy được khi không có mạng và không cần khoá API. Các bản ghi trong dự
+án mẫu là dữ liệu bịa để minh hoạ. Hướng dẫn đi kèm
+[`vignette("sysrev-yml-vi", package = "sysrevR")`](https://trandangtuyen.github.io/sysrevR/articles/sysrev-yml-vi.md)
+giải thích từng trường của tệp cấu hình.
+
+| Mục đích | Mục |
+|----|----|
+| Bản đồ trắc lượng để định vị một bài báo (tìm kiếm, gộp, quy tắc tiêu đề, số PRISMA) | 1–4, 9 |
+| Kiểm tra bản thảo | 5–8 |
+| Tổng quan hệ thống đầy đủ (hai người đọc, toàn văn, trích xuất, luồng tổng quan) | 10 |
+| Cập nhật tìm kiếm, cơ sở dữ liệu khác, một lệnh | 11–13 |
+
+## 0. Cài đặt và trích dẫn
+
+``` r
+
+install.packages("remotes")
+remotes::install_github("TranDangTuyen/sysrevR", build_vignettes = TRUE)
+packageVersion("sysrevR")       # 1.3.1
+citation("sysrevR")
+```
+
+Gói tuỳ chọn: ‘bibliometrix’ (mục 9), ‘ggplot2’ (hình), ‘PRISMA2020’ và
+‘rsvg’ (sơ đồ), ‘openxlsx’ (phiếu có danh sách chọn), ‘xml2’ (bản thảo
+Word), ‘keyring’ (khoá API).
 
 Muốn xem thông báo của gói bằng tiếng Việt, đặt `language: vi` trong
 `sysrev.yml` hoặc `options(sysrevR.lang = "vi")`.
@@ -29,7 +59,7 @@ cfg
 #>   period:    1990-01-01 - 2026-12-20
 #>   blocks:    3 (3 queries)
 #>   intersect: 2
-#>   output:    /tmp/Rtmpt67iN8/sysrevR_example_1f5a2ed47429/sysrev_output/openalex_wos_scopus
+#>   output:    /tmp/RtmpS86IFi/sysrevR_example_201338f75942/sysrev_output/openalex_wos_scopus
 cfg$searches[, c("qid", "role", "query")]
 #>           qid         role                                              query
 #> 1    B1_cpt_1        block                    "prospect theory" AND portfolio
@@ -312,40 +342,230 @@ cc$clusters[, c("cluster", "works", "cited_in_manuscript", "central_works")]
 #> 2                                      Investor sentiment and stock (2006) | Retail sentiment, attention and (2016)
 ```
 
-Báo cáo mẫu bibliometrix (Aria và Cuccurullo 2022) – hình mô tả 1a–1f,
-đồng trích dẫn tài liệu và tạp chí, historiograph, đồng xuất hiện từ
-khoá và MCA, bản đồ chủ đề, hợp tác tác giả, cơ sở và quốc gia – do
+## 9. Mô tả trắc lượng và báo cáo mẫu bibliometrix
+
+[`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md)
+chuyển corpus sang dạng dữ liệu của ‘bibliometrix’ và ghi hồ sơ từng
+khối, trích dẫn chéo giữa các khối, các truy vấn giao và tỷ lệ nhắc chủ
+đề khai ở `mentions:`;
+[`sr_figures()`](https://trandangtuyen.github.io/sysrevR/reference/sr_figures.md)
+vẽ hình F01–F11 và
+[`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md)
+ghi macro và bảng LaTeX (Bảng 1 của bài báo). Báo cáo mẫu bibliometrix –
+hình mô tả 1a–1f, đồng trích dẫn tài liệu và tạp chí, historiograph,
+đồng xuất hiện từ khoá và MCA, bản đồ chủ đề, hợp tác tác giả, cơ sở và
+quốc gia (sáu mục, hình 1a–6c) – do
 [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md)
-ghi cho toàn corpus, các bản ghi giao đã giữ và (nếu yêu cầu) từng khối,
-ở `biblio/report/<corpus>/`. Hàm cần gói ‘bibliometrix’ và chạy chậm với
-corpus lớn nên không nằm trong các bước mặc định của
+ghi cho toàn corpus (`"all"`), các bản ghi giao được giữ sau sàng lọc
+(`"kept"`) và, nếu yêu cầu, từng khối (`"blocks"`), ở
+`biblio/report/<corpus>/`. Các bước này cần ‘bibliometrix’ và ‘ggplot2’,
+chạy chậm với corpus lớn; báo cáo mẫu không nằm trong các bước mặc định
+của
 [`sr_run()`](https://trandangtuyen.github.io/sysrevR/reference/sr_run.md).
 
 ``` r
 
-r <- sr_biblio_report(cfg, corpus = c("all", "kept"))   # hoặc sr_run(path, steps = c(..., "report"))
+b <- sr_biblio(m, cfg, screening = s)
+sr_figures(cfg, m, b, screening = s)
+sr_latex(cfg, m, pc, b)
+r <- sr_biblio_report(cfg, b, screening = s, corpus = c("all", "kept"))
 r$corpora
 ```
 
-**Tổng quan hệ thống đầy đủ (1.3.0).** Khi các truy vấn giao là tập bằng
-chứng của một tổng quan hệ thống, mỗi người đọc sàng lọc tiêu đề và tóm
-tắt trên phiếu mù riêng; quyết định được gộp (kappa Cohen) và áp dụng
-như trên; tiếp theo là đánh giá toàn văn, trích xuất và đánh giá chất
-lượng trên các phiếu khai báo ở mục `review:` của `sysrev.yml`, và
-[`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
-vẽ luồng PRISMA của tổng quan.
+## 10. Tổng quan hệ thống đầy đủ
+
+Khi các truy vấn giao là tập bằng chứng của một tổng quan đầy đủ, các
+bản ghi được giữ đi qua các bước ứng với PRISMA 2020 mục 8–11 và 16: hai
+người đọc sàng lọc độc lập tiêu đề và tóm tắt, đánh giá toàn văn (người
+thứ hai kiểm một mẫu), trích xuất dữ liệu và đánh giá chất lượng nghiên
+cứu, rồi báo cáo luồng của tổng quan. Lý do loại, trường trích xuất và
+câu hỏi đánh giá khai ở mục `review:` của `sysrev.yml`
+([`vignette("sysrev-yml-vi")`](https://trandangtuyen.github.io/sysrevR/articles/sysrev-yml-vi.md),
+mục 11). Mỗi phiếu là một bảng tính (`.xlsx` có danh sách chọn khi đã
+cài ‘openxlsx’; ở đây dùng `.csv`); ghi lại phiếu không xoá những gì đã
+nhập.
+
+Bắt đầu từ một bản sao mới của dự án mẫu:
 
 ``` r
 
-sr_screen_blind(s, cfg)                     # prisma/blind/screen_R1.xlsx, screen_R2.xlsx
-sr_screen_collect(cfg, s); sr_screen_apply(cfg)
-sr_fulltext_sheet(cfg); sr_fulltext_apply(cfg)
-sr_extract_sheet(cfg); sr_extract_collect(cfg)
-cand <- sr_snowball(cfg); sr_screen_blind(cand, cfg, name = "snowball")
-sr_prisma_review(cfg)
+cfg2 <- sr_config(sr_example())
+m2 <- sr_merge(cfg2)
+s2 <- sr_screen(m2, cfg2)
+nrow(s2$sheet)                         # số bản ghi giao cần sàng lọc
+#> [1] 7
 ```
 
-## 9. Cập nhật tìm kiếm
+### 10.1 Sàng lọc mù tiêu đề và tóm tắt
+
+[`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md)
+ghi mỗi người đọc một phiếu, cùng một thứ tự ngẫu nhiên, có tiêu đề, tóm
+tắt và liên kết lấy từ OpenAlex. Phiếu không bao giờ hiện quy tắc tiêu
+đề, gợi ý hay quyết định của người kia; `calibration` bản ghi đầu được
+đánh dấu để hai người hiệu chuẩn chung. Ở đây bỏ tóm tắt để chạy không
+cần mạng.
+
+``` r
+
+p <- sr_screen_blind(s2, cfg2, abstracts = FALSE, format = "csv")
+basename(p)
+#> [1] "screen_R1.csv" "screen_R2.csv"
+a <- read.csv(p[["R1"]], colClasses = "character")
+names(a)
+#>  [1] "seq"         "id"          "calibration" "year"        "type"        "source"     
+#>  [7] "title"       "abstract"    "doi_url"     "oa_url"      "decision"    "reason"     
+#> [13] "note"
+```
+
+Mỗi người đọc ghi 1 (giữ) hoặc 0 (loại) ở cột `decision`, và mã lý do
+(mặc định E1–E7) khi loại. Giả lập hai người đọc khác nhau ở một bản
+ghi:
+
+``` r
+
+b <- read.csv(p[["R2"]], colClasses = "character")
+a$decision <- "1"
+b$decision <- "1"; b$decision[1] <- "0"; b$reason[1] <- "E1"
+write.csv(a, p[["R1"]], row.names = FALSE)
+write.csv(b, p[["R2"]], row.names = FALSE)
+r <- sr_screen_collect(cfg2, s2)
+r$agreement
+#> Agreement R1 vs R2: 7 records decided by both, 6 agree (85.7%), Cohen's kappa = 0.00
+#>   1 disagreements: fill `final` in the worksheet
+```
+
+[`sr_screen_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_collect.md)
+báo kappa Cohen (toàn bộ và trên các dòng hiệu chuẩn), ghi
+`screen_collected.csv` có cột `final` cho các bất đồng và chép quyết
+định sang `review_sheet.csv`. Sau khi hai người thống nhất,
+[`sr_screen_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_apply.md)
+chuyển quyết định vào tệp ghi đè như ở mục 3:
+
+``` r
+
+cl <- read.csv(r$file, colClasses = "character", fileEncoding = "UTF-8-BOM")
+cl$final[cl$decision_R1 != cl$decision_R2] <- "1"
+write.csv(cl, r$file, row.names = FALSE)
+r <- sr_screen_collect(cfg2, s2)
+invisible(sr_screen_apply(cfg2))
+s2 <- sr_screen(m2, cfg2)
+table(kept = s2$sheet$decision)
+#> kept
+#> 1 
+#> 7
+```
+
+### 10.2 Đánh giá toàn văn
+
+Người đọc thứ nhất đánh giá mọi bản ghi được giữ; người thứ hai đánh giá
+một mẫu kiểm (`check_share`, mặc định 20%, rút một lần và giữ nguyên).
+Các cột: `retrieved` (1 có toàn văn, 0 không lấy được), `decision` (1
+đưa vào, 0 loại) và `reason`.
+
+``` r
+
+p <- sr_fulltext_sheet(cfg2, s2, lookup = FALSE, format = "csv")
+a <- read.csv(p[["R1"]], colClasses = "character")
+a$retrieved <- "1"; a$decision <- "1"
+if (nrow(a) > 1) { a$decision[1] <- "0"; a$reason[1] <- "E4" }
+write.csv(a, p[["R1"]], row.names = FALSE)
+b <- read.csv(p[["R2"]], colClasses = "character")
+if (nrow(b)) {
+  i <- match(b$id, a$id)
+  b$retrieved <- a$retrieved[i]; b$decision <- a$decision[i]; b$reason <- a$reason[i]
+  write.csv(b, p[["R2"]], row.names = FALSE)
+}
+ft <- sr_fulltext_apply(cfg2)
+ft$counts[, c("key", "n")]
+#>             key n
+#> 1        sought 7
+#> 2 not_retrieved 0
+#> 3      assessed 7
+#> 4      excluded 1
+#> 5   excluded_E4 1
+#> 6      included 6
+#> 7       pending 0
+```
+
+Bất đồng giữa hai người đọc nằm ở `fulltext/fulltext_disagreements.csv`
+và được giải quyết ở hai cột `final` và `final_reason`; báo cáo bị loại
+kèm lý do (PRISMA mục 16b) ở `fulltext_excluded.csv`, nghiên cứu được
+đưa vào ở `included_studies.csv`.
+
+### 10.3 Trích xuất dữ liệu và đánh giá chất lượng
+
+Trường trích xuất và câu hỏi đánh giá lấy từ mục `review:` của
+`sysrev.yml`. Để minh hoạ, ta thêm chúng vào cấu hình trong bộ nhớ:
+
+``` r
+
+cfg2$review$extraction <- list(algorithm = list(label = "RL algorithm", options = c("PPO", "DQN", "other")),
+                               market = list(label = "Market and data period", options = NULL))
+cfg2$review$appraisal <- c(Q1 = "Out-of-sample test separated in time?")
+p <- sr_extract_sheet(cfg2, format = "csv")
+e <- read.csv(p[["R1"]], colClasses = "character")
+names(e)
+#> [1] "id"        "year"      "title"     "doi_url"   "algorithm" "market"    "Q1"        "note"
+e$algorithm <- "PPO"; e$market <- "US equities, 2010-2020"; e$Q1 <- "yes"
+write.csv(e, p[["R1"]], row.names = FALSE)
+x <- sr_extract_collect(cfg2)
+x$data[, c("id", "algorithm", "Q1")]
+#>                             id algorithm  Q1
+#> 1 https://openalex.org/W900304       PPO yes
+#> 2           doi:10.5555/ex.503       PPO yes
+#> 3 https://openalex.org/W900501       PPO yes
+#> 4 https://openalex.org/W900303       PPO yes
+#> 5 https://openalex.org/W900502       PPO yes
+#> 6           doi:10.5555/ex.505       PPO yes
+```
+
+Sổ mã (`extraction/codebook.csv`) liệt kê từng trường với nhãn và lựa
+chọn; các trường người thứ hai kiểm mà khác nhau nằm ở
+`extraction/discrepancies.csv`.
+
+### 10.4 Tìm theo trích dẫn và luồng của tổng quan
+
+[`sr_snowball()`](https://trandangtuyen.github.io/sysrevR/reference/sr_snowball.md)
+chạy một vòng tìm ngược (tài liệu được trích) và xuôi (tài liệu trích)
+trên OpenAlex từ các nghiên cứu được đưa vào, giữ bản ghi trong cửa sổ
+thời gian và chưa được sàng lọc, rồi trả về danh sách ứng viên để sàng
+lọc như bản ghi từ cơ sở dữ liệu (cần mạng):
+
+``` r
+
+cand <- sr_snowball(cfg2)
+sr_screen_blind(cand, cfg2, name = "snowball")
+sr_screen_collect(cfg2, name = "snowball")
+```
+
+[`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
+xuất luồng PRISMA 2020 của tổng quan – bản ghi theo từng cơ sở dữ liệu,
+bản trùng, đã sàng lọc, bị loại, báo cáo cần tìm, không lấy được, được
+đánh giá, bị loại kèm lý do, được đưa vào – và, khi có ‘PRISMA2020’, vẽ
+sơ đồ ở `review/`:
+
+``` r
+
+pr <- sr_prisma_review(cfg2, draw = FALSE)
+pr[, c("key", "n")]
+#>                    key n
+#> 1           identified 8
+#> 2  identified_openalex 4
+#> 3       identified_wos 1
+#> 4    identified_scopus 3
+#> 5           duplicates 1
+#> 6             screened 7
+#> 7   excluded_screening 0
+#> 8               sought 7
+#> 9        not_retrieved 0
+#> 10            assessed 7
+#> 11   excluded_fulltext 1
+#> 12            included 6
+#> 13    pending_fulltext 0
+#> 14         excluded_E4 1
+```
+
+## 11. Cập nhật tìm kiếm
 
 Vài tháng sau, `sr_update(cfg)` chạy lại đúng thiết kế cũ: lưu bản tải
 trước vào thư mục `rounds/`, tải tiếp qua nhiều ngày nếu hết hạn mức,
@@ -359,7 +579,7 @@ u$new_records
 w <- sr_screen_sheet(u$screening, cfg, ids = u$new_intersection$id)
 ```
 
-## 10. PubMed, cơ sở dữ liệu khác và phần mềm quản lý tài liệu
+## 12. PubMed, cơ sở dữ liệu khác và phần mềm quản lý tài liệu
 
 PubMed là nguồn tìm kiếm thứ tư: thêm `pubmed` vào `sources:`; mỗi từ
 của chuỗi lõi được gắn `[tiab]` và loại tài liệu chuyển thành loại ấn
@@ -407,14 +627,16 @@ head(readLines(out), 9)
 #> [9] "ER  - "
 ```
 
-## 11. Một lệnh cho cả quy trình
+## 13. Một lệnh cho cả quy trình
 
-`sr_run("sysrev.yml")` chạy nối tiếp: tìm, gộp, sàng lọc, mô tả trắc
-lượng (cần ‘bibliometrix’), số liệu và sơ đồ PRISMA, hình (cần
-‘ggplot2’), macro và bảng LaTeX, kiểm tra trích dẫn, độ phủ, cụm đồng
-trích dẫn, bảng kiểm và báo cáo ngắn. Dữ liệu thô của Web of Science và
-Scopus chỉ nằm trong bộ nhớ đệm trên máy: điều khoản của nhà cung cấp
-không cho phân phối lại.
+`sr_run("sysrev.yml")` chạy nối tiếp các bước của một bản đồ trắc lượng:
+tìm, gộp, sàng lọc, mô tả trắc lượng (cần ‘bibliometrix’), số liệu và sơ
+đồ PRISMA, hình (cần ‘ggplot2’), macro và bảng LaTeX, kiểm tra trích
+dẫn, độ phủ, cụm đồng trích dẫn, bảng kiểm và báo cáo ngắn;
+`steps = c(..., "report")` thêm báo cáo mẫu bibliometrix. Các bước của
+tổng quan đầy đủ (mục 10) phải chờ người đọc nên chạy từng bước. Dữ liệu
+thô của Web of Science và Scopus chỉ nằm trong bộ nhớ đệm trên máy: điều
+khoản của nhà cung cấp không cho phân phối lại.
 
 ## Tài liệu tham khảo
 
@@ -429,3 +651,7 @@ diagrams. *Campbell Systematic Reviews* 18:e1230. <doi:10.1002/cl2.1230>
 Cohen J (1960). A coefficient of agreement for nominal scales.
 *Educational and Psychological Measurement* 20(1):37-46.
 <doi:10.1177/001316446002000104>
+
+Aria M, Cuccurullo C (2017). bibliometrix: An R-tool for comprehensive
+science mapping analysis. *Journal of Informetrics* 11(4):959-975.
+<doi:10.1016/j.joi.2017.08.007>

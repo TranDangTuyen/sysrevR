@@ -34,6 +34,7 @@ Nên trả lời bảy câu hỏi sau, theo thứ tự, rồi mới mở tệp.
 | 5 | Tiêu đề thế nào thì được giữ ở các tìm kiếm giao? | `screening` |
 | 6 | Kết quả đi vào bản thảo nào, dưới dạng gì? | `latex`, `manuscripts`, `biblio` |
 | 7 | Phần nào của bảng kiểm PRISMA cần tác giả tự viết? | `checklist` |
+| 8 | Với tổng quan hệ thống đầy đủ: lý do loại nào, trích xuất dữ liệu gì, câu hỏi đánh giá chất lượng nào? | `review` |
 
 **Khối (block)** là một mạch tài liệu: hợp của các khối, sau khi bỏ
 trùng, là tập tài liệu (corpus) được mô tả. Mỗi khối nên tương ứng với
@@ -68,6 +69,7 @@ Tìm kiếm giao không làm thay đổi corpus. Corpus chỉ là hợp của c�
 | `latex` | không | `prefix: Sr` | [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md) |
 | `manuscripts` | không | không có | [`sr_audit()`](https://trandangtuyen.github.io/sysrevR/reference/sr_audit.md), [`sr_coverage()`](https://trandangtuyen.github.io/sysrevR/reference/sr_coverage.md), [`sr_cocitation()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cocitation.md), [`sr_cite_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_sheet.md) |
 | `checklist` | không | không có | [`sr_checklist()`](https://trandangtuyen.github.io/sysrevR/reference/sr_checklist.md) |
+| `review` | không | lý do E1–E7, không có trường, mẫu kiểm 20% | [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md), [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md), [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md), [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md) (mục 11) |
 | `notes` | không | — | không hàm nào đọc; ghi chú tự do cho người đọc tệp |
 
 Một trường ngoài danh sách trên bị bỏ qua kèm cảnh báo
@@ -155,13 +157,13 @@ q <- '("prospect theory" OR "loss aversion") AND "reinforcement learning"'
 for (s in c("openalex", "wos", "scopus", "pubmed"))
   cat(s, ":\n  ", sr_translate(q, s, cfg, role = "intersection"), "\n", sep = "")
 #> openalex:
-#>   title_and_abstract.search:("prospect theory" OR "loss aversion") AND "reinforcement learning",type:article|preprint|book-chapter,from_publication_date:1990-01-01,to_publication_date:2026-12-28
+#>   title_and_abstract.search:("prospect theory" OR "loss aversion") AND "reinforcement learning",type:article|preprint|book-chapter,from_publication_date:1990-01-01,to_publication_date:2026-12-29
 #> wos:
 #>   TS=(("prospect theory" OR "loss aversion") AND "reinforcement learning") AND DT=("Article" OR "Proceedings Paper" OR "Book Chapter")
 #> scopus:
 #>   TITLE-ABS-KEY(("prospect theory" OR "loss aversion") AND "reinforcement learning") AND DOCTYPE(ar OR cp OR ch) AND PUBYEAR > 1989
 #> pubmed:
-#>   (("prospect theory"[tiab] OR "loss aversion"[tiab]) AND "reinforcement learning"[tiab]) AND ("Journal Article"[pt] OR "Congress"[pt] OR "Preprint"[pt]) AND 1990/01/01:2026/12/28[dp]
+#>   (("prospect theory"[tiab] OR "loss aversion"[tiab]) AND "reinforcement learning"[tiab]) AND ("Journal Article"[pt] OR "Congress"[pt] OR "Preprint"[pt]) AND 1990/01/01:2026/12/29[dp]
 ```
 
 Khi đọc tệp,
@@ -453,7 +455,71 @@ checklist:                                        # mục PRISMA mà gói không
 - Khoá của `checklist` là số mục PRISMA 2020 viết trong nháy kép
   (`"24a"`). Mục được ghi ở đây thay cho phần gói tự điền.
 
-## 11. Những lỗi YAML thường gặp
+## 11. Tổng quan hệ thống đầy đủ (`review`)
+
+Mục `review:` chỉ được các bước của tổng quan hệ thống đầy đủ đọc (hướng
+dẫn `sysrevR-vi`, mục 10). Mục này tuỳ chọn: khi không có, lý do loại là
+E1–E7, không có trường trích xuất hay câu hỏi đánh giá, và người đọc thứ
+hai kiểm 20% toàn văn và phiếu trích xuất.
+
+``` yaml
+review:
+  reasons:                          # mã lý do loại (tiêu đề/tóm tắt và toàn văn)
+    E1: không thuộc quyết định tài chính / đầu tư
+    E2: không có tài sản tài chính
+    E3: thành phần của câu hỏi nghiên cứu không dùng trong mô hình
+    E4: không phải nghiên cứu định lượng
+    E5: loại tài liệu không phù hợp (chỉ tóm tắt / luận văn / bản trùng)
+    E6: ngoài cửa sổ thời gian
+    E7: ngôn ngữ không đọc được
+  extraction:                       # mỗi trường là một cột của phiếu trích xuất
+    algorithm: {label: Thuật toán RL, options: [DQN, PPO, A2C, DDPG, SAC, other, none]}
+    cpt_place: {label: CPT nằm ở đâu, options: [reward, constraint, objective, none]}
+    market: Thị trường và giai đoạn dữ liệu   # văn bản tự do: chỉ có nhãn
+  appraisal:                        # trả lời yes / no / unclear
+    Q1: Kiểm định ngoài mẫu tách theo thời gian?
+    Q2: Có tính chi phí giao dịch?
+    Q3: Có so với chuẩn đơn giản (1/N hoặc mua và giữ)?
+  check_share: 0.2                  # tỷ lệ người thứ hai kiểm lại (toàn văn, trích xuất)
+  calibration: 50                   # số bản ghi đầu sàng lọc chung để hiệu chuẩn
+  seed: 2026                        # thứ tự phiếu mù và mẫu kiểm
+```
+
+| Khoá | Mặc định | Ý nghĩa | Hàm dùng |
+|----|----|----|----|
+| `reasons` | E1–E7 như trên | mã: nhãn; mã là danh sách chọn của cột `reason`; nhãn hiện trên sơ đồ PRISMA | [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md), [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md), [`sr_fulltext_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_apply.md), [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md) |
+| `extraction` | không có | trường: nhãn, hoặc trường: {label, options}; options thành danh sách chọn | [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md), [`sr_extract_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_collect.md) |
+| `appraisal` | không có | mã câu hỏi: câu hỏi; trả lời yes / no / unclear | [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md), [`sr_extract_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_collect.md) |
+| `check_share` | 0.2 | tỷ lệ (0–1) bản ghi người thứ hai đánh giá lại; mẫu rút một lần và giữ nguyên | [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md), [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md) |
+| `calibration` | 50 | số bản ghi đầu phiếu mù được đánh dấu để hiệu chuẩn chung; kappa trên phần này báo riêng | [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md), [`sr_screen_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_collect.md) |
+| `seed` | 2026 | hạt giống của thứ tự ngẫu nhiên và các mẫu kiểm | như trên |
+
+Quy tắc:
+
+- Tên trường và mã câu hỏi theo quy tắc tên tìm kiếm (chữ, số, `_`; ký
+  tự đầu là chữ) và không trùng nhau giữa `extraction` và `appraisal`;
+  chúng thành tên cột.
+- Đặt trong nháy các lựa chọn YAML có thể hiểu là giá trị logic:
+  `options: ["no", reward, constraint]`.
+- Có thể đổi nhãn hoặc thêm mã (`E8: bài bị rút`), nhưng không nên đổi
+  mã khi đã bắt đầu sàng lọc: phiếu lưu mã, không lưu nhãn.
+- Lấy lý do loại từ tiêu chí đủ điều kiện của đề cương (PRISMA 2020 mục
+  5), để mỗi lần loại ở bước toàn văn ứng với đúng một tiêu chí (mục
+  16b).
+- Mẫu kiểm rút một lần và lưu ở `*_check_sample.csv`; bản ghi thêm sau
+  (ví dụ từ tìm theo trích dẫn) được rút theo `check_share` hiện hành,
+  bản ghi đã rút không rút lại.
+
+Nơi ghi tệp:
+
+| Bước | Thư mục (trong `output_dir`) | Tệp |
+|----|----|----|
+| Sàng lọc mù | `prisma/blind/` | `screen_R1.xlsx`, `screen_R2.xlsx`, `screen_collected.csv`; `review_sheet.csv` ở `prisma/` |
+| Toàn văn | `fulltext/` | `fulltext_R1.xlsx`, `fulltext_R2.xlsx`, `fulltext_check_sample.csv`, `fulltext_disagreements.csv`, `fulltext_counts.csv`, `fulltext_excluded.csv`, `included_studies.csv` |
+| Trích xuất | `extraction/` | `codebook.csv`, `extraction_R1.xlsx`, `extraction_R2.xlsx`, `extraction.csv`, `discrepancies.csv` |
+| Luồng tổng quan | `review/` | `prisma_review_counts.csv`, `PRISMA2020_review_data.csv`, `prisma_review.html`, `.pdf`, `.png`, `.svg` |
+
+## 12. Những lỗi YAML thường gặp
 
 | Hiện tượng | Nguyên nhân | Cách sửa |
 |----|----|----|
@@ -465,8 +531,11 @@ checklist:                                        # mục PRISMA mà gói không
 | `must be a date YYYY-MM-DD` | `2026-1-5` hoặc `05/01/2026` | viết đủ `2026-01-05` |
 | `Invalid search name(s)` | tên có dấu `-`, dấu cách hoặc bắt đầu bằng số | `B1_cpt`, không phải `1-cpt` |
 | `unknown search(es)` trong `imports` | tên trong `files` không phải khối hay giao | dùng đúng tên khối hoặc tên giao |
+| `review$reasons must map codes to labels` | viết lý do dạng danh sách (`- không về tài chính`) | `E1: không về tài chính` |
+| `Invalid field name(s) in review` | tên trường có `-`, dấu cách hoặc bắt đầu bằng số | `cpt_place`, `Q1` |
+| `review$check_share must be between 0 and 1` | `check_share: 20` | `check_share: 0.2` |
 
-## 12. Kiểm tra, chạy thử và đóng băng
+## 13. Kiểm tra, chạy thử và đóng băng
 
 ``` r
 
@@ -493,7 +562,7 @@ tác giả biết phải có. Khi đã ổn:
 Về sau, cập nhật tìm kiếm định kỳ bằng `sr_update(cfg)` với **cùng** tệp
 này. Lần tải trước được lưu nguyên để so sánh.
 
-## 13. Ghi vào phần Phương pháp
+## 14. Ghi vào phần Phương pháp
 
 | Mục PRISMA 2020 | Lấy từ |
 |----|----|
@@ -501,6 +570,11 @@ này. Lần tải trước được lưu nguyên để so sánh.
 | 7 Chiến lược tìm kiếm | `blocks`, `intersections`, `doc_types`, `from_date`/`to_date`: bảng `tab_search.tex` |
 | 8 Quy trình chọn lọc | `screening` (nguyên văn quy tắc + nhãn), tệp quyết định, số người đọc, kappa |
 | 5 Tiêu chí đủ điều kiện | `doc_types`, thời kỳ, quy tắc sàng lọc |
+| 9 Quy trình thu thập dữ liệu | `review$check_share`: một người trích xuất, người thứ hai kiểm một mẫu; `extraction/discrepancies.csv` |
+| 10a–b Các biến dữ liệu | `review$extraction`: `extraction/codebook.csv` |
+| 11 Đánh giá nguy cơ sai lệch | `review$appraisal` (trả lời yes / no / unclear) |
+| 16a Chọn nghiên cứu | [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md): `review/prisma_review_counts.csv` và sơ đồ |
+| 16b Nghiên cứu bị loại | `review$reasons`: `fulltext/fulltext_excluded.csv` |
 | 24a Đăng ký protocol | `checklist`; có thể dẫn commit chứa `sysrev.yml` |
 
 Nộp `sysrev.yml` làm tài liệu bổ sung: người phản biện đọc được toàn bộ

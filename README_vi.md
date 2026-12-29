@@ -1,4 +1,4 @@
-# sysrevR 1.3.0 (tiếng Việt)
+# sysrevR 1.3.1 (tiếng Việt)
 
 *English:
 [README.md](https://trandangtuyen.github.io/sysrevR/README.md).*
@@ -189,7 +189,7 @@ source(system.file("validation", "tai_lap_paper8_v03.R", package = "sysrevR"))
   macro + bảng. **Xong (46/46 khớp Phần D paper8).**
 - v1.2 —
   [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md):
-  báo cáo mẫu bibliometrix (Aria & Cuccurullo 2022), sáu mục, bộ hình
+  báo cáo mẫu bibliometrix (Aria và Cuccurullo, 2017), sáu mục, bộ hình
   1a–6c cho toàn corpus (`"all"`), các bản ghi giao đã giữ (`"kept"`) và
   từng khối (`"blocks"`); kết quả ở `biblio/report/<corpus>/`.
 - v0.2.1 — câu thông báo tiếng Việt chuyển ra `inst/i18n/vi.json`; mã R
@@ -219,6 +219,24 @@ source(system.file("validation", "tai_lap_paper8_v03.R", package = "sysrevR"))
   test HTTP giả lập cho 4 nguồn, README tiếng Anh, pkgdown,
   CONTRIBUTING, codemeta, bản thảo bài JOSS. Nộp CRAN sau khi 0.2.1 được
   nhận.
+- v1.3 — tổng quan hệ thống đầy đủ:
+  [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md)/[`sr_screen_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_collect.md)
+  (sàng lọc mù hai người đọc, kappa),
+  [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md)/[`sr_fulltext_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_apply.md)
+  (toàn văn, mẫu kiểm),
+  [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md)/[`sr_extract_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_collect.md)
+  (trích xuất, đánh giá chất lượng),
+  [`sr_snowball()`](https://trandangtuyen.github.io/sysrevR/reference/sr_snowball.md)
+  (tìm theo trích dẫn),
+  [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
+  (luồng PRISMA của tổng quan); mục `review:` trong `sysrev.yml`. Chỉ
+  đưa lên GitHub.
+- v1.3.1 — hoàn thiện hướng dẫn
+  [`vignette("sysrevR")`](https://trandangtuyen.github.io/sysrevR/articles/sysrevR.md)
+  và
+  [`vignette("sysrev-yml")`](https://trandangtuyen.github.io/sysrevR/articles/sysrev-yml.md)
+  (cả bản tiếng Việt) cho tổng quan đầy đủ; tiêu đề và
+  `citation("sysrevR")` theo phạm vi mới; thêm `CITATION.cff`.
 
 ------------------------------------------------------------------------
 

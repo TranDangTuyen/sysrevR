@@ -15,7 +15,7 @@ also written to `review_sheet.csv` (columns `decision_&amp;lt;reviewer&amp;gt;`,
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@ also written to `review_sheet.csv` (columns `decision_&amp;lt;reviewer&amp;gt;`,
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Gather the blinded worksheets</h1>
-      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/v1.3.0/R/review_sr.R" class="external-link"><code>R/review_sr.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/main/R/review_sr.R" class="external-link"><code>R/review_sr.R</code></a></small>
       <div class="d-none name"><code>sr_screen_collect.Rd</code></div>
     </div>
 
@@ -100,8 +100,8 @@ objects when two reviewers), `file`.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">w</span>, <span class="va">p</span><span class="op">[[</span><span class="va">r</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="fu">sr_screen_collect</span><span class="op">(</span><span class="va">cfg</span>, <span class="va">s</span><span class="op">)</span><span class="op">$</span><span class="va">agreement</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Worksheet for the authors: /tmp/RtmpkjXPDX/sysrevR_example_1bd05bcce9f6/sysrev_output/openalex_wos_scopus/prisma/review_sheet.csv (7 records). Fill decision_R1 ... with 1 (keep) or 0 (exclude).</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Decisions copied to /tmp/RtmpkjXPDX/sysrevR_example_1bd05bcce9f6/sysrev_output/openalex_wos_scopus/prisma/review_sheet.csv; apply them with sr_screen_apply(cfg).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Worksheet for the authors: /tmp/RtmpjLIgHS/sysrevR_example_1c773c4f4cca/sysrev_output/openalex_wos_scopus/prisma/review_sheet.csv (7 records). Fill decision_R1 ... with 1 (keep) or 0 (exclude).</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Decisions copied to /tmp/RtmpjLIgHS/sysrevR_example_1c773c4f4cca/sysrev_output/openalex_wos_scopus/prisma/review_sheet.csv; apply them with sr_screen_apply(cfg).</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Collected screen: 7 records; decided R1 7, R2 7.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Agreement R1 vs R2: 7 records decided by both, 7 agree (100.0%), Cohen's kappa = NA</span>
 </code></pre></div>

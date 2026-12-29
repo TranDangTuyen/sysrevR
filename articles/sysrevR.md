@@ -1,12 +1,42 @@
 # From searches to a PRISMA 2020 report with sysrevR
 
 sysrevR runs one search design, written in advance, in OpenAlex, Web of
-Science and Scopus; merges and de-duplicates the records with declared
-rules; screens titles; and reports every count of a multi-database
-PRISMA 2020 flow (Page et al. 2021). This vignette uses a small example
-project whose downloaded records are shipped with the package, so every
-step runs offline and without API keys. The records are invented for the
-illustration.
+Science, Scopus and PubMed (and reads exports from databases without an
+API); merges and de-duplicates the records with declared rules; screens
+titles; reports every count of a multi-database PRISMA 2020 flow (Page
+et al. 2021); describes the field with bibliometrix (Aria and Cuccurullo
+2017); checks a manuscript against its references; and, for a full
+systematic review, runs blinded title/abstract screening, full-text
+assessment, data extraction and appraisal, and the PRISMA 2020 flow of
+the review.
+
+This vignette uses a small example project whose downloaded records are
+shipped with the package, so every step runs offline and without API
+keys. The records are invented for the illustration. The companion
+vignette
+[`vignette("sysrev-yml", package = "sysrevR")`](https://trandangtuyen.github.io/sysrevR/articles/sysrev-yml.md)
+explains every field of the configuration file.
+
+| Use | Sections |
+|----|----|
+| Bibliometric map that positions a paper (searches, merge, title rule, PRISMA counts) | 1-4, 9 |
+| Checking a manuscript | 5-8 |
+| Full systematic review (two reviewers, full text, extraction, review flow) | 10 |
+| Keeping the searches up to date, other databases, one command | 11-13 |
+
+## 0. Installation and citation
+
+``` r
+
+install.packages("remotes")
+remotes::install_github("TranDangTuyen/sysrevR", build_vignettes = TRUE)
+packageVersion("sysrevR")       # 1.3.1
+citation("sysrevR")
+```
+
+Optional packages: ‘bibliometrix’ (section 9), ‘ggplot2’ (figures),
+‘PRISMA2020’ and ‘rsvg’ (diagrams), ‘openxlsx’ (worksheets with
+drop-down lists), ‘xml2’ (Word manuscripts), ‘keyring’ (API keys).
 
 ## 1. The project
 
@@ -27,7 +57,7 @@ cfg
 #>   period:    1990-01-01 - 2026-12-20
 #>   blocks:    3 (3 queries)
 #>   intersect: 2
-#>   output:    /tmp/RtmpvGL2vF/sysrevR_example_1f981d6b329c/sysrev_output/openalex_wos_scopus
+#>   output:    /tmp/Rtmpv8XH7t/sysrevR_example_20521fc9d516/sysrev_output/openalex_wos_scopus
 cfg$searches[, c("qid", "role", "query")]
 #>           qid         role                                              query
 #> 1    B1_cpt_1        block                    "prospect theory" AND portfolio
@@ -311,42 +341,235 @@ cc$clusters[, c("cluster", "works", "cited_in_manuscript", "central_works")]
 #> 2                                      Investor sentiment and stock (2006) | Retail sentiment, attention and (2016)
 ```
 
-The standard bibliometrix report (Aria and Cuccurullo 2022) –
-descriptive figures 1a-1f, co-citation of references and sources,
-historiograph, keyword co-occurrences and MCA, thematic map,
-collaboration of authors, institutions and countries – is written by
+## 9. Bibliometric description and the standard report
+
+[`sr_biblio()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio.md)
+converts the corpus to a ‘bibliometrix’ data frame and writes the block
+profiles, the cross-citation between blocks, the intersections and the
+topic mentions declared in `mentions:`;
+[`sr_figures()`](https://trandangtuyen.github.io/sysrevR/reference/sr_figures.md)
+draws figures F01-F11 and
+[`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md)
+writes the LaTeX macros and tables (Table 1 of a paper). The standard
+bibliometrix report – descriptive figures 1a-1f, co-citation of
+references and sources, historiograph, keyword co-occurrences and MCA,
+thematic map, collaboration of authors, institutions and countries
+(sections 1-6, figures 1a-6c) – is written by
 [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md)
-for the whole corpus, the kept intersection records and, if asked, each
-block (`biblio/report/<corpus>/`). It needs ‘bibliometrix’ and is slow
-on large corpora, so it is not part of the default
+for the whole corpus (`"all"`), the intersection records kept by the
+screening (`"kept"`) and, if asked, each block (`"blocks"`), in
+`biblio/report/<corpus>/`. These steps need ‘bibliometrix’ and ‘ggplot2’
+and are slow on large corpora; the report is not part of the default
 [`sr_run()`](https://trandangtuyen.github.io/sysrevR/reference/sr_run.md)
 steps.
 
 ``` r
 
-r <- sr_biblio_report(cfg, corpus = c("all", "kept"))   # or sr_run(path, steps = c(..., "report"))
+b <- sr_biblio(m, cfg, screening = s)
+sr_figures(cfg, m, b, screening = s)
+sr_latex(cfg, m, pc, b)
+r <- sr_biblio_report(cfg, b, screening = s, corpus = c("all", "kept"))
 r$corpora
 ```
 
-**Full systematic review (1.3.0).** When the intersection searches are
-the evidence base of a full review, each reviewer screens titles and
-abstracts in a blinded worksheet; the decisions are gathered (Cohen’s
-kappa) and applied as above; full texts, extraction and appraisal follow
-in worksheets declared in the `review:` section of `sysrev.yml`, and
-[`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
-draws the flow of the review.
+## 10. Full systematic review
+
+When the intersection searches are the evidence base of a full review,
+the records kept go through the stages of PRISMA 2020 items 8-11 and 16:
+two reviewers screen titles and abstracts independently, full texts are
+assessed (with a check sample by the second reviewer), data are
+extracted and studies appraised, and the flow of the review is reported.
+The reasons for exclusion, the extraction fields and the appraisal items
+are declared in the `review:` section of `sysrev.yml`
+([`vignette("sysrev-yml")`](https://trandangtuyen.github.io/sysrevR/articles/sysrev-yml.md),
+section 11). Every worksheet is a spreadsheet (`.xlsx` with drop-down
+lists when ‘openxlsx’ is installed; `.csv` here), and rewriting a
+worksheet keeps what has been typed.
+
+We start from a fresh copy of the example project:
 
 ``` r
 
-sr_screen_blind(s, cfg)                     # prisma/blind/screen_R1.xlsx, screen_R2.xlsx
-sr_screen_collect(cfg, s); sr_screen_apply(cfg)
-sr_fulltext_sheet(cfg); sr_fulltext_apply(cfg)
-sr_extract_sheet(cfg); sr_extract_collect(cfg)
-cand <- sr_snowball(cfg); sr_screen_blind(cand, cfg, name = "snowball")
-sr_prisma_review(cfg)
+cfg2 <- sr_config(sr_example())
+m2 <- sr_merge(cfg2)
+s2 <- sr_screen(m2, cfg2)
+nrow(s2$sheet)                         # intersection records to screen
+#> [1] 7
 ```
 
-## 9. Updating the searches
+### 10.1 Blinded title and abstract screening
+
+[`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md)
+writes one worksheet per reviewer, in the same random order, with
+titles, abstracts and links from OpenAlex. It never shows the title
+rule, any suggestion or the other reviewer’s decisions; the first
+`calibration` records are marked for a joint calibration exercise. Here
+abstracts are skipped to stay offline.
+
+``` r
+
+p <- sr_screen_blind(s2, cfg2, abstracts = FALSE, format = "csv")
+basename(p)
+#> [1] "screen_R1.csv" "screen_R2.csv"
+a <- read.csv(p[["R1"]], colClasses = "character")
+names(a)
+#>  [1] "seq"         "id"          "calibration" "year"        "type"        "source"     
+#>  [7] "title"       "abstract"    "doi_url"     "oa_url"      "decision"    "reason"     
+#> [13] "note"
+```
+
+Each reviewer types 1 (keep) or 0 (exclude) in `decision`, and a reason
+code (E1-E7 by default) for an exclusion. We simulate two reviewers who
+disagree on one record:
+
+``` r
+
+b <- read.csv(p[["R2"]], colClasses = "character")
+a$decision <- "1"
+b$decision <- "1"; b$decision[1] <- "0"; b$reason[1] <- "E1"
+write.csv(a, p[["R1"]], row.names = FALSE)
+write.csv(b, p[["R2"]], row.names = FALSE)
+r <- sr_screen_collect(cfg2, s2)
+r$agreement
+#> Agreement R1 vs R2: 7 records decided by both, 6 agree (85.7%), Cohen's kappa = 0.00
+#>   1 disagreements: fill `final` in the worksheet
+```
+
+[`sr_screen_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_collect.md)
+reports Cohen’s kappa (overall and on the calibration rows), writes
+`screen_collected.csv` with a `final` column for the disagreements, and
+copies the decisions to `review_sheet.csv`. After the reviewers settle
+the disagreement,
+[`sr_screen_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_apply.md)
+turns the decisions into the overrides file, as in section 3:
+
+``` r
+
+cl <- read.csv(r$file, colClasses = "character", fileEncoding = "UTF-8-BOM")
+cl$final[cl$decision_R1 != cl$decision_R2] <- "1"
+write.csv(cl, r$file, row.names = FALSE)
+r <- sr_screen_collect(cfg2, s2)
+invisible(sr_screen_apply(cfg2))
+s2 <- sr_screen(m2, cfg2)
+table(kept = s2$sheet$decision)
+#> kept
+#> 1 
+#> 7
+```
+
+### 10.2 Full-text eligibility
+
+The first reviewer assesses every record kept; the second assesses a
+check sample (`check_share`, default 20%, drawn once and kept). Columns:
+`retrieved` (1 obtained, 0 not retrieved), `decision` (1 include, 0
+exclude) and `reason`.
+
+``` r
+
+p <- sr_fulltext_sheet(cfg2, s2, lookup = FALSE, format = "csv")
+a <- read.csv(p[["R1"]], colClasses = "character")
+a$retrieved <- "1"; a$decision <- "1"
+if (nrow(a) > 1) { a$decision[1] <- "0"; a$reason[1] <- "E4" }
+write.csv(a, p[["R1"]], row.names = FALSE)
+b <- read.csv(p[["R2"]], colClasses = "character")
+if (nrow(b)) {
+  i <- match(b$id, a$id)
+  b$retrieved <- a$retrieved[i]; b$decision <- a$decision[i]; b$reason <- a$reason[i]
+  write.csv(b, p[["R2"]], row.names = FALSE)
+}
+ft <- sr_fulltext_apply(cfg2)
+ft$counts[, c("key", "n")]
+#>             key n
+#> 1        sought 7
+#> 2 not_retrieved 0
+#> 3      assessed 7
+#> 4      excluded 1
+#> 5   excluded_E4 1
+#> 6      included 6
+#> 7       pending 0
+```
+
+Disagreements between the reviewers go to
+`fulltext/fulltext_disagreements.csv` and are settled in its `final` and
+`final_reason` columns; the excluded reports with their reasons (PRISMA
+item 16b) are in `fulltext_excluded.csv`, the included studies in
+`included_studies.csv`.
+
+### 10.3 Data extraction and appraisal
+
+Extraction fields and appraisal items come from `review:` in
+`sysrev.yml`. For the illustration we add them to the configuration in
+memory:
+
+``` r
+
+cfg2$review$extraction <- list(algorithm = list(label = "RL algorithm", options = c("PPO", "DQN", "other")),
+                               market = list(label = "Market and data period", options = NULL))
+cfg2$review$appraisal <- c(Q1 = "Out-of-sample test separated in time?")
+p <- sr_extract_sheet(cfg2, format = "csv")
+e <- read.csv(p[["R1"]], colClasses = "character")
+names(e)
+#> [1] "id"        "year"      "title"     "doi_url"   "algorithm" "market"    "Q1"        "note"
+e$algorithm <- "PPO"; e$market <- "US equities, 2010-2020"; e$Q1 <- "yes"
+write.csv(e, p[["R1"]], row.names = FALSE)
+x <- sr_extract_collect(cfg2)
+x$data[, c("id", "algorithm", "Q1")]
+#>                             id algorithm  Q1
+#> 1 https://openalex.org/W900304       PPO yes
+#> 2           doi:10.5555/ex.503       PPO yes
+#> 3 https://openalex.org/W900501       PPO yes
+#> 4 https://openalex.org/W900303       PPO yes
+#> 5 https://openalex.org/W900502       PPO yes
+#> 6           doi:10.5555/ex.505       PPO yes
+```
+
+The codebook (`extraction/codebook.csv`) lists every field with its
+label and options; fields checked by the second reviewer that differ are
+listed in `extraction/discrepancies.csv`.
+
+### 10.4 Citation searching and the flow of the review
+
+[`sr_snowball()`](https://trandangtuyen.github.io/sysrevR/reference/sr_snowball.md)
+runs one round of backward and forward citation searching in OpenAlex
+from the included studies, keeps records within the review window that
+have not been screened, and returns candidates that are screened like
+the database records (it needs the network):
+
+``` r
+
+cand <- sr_snowball(cfg2)
+sr_screen_blind(cand, cfg2, name = "snowball")
+sr_screen_collect(cfg2, name = "snowball")
+```
+
+[`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md)
+reports the PRISMA 2020 flow of the review – records identified by
+database, duplicates, screened, excluded, reports sought, not retrieved,
+assessed, excluded with reasons, included – and, with ‘PRISMA2020’,
+draws it in `review/`:
+
+``` r
+
+pr <- sr_prisma_review(cfg2, draw = FALSE)
+pr[, c("key", "n")]
+#>                    key n
+#> 1           identified 8
+#> 2  identified_openalex 4
+#> 3       identified_wos 1
+#> 4    identified_scopus 3
+#> 5           duplicates 1
+#> 6             screened 7
+#> 7   excluded_screening 0
+#> 8               sought 7
+#> 9        not_retrieved 0
+#> 10            assessed 7
+#> 11   excluded_fulltext 1
+#> 12            included 6
+#> 13    pending_fulltext 0
+#> 14         excluded_E4 1
+```
+
+## 11. Updating the searches
 
 Months later, `sr_update(cfg)` runs the same design again: it archives
 the previous downloads, continues across quota limits, and reports the
@@ -360,7 +583,7 @@ u$new_records
 w <- sr_screen_sheet(u$screening, cfg, ids = u$new_intersection$id)
 ```
 
-## 10. PubMed, other databases and reference managers
+## 12. PubMed, other databases and reference managers
 
 PubMed is a fourth searchable source: add `pubmed` to `sources:`; every
 term of the core string is tagged `[tiab]` and the document types become
@@ -408,14 +631,16 @@ head(readLines(out), 9)
 #> [9] "ER  - "
 ```
 
-## 11. One command
+## 13. One command
 
-`sr_run("sysrev.yml")` chains every step: search, merge, screening,
-bibliometric description (with ‘bibliometrix’), PRISMA counts and
-diagram, figures (with ‘ggplot2’), LaTeX macros and tables, citation
-audit, coverage, co-citation clusters, checklist and a short report. Raw
-Web of Science and Scopus records stay in the local cache: the
-providers’ terms do not allow redistribution.
+`sr_run("sysrev.yml")` chains the steps of a bibliometric map: search,
+merge, screening, bibliometric description (with ‘bibliometrix’), PRISMA
+counts and diagram, figures (with ‘ggplot2’), LaTeX macros and tables,
+citation audit, coverage, co-citation clusters, checklist and a short
+report; `steps = c(..., "report")` adds the standard bibliometrix
+report. The stages of a full review (section 10) wait for the reviewers
+and are run one by one. Raw Web of Science and Scopus records stay in
+the local cache: the providers’ terms do not allow redistribution.
 
 ## References
 
@@ -430,3 +655,7 @@ diagrams. *Campbell Systematic Reviews* 18:e1230. <doi:10.1002/cl2.1230>
 Cohen J (1960). A coefficient of agreement for nominal scales.
 *Educational and Psychological Measurement* 20(1):37-46.
 <doi:10.1177/001316446002000104>
+
+Aria M, Cuccurullo C (2017). bibliometrix: An R-tool for comprehensive
+science mapping analysis. *Journal of Informetrics* 11(4):959-975.
+<doi:10.1016/j.joi.2017.08.007>

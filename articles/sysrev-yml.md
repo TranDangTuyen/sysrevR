@@ -1,9 +1,9 @@
 # Designing sysrev.yml: the complete guide
 
-`sysrev.yml` is the **pre-registered search design** of a project. Every
-function of sysrevR reads it: where to search, with which strings, over
-which period, for which document types, with which de-duplication rules,
-how titles are screened, and for which manuscript the numbers are
+`sysrev.yml` is the **search design, written in advance,** of a project.
+Every function of sysrevR reads it: where to search, with which strings,
+over which period, for which document types, with which de-duplication
+rules, how titles are screened, and for which manuscript the numbers are
 written. The file is written and frozen before any result is seen, so it
 is the protocol of the search (PRISMA 2020 items 5–8; Page et al.,
 2021). The manuscript, the PRISMA flow and every number come from this
@@ -35,6 +35,7 @@ Answer these seven questions, in this order, before opening the file.
 | 5 | Which titles are kept in the intersection searches? | `screening` |
 | 6 | Which manuscript receives the results, in which form? | `latex`, `manuscripts`, `biblio` |
 | 7 | Which PRISMA checklist items must the authors write themselves? | `checklist` |
+| 8 | For a full systematic review: which reasons for exclusion, which data to extract, which appraisal questions? | `review` |
 
 A **block** is one strand of literature: the union of the blocks, after
 de-duplication, is the corpus that is described. Each block should
@@ -69,6 +70,7 @@ never change the corpus.
 | `latex` | no | `prefix: Sr` | [`sr_latex()`](https://trandangtuyen.github.io/sysrevR/reference/sr_latex.md) |
 | `manuscripts` | no | none | [`sr_audit()`](https://trandangtuyen.github.io/sysrevR/reference/sr_audit.md), [`sr_coverage()`](https://trandangtuyen.github.io/sysrevR/reference/sr_coverage.md), [`sr_cocitation()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cocitation.md), [`sr_cite_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_cite_sheet.md) |
 | `checklist` | no | none | [`sr_checklist()`](https://trandangtuyen.github.io/sysrevR/reference/sr_checklist.md) |
+| `review` | no | reasons E1-E7, no fields, 20% check sample | [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md), [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md), [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md), [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md) (section 11) |
 | `notes` | no | — | read by no function; free notes for readers of the file |
 
 Any other field is ignored with the warning `Unknown field(s) ignored`,
@@ -151,13 +153,13 @@ q <- '("prospect theory" OR "loss aversion") AND "reinforcement learning"'
 for (s in c("openalex", "wos", "scopus", "pubmed"))
   cat(s, ":\n  ", sr_translate(q, s, cfg, role = "intersection"), "\n", sep = "")
 #> openalex:
-#>   title_and_abstract.search:("prospect theory" OR "loss aversion") AND "reinforcement learning",type:article|preprint|book-chapter,from_publication_date:1990-01-01,to_publication_date:2026-12-28
+#>   title_and_abstract.search:("prospect theory" OR "loss aversion") AND "reinforcement learning",type:article|preprint|book-chapter,from_publication_date:1990-01-01,to_publication_date:2026-12-29
 #> wos:
 #>   TS=(("prospect theory" OR "loss aversion") AND "reinforcement learning") AND DT=("Article" OR "Proceedings Paper" OR "Book Chapter")
 #> scopus:
 #>   TITLE-ABS-KEY(("prospect theory" OR "loss aversion") AND "reinforcement learning") AND DOCTYPE(ar OR cp OR ch) AND PUBYEAR > 1989
 #> pubmed:
-#>   (("prospect theory"[tiab] OR "loss aversion"[tiab]) AND "reinforcement learning"[tiab]) AND ("Journal Article"[pt] OR "Congress"[pt] OR "Preprint"[pt]) AND 1990/01/01:2026/12/28[dp]
+#>   (("prospect theory"[tiab] OR "loss aversion"[tiab]) AND "reinforcement learning"[tiab]) AND ("Journal Article"[pt] OR "Congress"[pt] OR "Preprint"[pt]) AND 1990/01/01:2026/12/29[dp]
 ```
 
 [`sr_config()`](https://trandangtuyen.github.io/sysrevR/reference/sr_config.md)
@@ -390,7 +392,74 @@ and is the default manuscript of
 Keys of `checklist` are PRISMA 2020 item numbers in quotes; text given
 there replaces what sysrevR would write.
 
-## 11. Common YAML mistakes
+## 11. Full systematic review (`review`)
+
+The `review:` section is read only by the stages of a full systematic
+review (vignette `sysrevR`, section 10). It is optional: without it the
+reasons for exclusion are E1-E7, no extraction field or appraisal item
+is defined, and the second reviewer checks 20% of the full texts and
+extractions.
+
+``` yaml
+review:
+  reasons:                          # codes for exclusion (title/abstract and full text)
+    E1: not about financial or investment decisions
+    E2: no financial asset
+    E3: component of the review question not used in the model
+    E4: not a quantitative study
+    E5: ineligible publication type (abstract only / thesis / duplicate version)
+    E6: outside the time window
+    E7: language not readable
+  extraction:                       # one column per field in the extraction worksheet
+    algorithm: {label: RL algorithm, options: [DQN, PPO, A2C, DDPG, SAC, other, none]}
+    cpt_place: {label: Where CPT enters, options: [reward, constraint, objective, none]}
+    market: Market and data period  # free text: label only
+  appraisal:                        # answered yes / no / unclear
+    Q1: Out-of-sample test separated in time?
+    Q2: Transaction costs included?
+    Q3: Simple benchmark (1/N or buy-and-hold)?
+  check_share: 0.2                  # share checked by the second reviewer (full text, extraction)
+  calibration: 50                   # first records screened jointly before independent screening
+  seed: 2026                        # order of the blinded worksheets and check samples
+```
+
+| Key | Default | Meaning | Used by |
+|----|----|----|----|
+| `reasons` | E1-E7 above | code: label; the codes are the drop-down list of the `reason` columns; the labels appear in the PRISMA diagram | [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md), [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md), [`sr_fulltext_apply()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_apply.md), [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md) |
+| `extraction` | none | field: label, or field: {label, options}; options become a drop-down list | [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md), [`sr_extract_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_collect.md) |
+| `appraisal` | none | item: question; answers yes / no / unclear | [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md), [`sr_extract_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_collect.md) |
+| `check_share` | 0.2 | share (0-1) of records assessed again by the second reviewer; the sample is drawn once and kept | [`sr_fulltext_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_fulltext_sheet.md), [`sr_extract_sheet()`](https://trandangtuyen.github.io/sysrevR/reference/sr_extract_sheet.md) |
+| `calibration` | 50 | number of records, at the top of the blinded worksheets, marked for joint calibration; kappa is reported on them separately | [`sr_screen_blind()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_blind.md), [`sr_screen_collect()`](https://trandangtuyen.github.io/sysrevR/reference/sr_screen_collect.md) |
+| `seed` | 2026 | seed of the random order and of the check samples | same |
+
+Rules:
+
+- Field and item names follow the search-name rule (letters, digits,
+  `_`; first character a letter) and must be unique across `extraction`
+  and `appraisal`; they become column names.
+- Quote options that YAML would read as logical values:
+  `options: ["no", reward, constraint]`.
+- Codes in `reasons` can be renamed or added (`E8: retracted`), but
+  should not change after screening has started: the worksheets store
+  the codes, not the labels.
+- Choose the reasons from the eligibility criteria of the protocol
+  (PRISMA 2020 item 5), so that every exclusion at full text maps to one
+  criterion (item 16b).
+- The check sample is drawn once and kept in `*_check_sample.csv`;
+  records added later (for example from citation searching) are sampled
+  at the current `check_share`, and records already drawn are not drawn
+  again.
+
+Where the files go:
+
+| Stage | Folder (under `output_dir`) | Files |
+|----|----|----|
+| Blinded screening | `prisma/blind/` | `screen_R1.xlsx`, `screen_R2.xlsx`, `screen_collected.csv`; `review_sheet.csv` in `prisma/` |
+| Full text | `fulltext/` | `fulltext_R1.xlsx`, `fulltext_R2.xlsx`, `fulltext_check_sample.csv`, `fulltext_disagreements.csv`, `fulltext_counts.csv`, `fulltext_excluded.csv`, `included_studies.csv` |
+| Extraction | `extraction/` | `codebook.csv`, `extraction_R1.xlsx`, `extraction_R2.xlsx`, `extraction.csv`, `discrepancies.csv` |
+| Flow of the review | `review/` | `prisma_review_counts.csv`, `PRISMA2020_review_data.csv`, `prisma_review.html`, `.pdf`, `.png`, `.svg` |
+
+## 12. Common YAML mistakes
 
 | Symptom | Cause | Fix |
 |----|----|----|
@@ -402,8 +471,11 @@ there replaces what sysrevR would write.
 | `must be a date YYYY-MM-DD` | `2026-1-5` | `2026-01-05` |
 | `Invalid search name(s)` | `-`, space, or leading digit | `B1_cpt` |
 | `unknown search(es)` in `imports` | file mapped to a name that is not a search | use a block or intersection name |
+| `review$reasons must map codes to labels` | reasons written as a list (`- not about finance`) | `E1: not about finance` |
+| `Invalid field name(s) in review` | field name with `-`, space or a leading digit | `cpt_place`, `Q1` |
+| `review$check_share must be between 0 and 1` | `check_share: 20` | `check_share: 0.2` |
 
-## 12. Check, pilot and freeze
+## 13. Check, pilot and freeze
 
 ``` r
 
@@ -418,13 +490,14 @@ sr_progress(cfg)                                     #    hits per string
 Skim 20–30 titles per string in the pilot; narrow strings that return
 many off-topic records, widen those that miss classics the authors know
 must be there. Then: (1) set `to_date` if the period is to be fixed; (2)
-commit `sysrev.yml` with its date — the evidence of pre-registration;
-(3) run every database with `sr_run("sysrev.yml")`. WoS and Scopus have
-daily or weekly quotas: the run stops cleanly and continues where it
-stopped the next day. Later, update with `sr_update(cfg)` and the
-**same** file; the earlier round is archived for comparison.
+commit `sysrev.yml` with its date — the evidence that the design came
+before the results; (3) run every database with `sr_run("sysrev.yml")`.
+WoS and Scopus have daily or weekly quotas: the run stops cleanly and
+continues where it stopped the next day. Later, update with
+`sr_update(cfg)` and the **same** file; the earlier round is archived
+for comparison.
 
-## 13. Reporting in the methods
+## 14. Reporting in the methods
 
 | PRISMA 2020 item | From |
 |----|----|
@@ -432,6 +505,11 @@ stopped the next day. Later, update with `sr_update(cfg)` and the
 | 6 Information sources | `sources`, `imports`, dates (`\<prefix>PrDate…`) |
 | 7 Search strategy | `blocks`, `intersections`, `doc_types`, dates: `tab_search.tex` |
 | 8 Selection process | `screening` (rule verbatim + labels), overrides file, reviewers, kappa |
+| 9 Data collection process | `review$check_share`: one reviewer extracts, a second checks a sample; `extraction/discrepancies.csv` |
+| 10a-b Data items | `review$extraction`: `extraction/codebook.csv` |
+| 11 Study risk of bias assessment | `review$appraisal` (answers yes / no / unclear) |
+| 16a Study selection | [`sr_prisma_review()`](https://trandangtuyen.github.io/sysrevR/reference/sr_prisma_review.md): `review/prisma_review_counts.csv` and diagram |
+| 16b Excluded studies | `review$reasons`: `fulltext/fulltext_excluded.csv` |
 | 24a Registration | `checklist`; the commit holding `sysrev.yml` can be cited |
 
 Publish `sysrev.yml` as supplementary material: reviewers read the whole

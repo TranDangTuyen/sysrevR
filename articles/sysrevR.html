@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sysrevR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -54,19 +54,68 @@
       <h1>From searches to a PRISMA 2020 report with sysrevR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/v1.3.0/vignettes/sysrevR.Rmd" class="external-link"><code>vignettes/sysrevR.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/TranDangTuyen/sysrevR/blob/main/vignettes/sysrevR.Rmd" class="external-link"><code>vignettes/sysrevR.Rmd</code></a></small>
       <div class="d-none name"><code>sysrevR.Rmd</code></div>
     </div>
 
     
     
 <p>sysrevR runs one search design, written in advance, in OpenAlex, Web
-of Science and Scopus; merges and de-duplicates the records with
-declared rules; screens titles; and reports every count of a
-multi-database PRISMA 2020 flow (Page et al. 2021). This vignette uses a
-small example project whose downloaded records are shipped with the
-package, so every step runs offline and without API keys. The records
-are invented for the illustration.</p>
+of Science, Scopus and PubMed (and reads exports from databases without
+an API); merges and de-duplicates the records with declared rules;
+screens titles; reports every count of a multi-database PRISMA 2020 flow
+(Page et al. 2021); describes the field with bibliometrix (Aria and
+Cuccurullo 2017); checks a manuscript against its references; and, for a
+full systematic review, runs blinded title/abstract screening, full-text
+assessment, data extraction and appraisal, and the PRISMA 2020 flow of
+the review.</p>
+<p>This vignette uses a small example project whose downloaded records
+are shipped with the package, so every step runs offline and without API
+keys. The records are invented for the illustration. The companion
+vignette <code><a href="../articles/sysrev-yml.html">vignette("sysrev-yml", package = "sysrevR")</a></code>
+explains every field of the configuration file.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Use</th>
+<th>Sections</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Bibliometric map that positions a paper (searches, merge, title
+rule, PRISMA counts)</td>
+<td>1-4, 9</td>
+</tr>
+<tr class="even">
+<td>Checking a manuscript</td>
+<td>5-8</td>
+</tr>
+<tr class="odd">
+<td>Full systematic review (two reviewers, full text, extraction, review
+flow)</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>Keeping the searches up to date, other databases, one command</td>
+<td>11-13</td>
+</tr>
+</tbody>
+</table>
+<div class="section level2">
+<h2 id="installation-and-citation">0. Installation and citation<a class="anchor" aria-label="anchor" href="#installation-and-citation"></a>
+</h2>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"TranDangTuyen/sysrevR"</span>, build_vignettes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"sysrevR"</span><span class="op">)</span>       <span class="co"># 1.3.1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"sysrevR"</span><span class="op">)</span></span></code></pre></div>
+<p>Optional packages: ‘bibliometrix’ (section 9), ‘ggplot2’ (figures),
+‘PRISMA2020’ and ‘rsvg’ (diagrams), ‘openxlsx’ (worksheets with
+drop-down lists), ‘xml2’ (Word manuscripts), ‘keyring’ (API keys).</p>
+</div>
 <div class="section level2">
 <h2 id="the-project">1. The project<a class="anchor" aria-label="anchor" href="#the-project"></a>
 </h2>
@@ -74,7 +123,7 @@ are invented for the illustration.</p>
 <code><a href="../reference/sr_init.html">sr_init()</a></code> writes a commented template;
 <code><a href="../reference/sr_example.html">sr_example()</a></code> copies the example project to a temporary
 folder.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/TranDangTuyen/sysrevR" class="external-link">sysrevR</a></span><span class="op">)</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_example.html">sr_example</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">cfg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_config.html">sr_config</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span></span>
@@ -84,7 +133,7 @@ folder.</p>
 <span><span class="co">#&gt;   period:    1990-01-01 - 2026-12-20</span></span>
 <span><span class="co">#&gt;   blocks:    3 (3 queries)</span></span>
 <span><span class="co">#&gt;   intersect: 2</span></span>
-<span><span class="co">#&gt;   output:    /tmp/RtmpvGL2vF/sysrevR_example_1f981d6b329c/sysrev_output/openalex_wos_scopus</span></span>
+<span><span class="co">#&gt;   output:    /tmp/Rtmpv8XH7t/sysrevR_example_20521fc9d516/sysrev_output/openalex_wos_scopus</span></span>
 <span><span class="va">cfg</span><span class="op">$</span><span class="va">searches</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"qid"</span>, <span class="st">"role"</span>, <span class="st">"query"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;           qid         role                                              query</span></span>
 <span><span class="co">#&gt; 1    B1_cpt_1        block                    "prospect theory" AND portfolio</span></span>
@@ -94,7 +143,7 @@ folder.</p>
 <span><span class="co">#&gt; 5 X_sent_rl_1 intersection sentiment AND "reinforcement learning" AND trading</span></span></code></pre></div>
 <p>The core boolean string is the same in every database; sysrevR adds
 the field and filter syntax:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="va">cfg</span><span class="op">$</span><span class="va">searches</span><span class="op">$</span><span class="va">query</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
 <span><span class="fu"><a href="../reference/sr_translate.html">sr_translate</a></span><span class="op">(</span><span class="va">q</span>, <span class="st">"wos"</span>, <span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "TS=(\"prospect theory\" AND portfolio) AND DT=(\"Article\" OR \"Proceedings Paper\")"</span></span>
@@ -107,7 +156,7 @@ a quota stopped. Here the downloads are already in the cache.</p>
 <div class="section level2">
 <h2 id="merge-and-de-duplicate">2. Merge and de-duplicate<a class="anchor" aria-label="anchor" href="#merge-and-de-duplicate"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_merge.html">sr_merge</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="va">m</span></span>
 <span><span class="co">#&gt; sysrevR merge (OpenAlex + Web of Science Core Collection + Scopus)</span></span>
@@ -131,7 +180,7 @@ linked to its OpenAlex work for full metadata; records without one are
 </h2>
 <p>Intersection searches measure how often the literatures meet. Their
 hits are screened by a declared title rule plus hand decisions:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen.html">sr_screen</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="va">s</span><span class="op">$</span><span class="va">sheet</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"dbs"</span>, <span class="st">"decision"</span>, <span class="st">"reason"</span>, <span class="st">"rule_only_outside_openalex"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                                                                title             dbs decision</span></span>
@@ -155,7 +204,7 @@ inclusion and the exclusion pattern, still need a person (PRISMA 2020
 item 8). <code><a href="../reference/sr_screen_sheet.html">sr_screen_sheet()</a></code> writes a worksheet with one
 decision column per reviewer; it never overwrites decisions already
 typed.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_sheet.html">sr_screen_sheet</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="va">w</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"rule_decision"</span>, <span class="st">"conflict"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                                                               title rule_decision conflict</span></span>
@@ -165,7 +214,7 @@ typed.</p>
 <p>The reviewers open <code>review_sheet.csv</code> in a spreadsheet and
 type 1 (keep) or 0 (exclude). Here we simulate two reviewers who
 disagree on one title:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span><span class="op">$</span><span class="va">decision_R1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0"</span>, <span class="st">"0"</span>, <span class="st">"1"</span><span class="op">)</span></span>
 <span><span class="va">w</span><span class="op">$</span><span class="va">decision_R2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="st">"0"</span>, <span class="st">"1"</span><span class="op">)</span></span>
 <span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">w</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">w</span>, <span class="st">"file"</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
@@ -174,7 +223,7 @@ disagree on one title:</p>
 <span><span class="co">#&gt;   1 disagreements: fill `final` in the worksheet</span></span></code></pre></div>
 <p>Agreed decisions go to the overrides file; the disagreement waits for
 a <code>final</code> decision:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_apply.html">sr_screen_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">$</span><span class="va">unresolved</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"title"</span>, <span class="st">"decision_R1"</span>, <span class="st">"decision_R2"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                                                               title decision_R1 decision_R2</span></span>
@@ -188,7 +237,7 @@ a <code>final</code> decision:</p>
 <div class="section level2">
 <h2 id="prisma-2020-counts-and-checklist">4. PRISMA 2020 counts and checklist<a class="anchor" aria-label="anchor" href="#prisma-2020-counts-and-checklist"></a>
 </h2>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_prisma.html">sr_prisma</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">cfg</span>, <span class="va">s</span>, draw <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">pc</span><span class="op">[</span><span class="va">pc</span><span class="op">$</span><span class="va">key</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hits_blocks"</span>, <span class="st">"dup_within"</span>, <span class="st">"dup_across"</span>, <span class="st">"union"</span>, <span class="st">"not_retrieved"</span>, <span class="st">"corpus"</span>,</span>
 <span>                 <span class="st">"screened_x"</span>, <span class="st">"included_x"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"key"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
@@ -206,7 +255,7 @@ also draws the diagram. <code><a href="../reference/sr_checklist.html">sr_checkl
 that follow from the configuration and the counts, marks the items that
 do not apply to a bibliometric map, and leaves the rest to the
 authors:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ck</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_checklist.html">sr_checklist</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">pc</span>, <span class="va">m</span><span class="op">)</span></span>
 <span><span class="va">ck</span><span class="op">[</span><span class="va">ck</span><span class="op">$</span><span class="va">item</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"6"</span>, <span class="st">"13b"</span>, <span class="st">"16a"</span>, <span class="st">"24a"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"item"</span>, <span class="st">"topic"</span>, <span class="st">"text"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    item                                topic</span></span>
@@ -231,7 +280,7 @@ authors:</p>
 names the LaTeX files and the <code>.bib</code>. <code><a href="../reference/sr_audit.html">sr_audit()</a></code>
 runs thirteen checks (A1-A13); with <code>check_doi = TRUE</code> it
 also compares each DOI with OpenAlex.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_audit.html">sr_audit</a></span><span class="op">(</span><span class="va">cfg</span>, check_doi <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">a</span></span>
 <span><span class="co">#&gt; Citation audit example_paper: 16 citation commands, 11 cited works</span></span>
@@ -257,7 +306,7 @@ also compares each DOI with OpenAlex.</p>
 </h2>
 <p>Are the most cited works of the corpus, and the works the corpus
 itself cites most, in the manuscript’s references?</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_coverage.html">sr_coverage</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">a</span>, <span class="va">m</span>, screening <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
 <span><span class="va">cv</span></span>
 <span><span class="co">#&gt; Coverage of the field by example_paper (10 cited works)</span></span>
@@ -291,7 +340,7 @@ errors.</p>
 by Zotero, Mendeley or EndNote come from their fields; citations typed
 by hand, “(Smith, 2016)” or “Brook and Ek (2006)”, are matched to the
 reference list by first author and year.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">aw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_audit.html">sr_audit</a></span><span class="op">(</span><span class="va">cfg</span>, check_doi <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[[</span><span class="st">"example_word"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">aw</span></span>
 <span><span class="co">#&gt; Citation audit example_word: 9 citation commands, 7 cited works</span></span>
@@ -316,7 +365,7 @@ reference list by first author and year.</p>
 <p>Two works are co-cited when a corpus work cites both. The clusters of
 the most cited works show the strands of the field; with the audit, each
 cluster shows how many of its works the manuscript cites.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_cocitation.html">sr_cocitation</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">m</span>, audit <span class="op">=</span> <span class="va">a</span>, min_cocit <span class="op">=</span> <span class="fl">1</span>, lookup <span class="op">=</span> <span class="cn">FALSE</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">cc</span></span>
 <span><span class="co">#&gt; Co-citation network: 5 works, 4 edges (&gt;= 1 co-citations), 2 clusters (louvain)</span></span>
@@ -327,48 +376,219 @@ cluster shows how many of its works the manuscript cites.</p>
 <span><span class="co">#&gt;                                                                                                       central_works</span></span>
 <span><span class="co">#&gt; 1 Prospect theory and portfolio (2005) | Deep reinforcement learning for (2017) | Loss aversion in portfolio (2012)</span></span>
 <span><span class="co">#&gt; 2                                      Investor sentiment and stock (2006) | Retail sentiment, attention and (2016)</span></span></code></pre></div>
-<p>The standard bibliometrix report (Aria and Cuccurullo 2022) –
-descriptive figures 1a-1f, co-citation of references and sources,
-historiograph, keyword co-occurrences and MCA, thematic map,
-collaboration of authors, institutions and countries – is written by
-<code><a href="../reference/sr_biblio_report.html">sr_biblio_report()</a></code> for the whole corpus, the kept
-intersection records and, if asked, each block
-(<code>biblio/report/&lt;corpus&gt;/</code>). It needs ‘bibliometrix’
-and is slow on large corpora, so it is not part of the default
-<code><a href="../reference/sr_run.html">sr_run()</a></code> steps.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_biblio_report.html">sr_biblio_report</a></span><span class="op">(</span><span class="va">cfg</span>, corpus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"kept"</span><span class="op">)</span><span class="op">)</span>   <span class="co"># or sr_run(path, steps = c(..., "report"))</span></span>
-<span><span class="va">r</span><span class="op">$</span><span class="va">corpora</span></span></code></pre></div>
-<p><strong>Full systematic review (1.3.0).</strong> When the
-intersection searches are the evidence base of a full review, each
-reviewer screens titles and abstracts in a blinded worksheet; the
-decisions are gathered (Cohen’s kappa) and applied as above; full texts,
-extraction and appraisal follow in worksheets declared in the
-<code>review:</code> section of <code>sysrev.yml</code>, and
-<code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code> draws the flow of the review.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">cfg</span><span class="op">)</span>                     <span class="co"># prisma/blind/screen_R1.xlsx, screen_R2.xlsx</span></span>
-<span><span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">s</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_screen_apply.html">sr_screen_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_fulltext_apply.html">sr_fulltext_apply</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sr_extract_sheet.html">sr_extract_sheet</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_extract_collect.html">sr_extract_collect</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span>
-<span><span class="va">cand</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_snowball.html">sr_snowball</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span>; <span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">cand</span>, <span class="va">cfg</span>, name <span class="op">=</span> <span class="st">"snowball"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/sr_prisma_review.html">sr_prisma_review</a></span><span class="op">(</span><span class="va">cfg</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="updating-the-searches">9. Updating the searches<a class="anchor" aria-label="anchor" href="#updating-the-searches"></a>
+<h2 id="bibliometric-description-and-the-standard-report">9. Bibliometric description and the standard report<a class="anchor" aria-label="anchor" href="#bibliometric-description-and-the-standard-report"></a>
+</h2>
+<p><code><a href="../reference/sr_biblio.html">sr_biblio()</a></code> converts the corpus to a ‘bibliometrix’ data
+frame and writes the block profiles, the cross-citation between blocks,
+the intersections and the topic mentions declared in
+<code>mentions:</code>; <code><a href="../reference/sr_figures.html">sr_figures()</a></code> draws figures F01-F11
+and <code><a href="../reference/sr_latex.html">sr_latex()</a></code> writes the LaTeX macros and tables (Table 1
+of a paper). The standard bibliometrix report – descriptive figures
+1a-1f, co-citation of references and sources, historiograph, keyword
+co-occurrences and MCA, thematic map, collaboration of authors,
+institutions and countries (sections 1-6, figures 1a-6c) – is written by
+<code><a href="../reference/sr_biblio_report.html">sr_biblio_report()</a></code> for the whole corpus
+(<code>"all"</code>), the intersection records kept by the screening
+(<code>"kept"</code>) and, if asked, each block (<code>"blocks"</code>),
+in <code>biblio/report/&lt;corpus&gt;/</code>. These steps need
+‘bibliometrix’ and ‘ggplot2’ and are slow on large corpora; the report
+is not part of the default <code><a href="../reference/sr_run.html">sr_run()</a></code> steps.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_biblio.html">sr_biblio</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">cfg</span>, screening <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_figures.html">sr_figures</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">m</span>, <span class="va">b</span>, screening <span class="op">=</span> <span class="va">s</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_latex.html">sr_latex</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">m</span>, <span class="va">pc</span>, <span class="va">b</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_biblio_report.html">sr_biblio_report</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="va">b</span>, screening <span class="op">=</span> <span class="va">s</span>, corpus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"all"</span>, <span class="st">"kept"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">corpora</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="full-systematic-review">10. Full systematic review<a class="anchor" aria-label="anchor" href="#full-systematic-review"></a>
+</h2>
+<p>When the intersection searches are the evidence base of a full
+review, the records kept go through the stages of PRISMA 2020 items 8-11
+and 16: two reviewers screen titles and abstracts independently, full
+texts are assessed (with a check sample by the second reviewer), data
+are extracted and studies appraised, and the flow of the review is
+reported. The reasons for exclusion, the extraction fields and the
+appraisal items are declared in the <code>review:</code> section of
+<code>sysrev.yml</code> (<code><a href="../articles/sysrev-yml.html">vignette("sysrev-yml")</a></code>, section
+11). Every worksheet is a spreadsheet (<code>.xlsx</code> with drop-down
+lists when ‘openxlsx’ is installed; <code>.csv</code> here), and
+rewriting a worksheet keeps what has been typed.</p>
+<p>We start from a fresh copy of the example project:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cfg2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_config.html">sr_config</a></span><span class="op">(</span><span class="fu"><a href="../reference/sr_example.html">sr_example</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_merge.html">sr_merge</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen.html">sr_screen</a></span><span class="op">(</span><span class="va">m2</span>, <span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">s2</span><span class="op">$</span><span class="va">sheet</span><span class="op">)</span>                         <span class="co"># intersection records to screen</span></span>
+<span><span class="co">#&gt; [1] 7</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="blinded-title-and-abstract-screening">10.1 Blinded title and abstract screening<a class="anchor" aria-label="anchor" href="#blinded-title-and-abstract-screening"></a>
+</h3>
+<p><code><a href="../reference/sr_screen_blind.html">sr_screen_blind()</a></code> writes one worksheet per reviewer, in
+the same random order, with titles, abstracts and links from OpenAlex.
+It never shows the title rule, any suggestion or the other reviewer’s
+decisions; the first <code>calibration</code> records are marked for a
+joint calibration exercise. Here abstracts are skipped to stay
+offline.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">s2</span>, <span class="va">cfg2</span>, abstracts <span class="op">=</span> <span class="cn">FALSE</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "screen_R1.csv" "screen_R2.csv"</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  [1] "seq"         "id"          "calibration" "year"        "type"        "source"     </span></span>
+<span><span class="co">#&gt;  [7] "title"       "abstract"    "doi_url"     "oa_url"      "decision"    "reason"     </span></span>
+<span><span class="co">#&gt; [13] "note"</span></span></code></pre></div>
+<p>Each reviewer types 1 (keep) or 0 (exclude) in <code>decision</code>,
+and a reason code (E1-E7 by default) for an exclusion. We simulate two
+reviewers who disagree on one record:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R2"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="va">a</span><span class="op">$</span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="st">"1"</span></span>
+<span><span class="va">b</span><span class="op">$</span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="st">"1"</span>; <span class="va">b</span><span class="op">$</span><span class="va">decision</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"0"</span>; <span class="va">b</span><span class="op">$</span><span class="va">reason</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"E1"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">b</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R2"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg2</span>, <span class="va">s2</span><span class="op">)</span></span>
+<span><span class="va">r</span><span class="op">$</span><span class="va">agreement</span></span>
+<span><span class="co">#&gt; Agreement R1 vs R2: 7 records decided by both, 6 agree (85.7%), Cohen's kappa = 0.00</span></span>
+<span><span class="co">#&gt;   1 disagreements: fill `final` in the worksheet</span></span></code></pre></div>
+<p><code><a href="../reference/sr_screen_collect.html">sr_screen_collect()</a></code> reports Cohen’s kappa (overall and
+on the calibration rows), writes <code>screen_collected.csv</code> with
+a <code>final</code> column for the disagreements, and copies the
+decisions to <code>review_sheet.csv</code>. After the reviewers settle
+the disagreement, <code><a href="../reference/sr_screen_apply.html">sr_screen_apply()</a></code> turns the decisions
+into the overrides file, as in section 3:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">file</span>, colClasses <span class="op">=</span> <span class="st">"character"</span>, fileEncoding <span class="op">=</span> <span class="st">"UTF-8-BOM"</span><span class="op">)</span></span>
+<span><span class="va">cl</span><span class="op">$</span><span class="va">final</span><span class="op">[</span><span class="va">cl</span><span class="op">$</span><span class="va">decision_R1</span> <span class="op">!=</span> <span class="va">cl</span><span class="op">$</span><span class="va">decision_R2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"1"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">cl</span>, <span class="va">r</span><span class="op">$</span><span class="va">file</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg2</span>, <span class="va">s2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="fu"><a href="../reference/sr_screen_apply.html">sr_screen_apply</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen.html">sr_screen</a></span><span class="op">(</span><span class="va">m2</span>, <span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>kept <span class="op">=</span> <span class="va">s2</span><span class="op">$</span><span class="va">sheet</span><span class="op">$</span><span class="va">decision</span><span class="op">)</span></span>
+<span><span class="co">#&gt; kept</span></span>
+<span><span class="co">#&gt; 1 </span></span>
+<span><span class="co">#&gt; 7</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="full-text-eligibility">10.2 Full-text eligibility<a class="anchor" aria-label="anchor" href="#full-text-eligibility"></a>
+</h3>
+<p>The first reviewer assesses every record kept; the second assesses a
+check sample (<code>check_share</code>, default 20%, drawn once and
+kept). Columns: <code>retrieved</code> (1 obtained, 0 not retrieved),
+<code>decision</code> (1 include, 0 exclude) and
+<code>reason</code>.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_fulltext_sheet.html">sr_fulltext_sheet</a></span><span class="op">(</span><span class="va">cfg2</span>, <span class="va">s2</span>, lookup <span class="op">=</span> <span class="cn">FALSE</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="va">a</span><span class="op">$</span><span class="va">retrieved</span> <span class="op">&lt;-</span> <span class="st">"1"</span>; <span class="va">a</span><span class="op">$</span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="st">"1"</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span> <span class="va">a</span><span class="op">$</span><span class="va">decision</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"0"</span>; <span class="va">a</span><span class="op">$</span><span class="va">reason</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="st">"E4"</span> <span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R2"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">b</span><span class="op">$</span><span class="va">id</span>, <span class="va">a</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span>
+<span>  <span class="va">b</span><span class="op">$</span><span class="va">retrieved</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">$</span><span class="va">retrieved</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>; <span class="va">b</span><span class="op">$</span><span class="va">decision</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">$</span><span class="va">decision</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>; <span class="va">b</span><span class="op">$</span><span class="va">reason</span> <span class="op">&lt;-</span> <span class="va">a</span><span class="op">$</span><span class="va">reason</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">b</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R2"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">ft</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_fulltext_apply.html">sr_fulltext_apply</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="va">ft</span><span class="op">$</span><span class="va">counts</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"key"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;             key n</span></span>
+<span><span class="co">#&gt; 1        sought 7</span></span>
+<span><span class="co">#&gt; 2 not_retrieved 0</span></span>
+<span><span class="co">#&gt; 3      assessed 7</span></span>
+<span><span class="co">#&gt; 4      excluded 1</span></span>
+<span><span class="co">#&gt; 5   excluded_E4 1</span></span>
+<span><span class="co">#&gt; 6      included 6</span></span>
+<span><span class="co">#&gt; 7       pending 0</span></span></code></pre></div>
+<p>Disagreements between the reviewers go to
+<code>fulltext/fulltext_disagreements.csv</code> and are settled in its
+<code>final</code> and <code>final_reason</code> columns; the excluded
+reports with their reasons (PRISMA item 16b) are in
+<code>fulltext_excluded.csv</code>, the included studies in
+<code>included_studies.csv</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="data-extraction-and-appraisal">10.3 Data extraction and appraisal<a class="anchor" aria-label="anchor" href="#data-extraction-and-appraisal"></a>
+</h3>
+<p>Extraction fields and appraisal items come from <code>review:</code>
+in <code>sysrev.yml</code>. For the illustration we add them to the
+configuration in memory:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cfg2</span><span class="op">$</span><span class="va">review</span><span class="op">$</span><span class="va">extraction</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>algorithm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"RL algorithm"</span>, options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PPO"</span>, <span class="st">"DQN"</span>, <span class="st">"other"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                               market <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>label <span class="op">=</span> <span class="st">"Market and data period"</span>, options <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cfg2</span><span class="op">$</span><span class="va">review</span><span class="op">$</span><span class="va">appraisal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Q1 <span class="op">=</span> <span class="st">"Out-of-sample test separated in time?"</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_extract_sheet.html">sr_extract_sheet</a></span><span class="op">(</span><span class="va">cfg2</span>, format <span class="op">=</span> <span class="st">"csv"</span><span class="op">)</span></span>
+<span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, colClasses <span class="op">=</span> <span class="st">"character"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "id"        "year"      "title"     "doi_url"   "algorithm" "market"    "Q1"        "note"</span></span>
+<span><span class="va">e</span><span class="op">$</span><span class="va">algorithm</span> <span class="op">&lt;-</span> <span class="st">"PPO"</span>; <span class="va">e</span><span class="op">$</span><span class="va">market</span> <span class="op">&lt;-</span> <span class="st">"US equities, 2010-2020"</span>; <span class="va">e</span><span class="op">$</span><span class="va">Q1</span> <span class="op">&lt;-</span> <span class="st">"yes"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">e</span>, <span class="va">p</span><span class="op">[[</span><span class="st">"R1"</span><span class="op">]</span><span class="op">]</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_extract_collect.html">sr_extract_collect</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="va">x</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"algorithm"</span>, <span class="st">"Q1"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                             id algorithm  Q1</span></span>
+<span><span class="co">#&gt; 1 https://openalex.org/W900304       PPO yes</span></span>
+<span><span class="co">#&gt; 2           doi:10.5555/ex.503       PPO yes</span></span>
+<span><span class="co">#&gt; 3 https://openalex.org/W900501       PPO yes</span></span>
+<span><span class="co">#&gt; 4 https://openalex.org/W900303       PPO yes</span></span>
+<span><span class="co">#&gt; 5 https://openalex.org/W900502       PPO yes</span></span>
+<span><span class="co">#&gt; 6           doi:10.5555/ex.505       PPO yes</span></span></code></pre></div>
+<p>The codebook (<code>extraction/codebook.csv</code>) lists every field
+with its label and options; fields checked by the second reviewer that
+differ are listed in <code>extraction/discrepancies.csv</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="citation-searching-and-the-flow-of-the-review">10.4 Citation searching and the flow of the review<a class="anchor" aria-label="anchor" href="#citation-searching-and-the-flow-of-the-review"></a>
+</h3>
+<p><code><a href="../reference/sr_snowball.html">sr_snowball()</a></code> runs one round of backward and forward
+citation searching in OpenAlex from the included studies, keeps records
+within the review window that have not been screened, and returns
+candidates that are screened like the database records (it needs the
+network):</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cand</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_snowball.html">sr_snowball</a></span><span class="op">(</span><span class="va">cfg2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_screen_blind.html">sr_screen_blind</a></span><span class="op">(</span><span class="va">cand</span>, <span class="va">cfg2</span>, name <span class="op">=</span> <span class="st">"snowball"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/sr_screen_collect.html">sr_screen_collect</a></span><span class="op">(</span><span class="va">cfg2</span>, name <span class="op">=</span> <span class="st">"snowball"</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="../reference/sr_prisma_review.html">sr_prisma_review()</a></code> reports the PRISMA 2020 flow of the
+review – records identified by database, duplicates, screened, excluded,
+reports sought, not retrieved, assessed, excluded with reasons, included
+– and, with ‘PRISMA2020’, draws it in <code>review/</code>:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_prisma_review.html">sr_prisma_review</a></span><span class="op">(</span><span class="va">cfg2</span>, draw <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">pr</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"key"</span>, <span class="st">"n"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;                    key n</span></span>
+<span><span class="co">#&gt; 1           identified 8</span></span>
+<span><span class="co">#&gt; 2  identified_openalex 4</span></span>
+<span><span class="co">#&gt; 3       identified_wos 1</span></span>
+<span><span class="co">#&gt; 4    identified_scopus 3</span></span>
+<span><span class="co">#&gt; 5           duplicates 1</span></span>
+<span><span class="co">#&gt; 6             screened 7</span></span>
+<span><span class="co">#&gt; 7   excluded_screening 0</span></span>
+<span><span class="co">#&gt; 8               sought 7</span></span>
+<span><span class="co">#&gt; 9        not_retrieved 0</span></span>
+<span><span class="co">#&gt; 10            assessed 7</span></span>
+<span><span class="co">#&gt; 11   excluded_fulltext 1</span></span>
+<span><span class="co">#&gt; 12            included 6</span></span>
+<span><span class="co">#&gt; 13    pending_fulltext 0</span></span>
+<span><span class="co">#&gt; 14         excluded_E4 1</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="updating-the-searches">11. Updating the searches<a class="anchor" aria-label="anchor" href="#updating-the-searches"></a>
 </h2>
 <p>Months later, <code>sr_update(cfg)</code> runs the same design again:
 it archives the previous downloads, continues across quota limits, and
 reports the new records, the records no longer returned and the new
 intersection records to screen; the update is logged for PRISMA item
 24c.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_update.html">sr_update</a></span><span class="op">(</span><span class="va">cfg</span>, to_date <span class="op">=</span> <span class="st">"today"</span><span class="op">)</span></span>
 <span><span class="va">u</span><span class="op">$</span><span class="va">new_records</span></span>
 <span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_screen_sheet.html">sr_screen_sheet</a></span><span class="op">(</span><span class="va">u</span><span class="op">$</span><span class="va">screening</span>, <span class="va">cfg</span>, ids <span class="op">=</span> <span class="va">u</span><span class="op">$</span><span class="va">new_intersection</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="pubmed-other-databases-and-reference-managers">10. PubMed, other databases and reference managers<a class="anchor" aria-label="anchor" href="#pubmed-other-databases-and-reference-managers"></a>
+<h2 id="pubmed-other-databases-and-reference-managers">12. PubMed, other databases and reference managers<a class="anchor" aria-label="anchor" href="#pubmed-other-databases-and-reference-managers"></a>
 </h2>
 <p>PubMed is a fourth searchable source: add <code>pubmed</code> to
 <code>sources:</code>; every term of the core string is tagged
@@ -376,7 +596,7 @@ intersection records to screen; the update is logged for PRISMA item
 Databases without an API (EBSCOhost, ProQuest, Dimensions…) enter the
 same flow through export files declared in <code>imports:</code>, one
 file per search; <code><a href="../reference/sr_import.html">sr_import()</a></code> shows what will be read:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ris</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">dirname</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span>, <span class="st">"ebsco_B1.ris"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/writeLines.html" class="external-link">writeLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TY  - JOUR"</span>, <span class="st">"TI  - Investor sentiment and stock returns: a simple index"</span>, <span class="st">"PY  - 2006"</span>,</span>
 <span>             <span class="st">"DO  - 10.5555/ex.201"</span>, <span class="st">"ER  - "</span><span class="op">)</span>, <span class="va">ris</span><span class="op">)</span></span>
@@ -385,14 +605,14 @@ file per search; <code><a href="../reference/sr_import.html">sr_import()</a></co
 <span><span class="co">#&gt; 1 ebsco ebsco_B1.ris:1 10.5555/ex.201 Investor sentiment and stock returns: a simple index 2006</span></span>
 <span><span class="co">#&gt;   source type cited</span></span>
 <span><span class="co">#&gt; 1   &lt;NA&gt; JOUR    NA</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">imports</span><span class="kw">:</span></span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="at">  </span><span class="fu">ebsco</span><span class="kw">:</span></span>
-<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a><span class="at">    </span><span class="fu">label</span><span class="kw">:</span><span class="at"> EBSCOhost Business Source Complete</span></span>
-<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="at">    </span><span class="fu">date</span><span class="kw">:</span><span class="at"> 2027-01-15</span><span class="co">          # date of the export</span></span>
-<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="at">    </span><span class="fu">files</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">B1_cpt</span><span class="kw">:</span><span class="at"> ebsco_B1.ris</span><span class="kw">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="fu">imports</span><span class="kw">:</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="at">  </span><span class="fu">ebsco</span><span class="kw">:</span></span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="at">    </span><span class="fu">label</span><span class="kw">:</span><span class="at"> EBSCOhost Business Source Complete</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="at">    </span><span class="fu">date</span><span class="kw">:</span><span class="at"> 2027-01-15</span><span class="co">          # date of the export</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="at">    </span><span class="fu">files</span><span class="kw">:</span><span class="at"> </span><span class="kw">{</span><span class="fu">B1_cpt</span><span class="kw">:</span><span class="at"> ebsco_B1.ris</span><span class="kw">}</span></span></code></pre></div>
 <p>Record sets go to reference managers with
 <code><a href="../reference/sr_export.html">sr_export()</a></code>:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sr_export.html">sr_export</a></span><span class="op">(</span><span class="va">cfg</span>, <span class="st">"corpus"</span>, <span class="st">"ris"</span>, m <span class="op">=</span> <span class="va">m</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html" class="external-link">readLines</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span>, <span class="fl">9</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "TY  - JOUR"                                                       </span></span>
@@ -406,14 +626,17 @@ file per search; <code><a href="../reference/sr_import.html">sr_import()</a></co
 <span><span class="co">#&gt; [9] "ER  - "</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="one-command">11. One command<a class="anchor" aria-label="anchor" href="#one-command"></a>
+<h2 id="one-command">13. One command<a class="anchor" aria-label="anchor" href="#one-command"></a>
 </h2>
-<p><code>sr_run("sysrev.yml")</code> chains every step: search, merge,
-screening, bibliometric description (with ‘bibliometrix’), PRISMA counts
-and diagram, figures (with ‘ggplot2’), LaTeX macros and tables, citation
-audit, coverage, co-citation clusters, checklist and a short report. Raw
-Web of Science and Scopus records stay in the local cache: the
-providers’ terms do not allow redistribution.</p>
+<p><code>sr_run("sysrev.yml")</code> chains the steps of a bibliometric
+map: search, merge, screening, bibliometric description (with
+‘bibliometrix’), PRISMA counts and diagram, figures (with ‘ggplot2’),
+LaTeX macros and tables, citation audit, coverage, co-citation clusters,
+checklist and a short report; <code>steps = c(..., "report")</code> adds
+the standard bibliometrix report. The stages of a full review (section
+10) wait for the reviewers and are run one by one. Raw Web of Science
+and Scopus records stay in the local cache: the providers’ terms do not
+allow redistribution.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -426,6 +649,9 @@ An R package and Shiny app for producing PRISMA 2020-compliant flow
 diagrams. <em>Campbell Systematic Reviews</em> 18:e1230. <a href="doi:10.1002/cl2.1230" class="uri">doi:10.1002/cl2.1230</a></p>
 <p>Cohen J (1960). A coefficient of agreement for nominal scales.
 <em>Educational and Psychological Measurement</em> 20(1):37-46. <a href="doi:10.1177/001316446002000104" class="uri">doi:10.1177/001316446002000104</a></p>
+<p>Aria M, Cuccurullo C (2017). bibliometrix: An R-tool for
+comprehensive science mapping analysis. <em>Journal of Informetrics</em>
+11(4):959-975. <a href="doi:10.1016/j.joi.2017.08.007" class="uri">doi:10.1016/j.joi.2017.08.007</a></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

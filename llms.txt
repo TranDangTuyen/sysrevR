@@ -1,4 +1,4 @@
-# sysrevR ![version 1.3.0](https://img.shields.io/badge/version-1.3.0-blue)
+# sysrevR ![version 1.3.1](https://img.shields.io/badge/version-1.3.1-blue)
 
 **sysrevR** runs one search design, written in advance, in several
 bibliographic databases and turns the results into a documented,
@@ -25,6 +25,11 @@ diagram. *Phiên bản tiếng Việt:
   thematic map, collaboration) for the whole corpus, the kept records
   and each search block – new in 1.2.0,
   [`sr_biblio_report()`](https://trandangtuyen.github.io/sysrevR/reference/sr_biblio_report.md).
+- **Run a full systematic review** on the records found – new in 1.3.0:
+  blinded title/abstract screening by two reviewers (Cohen’s kappa,
+  calibration), full-text assessment with a check sample, data
+  extraction and appraisal declared in `sysrev.yml`, citation searching
+  in OpenAlex, and the PRISMA 2020 flow of the review.
 - **Check a manuscript** (LaTeX or Word): thirteen citation checks,
   coverage of the most cited works of the field, co-citation clusters.
 - **Update** the searches months later with the same design, and
@@ -33,7 +38,8 @@ diagram. *Phiên bản tiếng Việt:
 Authors: Phan Dinh Khoi ([ORCID](https://orcid.org/0000-0001-9097-1043))
 and Tran Dang Tuyen (maintainer,
 [ORCID](https://orcid.org/0009-0000-1493-067X)), Can Tho University.
-Cite with `citation("sysrevR")`.
+Cite with `citation("sysrevR")`. Documentation site:
+<https://trandangtuyen.github.io/sysrevR/>.
 
 ## Installation
 
@@ -331,8 +337,7 @@ MIT © Tran Dang Tuyen; Can Tho University.
 
 - [`sysrevR`](https://trandangtuyen.github.io/sysrevR/reference/sysrevR-package.md)
   [`sysrevR-package`](https://trandangtuyen.github.io/sysrevR/reference/sysrevR-package.md)
-  : sysrevR: multi-database literature searches, de-duplication and
-  PRISMA 2020 flows
+  : sysrevR: multi-database systematic reviews and bibliometric maps
 
 # Articles
 

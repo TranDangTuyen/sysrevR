@@ -13,16 +13,17 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/TranDangTuyen/sysrevR/blob/v1.3.0/inst/CITATION)
+[`inst/CITATION`](https://github.com/TranDangTuyen/sysrevR/blob/main/inst/CITATION)
 
-Phan, D. K., & Tran, D. T. (2026). sysrevR: Multi-database searches,
-deduplication and PRISMA 2020 flows (R package version 1.3.0). Can Tho
-University.
+Phan, D. K., & Tran, D. T. (2026). sysrevR: Multi-database systematic
+reviews and bibliometric maps (R package version 1.3.1). Can Tho
+University. https://github.com/TranDangTuyen/sysrevR
 
     @Manual{,
-      title = {{sysrevR}: Multi-Database Searches, Deduplication and {PRISMA} 2020 Flows},
+      title = {{sysrevR}: Multi-Database Systematic Reviews and Bibliometric Maps},
       author = {Dinh Khoi Phan and Dang Tuyen Tran},
       organization = {Can Tho University},
       year = {2026},
-      note = {R package version 1.3.0},
+      note = {R package version 1.3.1},
+      url = {https://github.com/TranDangTuyen/sysrevR},
     }
