@@ -59,7 +59,7 @@ cfg
 #>   period:    1990-01-01 - 2026-12-20
 #>   blocks:    3 (3 queries)
 #>   intersect: 2
-#>   output:    /tmp/RtmpS86IFi/sysrevR_example_201338f75942/sysrev_output/openalex_wos_scopus
+#>   output:    /tmp/RtmpRN2Vd7/sysrevR_example_1ffd14d52b25/sysrev_output/openalex_wos_scopus
 cfg$searches[, c("qid", "role", "query")]
 #>           qid         role                                              query
 #> 1    B1_cpt_1        block                    "prospect theory" AND portfolio

@@ -34,8 +34,8 @@ f <- tempfile(fileext = ".ris")
 writeLines(c("TY  - JOUR", "TI  - Investor sentiment and stock returns", "PY  - 2020",
              "JO  - Journal of Examples", "DO  - 10.5555/ex.9", "ER  -"), f)
 sr_import(f, "ebsco")
-#>      db                  id_db          doi
-#> 1 ebsco file1c771c82e1a5.ris:1 10.5555/ex.9
-#>                                  title year              source type cited
-#> 1 Investor sentiment and stock returns 2020 Journal of Examples JOUR    NA
+#>      db                 id_db          doi                                title
+#> 1 ebsco file1c6311675ef.ris:1 10.5555/ex.9 Investor sentiment and stock returns
+#>   year              source type cited
+#> 1 2020 Journal of Examples JOUR    NA
 ```

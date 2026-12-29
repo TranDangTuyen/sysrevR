@@ -13,7 +13,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/TranDangTuyen/sysrevR/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/TranDangTuyen/sysrevR/blob/v1.3.1/inst/CITATION)
 
 Phan, D. K., & Tran, D. T. (2026). sysrevR: Multi-database systematic
 reviews and bibliometric maps (R package version 1.3.1). Can Tho
