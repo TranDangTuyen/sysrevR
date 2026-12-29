@@ -4,7 +4,7 @@
 \name{sysrevR-package}
 \alias{sysrevR}
 \alias{sysrevR-package}
-\title{sysrevR: multi-database literature searches, de-duplication and PRISMA 2020 flows}
+\title{sysrevR: multi-database systematic reviews and bibliometric maps}
 \description{
 Typical use:
 \enumerate{
@@ -15,6 +15,14 @@ Typical use:
 }
 Each stage is also a function: [sr_config()], [sr_check_keys()], [sr_search()], [sr_progress()],
 [sr_records()], [sr_merge()], [sr_screen()], [sr_biblio()], [sr_biblio_report()], [sr_prisma()], [sr_figures()], [sr_latex()], [sr_report()].
+
+For a full systematic review: [sr_screen_blind()] and [sr_screen_collect()] (blinded title/abstract
+screening by two reviewers, Cohen's kappa), [sr_fulltext_sheet()] and [sr_fulltext_apply()] (full text),
+[sr_extract_sheet()] and [sr_extract_collect()] (extraction and appraisal), [sr_snowball()] (citation
+searching) and [sr_prisma_review()] (PRISMA 2020 flow of the review).
+
+Guides: `vignette("sysrevR")` (workflow) and `vignette("sysrev-yml")` (every field of sysrev.yml);
+Vietnamese versions `vignette("sysrevR-vi")` and `vignette("sysrev-yml-vi")`. Cite with `citation("sysrevR")`.
 }
 \details{
 Set `options(sysrevR.lang = "vi")` (or `language: vi` in sysrev.yml) for Vietnamese messages.

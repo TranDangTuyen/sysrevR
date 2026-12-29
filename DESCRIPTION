@@ -1,7 +1,7 @@
 Package: sysrevR
 Type: Package
-Title: Multi-Database Searches, Deduplication and 'PRISMA 2020' Flows
-Version: 1.3.0
+Title: Multi-Database Systematic Reviews and Bibliometric Maps
+Version: 1.3.1
 Authors@R: c(
     person("Dinh Khoi", "Phan", role = c("aut", "ths"),
            email = "pdkhoi@ctu.edu.vn",
@@ -38,7 +38,7 @@ Description: Runs the same boolean searches, fixed in advance, in 'OpenAlex',
     and appraise studies in worksheets declared in the same file, and the
     review flow is reported as a 'PRISMA 2020' diagram.
 License: MIT + file LICENSE
-URL: https://github.com/TranDangTuyen/sysrevR
+URL: https://github.com/TranDangTuyen/sysrevR, https://trandangtuyen.github.io/sysrevR/
 BugReports: https://github.com/TranDangTuyen/sysrevR/issues
 Encoding: UTF-8
 Language: en-GB

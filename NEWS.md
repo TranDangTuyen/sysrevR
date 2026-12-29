@@ -1,3 +1,17 @@
+# sysrevR 1.3.1 (2026-12-29)
+
+* Documentation. `vignette("sysrevR")` (and the Vietnamese `vignette("sysrevR-vi")`) now runs the whole
+  full-review workflow offline on the example project: blinded screening by two reviewers with Cohen's
+  kappa and the settling of disagreements, full-text assessment with a check sample, extraction and
+  appraisal, citation searching and the PRISMA 2020 flow of the review; new sections on installation
+  and citation and on the bibliometric description and the standard bibliometrix report.
+  `vignette("sysrev-yml")` (and `sysrev-yml-vi`) has a new section 11 on the `review:` section of
+  `sysrev.yml` (keys, defaults, rules, output files), new YAML error messages and the PRISMA 2020 items
+  9, 10, 11, 16a and 16b in the reporting table.
+* Title and citation reflect the scope of the package since 1.3.0: "Multi-Database Systematic Reviews and
+  Bibliometric Maps". `citation("sysrevR")` gives the installed version and the repository URL;
+  `CITATION.cff` added for GitHub's "Cite this repository".
+
 # sysrevR 1.3.0 (2026-12-29)
 
 * **Full systematic review** after the searches, with the intersection searches as evidence base:

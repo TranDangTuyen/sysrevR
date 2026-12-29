@@ -1,0 +1,4 @@
+sysrevR
+rjtools
+knitr
+rmarkdown

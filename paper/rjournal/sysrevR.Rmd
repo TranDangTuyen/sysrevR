@@ -1,0 +1,385 @@
+---
+title: "sysrevR: A Declarative and Reproducible Workflow from Multi-Database Literature Searches to PRISMA 2020 Reports"
+date: "2027-xx-xx"
+abstract: >
+  Literature searches that combine several bibliographic databases are hard to reproduce: each
+  database has its own query syntax, document types, export formats and quotas, and the counts that
+  a PRISMA 2020 flow diagram reports are usually assembled by hand. The R package \pkg{sysrevR}
+  treats the search as a declarative design. A single YAML file states the searches, the period, the
+  document types, the title-screening rule and the manuscripts to check; the package translates one
+  core boolean string into the syntax of OpenAlex, Web of Science, Scopus and PubMed, downloads the
+  records with a resumable, quota-aware cache, merges them by documented de-duplication rules
+  (connected components over identical DOIs or normalised titles and years), links every merged
+  record to an OpenAlex work, screens titles with a declared rule plus recorded hand decisions, and
+  returns every count of a multi-database PRISMA 2020 flow together with the identities that tie
+  the counts together. The same objects feed a bibliometric description, LaTeX macros, a citation
+  audit of the manuscript and a worksheet of works the manuscript could still cite. We describe the
+  design, state the formal model behind each step and illustrate the workflow on an offline example
+  and on a three-database search of 10,178 records. [TODO: ≤ 250 words, plain text.]
+draft: true
+author:
+  # Order and affiliations to be confirmed by the authors (same as DESCRIPTION).
+  - name: Dang Tuyen Tran
+    affiliation: Can Tho University
+    address:
+    - "[TODO: unit], Can Tho University"
+    - Can Tho, Viet Nam
+    orcid: 0009-0000-1493-067X
+    email: tuyenp1525004@gstudent.ctu.edu.vn
+  - name: Dinh Khoi Phan
+    affiliation: Can Tho University
+    address:
+    - "[TODO: unit], Can Tho University"
+    - Can Tho, Viet Nam
+    orcid: 0000-0001-9097-1043
+    email: pdkhoi@ctu.edu.vn
+type: package
+output:
+  rjtools::rjournal_article:
+    self_contained: yes
+    toc: no
+bibliography: sysrevR.bib
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, collapse = TRUE, comment = "#>", warning = FALSE, message = FALSE)
+options(sysrevR.quiet = TRUE, width = 80)
+library(sysrevR)
+```
+
+<!--
+  Skeleton of the article for The R Journal (rjtools template; target <= 20 pages).
+  Sections marked [TODO] are to be written; Section "A formal model of the workflow" is drafted in
+  full and states exactly what the package version cited in the paper implements.
+  Every code chunk runs offline in a few seconds (sr_example()); no API key is needed.
+-->
+
+# Introduction
+
+[TODO, about 1 page.] Context for a wide audience:
+
+- searches in several databases are recommended because coverage differs
+  [@bramer2017optimal; @gusenbauer2020academic], and PRISMA 2020 and PRISMA-S ask authors to report
+  every source, every full search string and every count of the flow
+  [@page2021prisma; @rethlefsen2021prismas];
+- in practice the strings are rewritten by hand for each interface, exports are merged in a reference
+  manager and the flow counts are typed into a diagram, so that neither the strings nor the counts can
+  be regenerated;
+- the gap: existing R packages cover single steps (Section "Related software"); none takes one
+  declared design from the query to the reported counts and back to the manuscript.
+
+Contributions of \pkg{sysrevR} (one paragraph each): (i) a declarative design file that is the
+protocol of the search; (ii) automatic translation and resumable retrieval in four databases plus
+imported exports; (iii) de-duplication and record linkage with stated rules and exact flow identities;
+(iv) screening that separates a declared rule from recorded human decisions, with agreement
+statistics; (v) outputs for the manuscript (macros, tables, checklist, citation audit, citation
+worksheet).
+
+# Related software
+
+[TODO, about 1 page, with a comparison table.] Packages to compare (check versions and features at
+writing time): \CRANpkg{litsearchr} [@grames2019automated] (term selection for search strings),
+\CRANpkg{revtools} [@westgate2019revtools] (screening and de-duplication of imported records),
+\CRANpkg{synthesisr} (import and de-duplication), \CRANpkg{openalexR}, \CRANpkg{rscopus} (single-API
+clients), \CRANpkg{bibliometrix} [@aria2017bibliometrix] (science mapping of an exported corpus),
+\CRANpkg{PRISMA2020} [@haddaway2022prisma2020] (drawing the flow from counts the user supplies).
+
+Table columns: query translation; number of databases queried through APIs; resumable retrieval;
+de-duplication rule stated; record linkage to a common metadata source; PRISMA counts computed;
+screening with recorded decisions and agreement; manuscript checks.
+
+# Design
+
+[TODO, about 2 pages.] Answers to the questions the journal asks of package papers:
+
+- **Users in mind.** Applied researchers who are not R programmers: one file to edit, one command to
+  run (`sr_run()`), outputs in CSV, XLSX, LaTeX and Markdown; messages in English or Vietnamese.
+- **A declarative design file.** `sysrev.yml` is read as data (`yaml::read_yaml(eval.expr = FALSE)`)
+  and validated field by field; it never executes code, can be shared and archived as the protocol,
+  and keeps API keys out (keys live in the system credential store through \CRANpkg{keyring} or in
+  environment variables).
+- **One core string, many dialects.** The translation layer adds field tags, document-type filters and
+  the period for each database (Section "Query translation"); the core string is reported verbatim.
+- **Caches as state machines.** Each query in each database is a resumable state saved after every
+  page; a changed query is refused rather than silently mixed with an old download.
+- **Objects.** S3 classes `sr_config`, `sr_merge`, `sr_audit`, `sr_agreement`, `sr_cocitation` with
+  `print()` methods; every result carries the counts and their definitions.
+- **Dependencies.** Nine imports (base packages, \CRANpkg{httr2}, \CRANpkg{jsonlite}, \CRANpkg{yaml});
+  everything heavier (\CRANpkg{bibliometrix}, \CRANpkg{ggplot2}, \CRANpkg{igraph}, \CRANpkg{openxlsx},
+  \CRANpkg{PRISMA2020}, \CRANpkg{xml2}) is suggested and used only when installed.
+- **Testing.** Unit tests compare output values with hand-computed results; API calls are tested with
+  mocked HTTP responses (`httr2::local_mocked_responses()`), so `R CMD check` needs no network.
+
+# A formal model of the workflow
+
+This section states the operations that \pkg{sysrevR} performs, so that a reader can verify a
+reported count without running the package. Notation: $|S|$ is the size of a set, $\mathbb 1[\cdot]$
+the indicator function.
+
+## Search design and query translation
+
+A design consists of a set of databases $\mathcal D$, a period $[t_0, t_1]$, a set of document types
+$T$ and a set of searches $\mathcal Q = \mathcal B \cup \mathcal X$, split into *block* searches
+$\mathcal B$, whose union defines the corpus, and *intersection* searches $\mathcal X$, which are
+screened and counted separately. A search $b$ holds one or more core strings $q_{b1}, \dots,
+q_{bm_b}$ written in a common boolean grammar (terms, quoted phrases, `AND`, `OR`, `NOT`,
+parentheses).
+
+For each database $d$ the package applies a translation
+$$
+\tau_d(q) \;=\; \phi_d(q) \;\wedge\; \delta_d(T) \;\wedge\; \pi_d(t_0, t_1),
+$$
+where $\phi_d$ wraps the core string in the field of the database (title–abstract in OpenAlex,
+`TS=` in Web of Science, `TITLE-ABS-KEY` in Scopus, `[tiab]` on every term in PubMed), $\delta_d$ maps
+the generic types $T$ to the codes of $d$ (types without an equivalent are dropped), and $\pi_d$
+restricts the period with the date filter that $d$ offers. The core string itself is not altered,
+so a reported string is identical across databases up to $\phi_d$, $\delta_d$ and $\pi_d$. Let
+$R_d(q) $ denote the set of records that database $d$ returns for $\tau_d(q)$; the number of hits of
+search $b$ in $d$ is $h_{db} = \sum_{j} |R_d(q_{bj})|$.
+
+[TODO: one table with $\phi_d$, $\delta_d$, $\pi_d$ for the four databases, generated from
+`sr_translate()`; note that Scopus filters by publication year only.]
+
+## Normalisation
+
+Two maps are used to compare records across databases. For a title $x$,
+$$
+\nu(x) = \text{collapse}\big(\text{lower}(\text{ascii}(x))\ \text{with every non-alphanumeric character replaced by a space}\big),
+\qquad \kappa(x) = \text{prefix}_{200}\big(\nu(x)\big),
+$$
+where `ascii` transliterates accented characters and `collapse` trims and reduces runs of spaces to
+one. DOIs are normalised by lower-casing and removing resolver prefixes (`https://doi.org/`,
+`doi:`). The similarity of two titles is the normalised Levenshtein similarity [@levenshtein1966binary]
+$$
+s(x, y) \;=\; 1 - \frac{\operatorname{lev}\big(\nu(x), \nu(y)\big)}{\max\big(|\nu(x)|, |\nu(y)|\big)} \in [0, 1],
+$$
+which equals one only for identical normalised titles.
+
+## De-duplication as connected components
+
+Let $V_d$ be the distinct records of database $d$ after collapsing repeated identifiers (a record
+returned by several searches of $d$ appears once and carries the union of its searches), and
+$V = \bigcup_d V_d$. Each $v \in V$ has a normalised DOI $o_v$ (possibly missing), a title key
+$\kappa_v$ and a publication year $y_v$. Define the undirected graph $G = (V, E_{\mathrm{doi}} \cup
+E_{\mathrm{ti}})$ with
+$$
+E_{\mathrm{doi}} = \{\{u, v\} : o_u = o_v \neq \varnothing\},
+$$
+$$
+E_{\mathrm{ti}} = \{\{u, v\} : \kappa_u = \kappa_v,\ |\kappa_u| \ge \ell,\ (o_u = \varnothing \vee o_v = \varnothing),\ |y_u - y_v| \le \Delta\},
+$$
+with defaults $\ell = 20$ characters and $\Delta = 1$ year (fields `merge$title_min_chars` and
+`merge$year_tolerance`). The merged records are the connected components of $G$.
+
+**Proposition 1 (order invariance).** The partition of $V$ into merged records depends only on
+$(o_v, \kappa_v, y_v)_{v \in V}$, $\ell$ and $\Delta$, not on the order of the databases, searches or
+records.
+
+*Proof.* $E_{\mathrm{doi}}$ and $E_{\mathrm{ti}}$ are defined by symmetric predicates on pairs, so
+$G$ is determined by the attributes and the two parameters. The connected components of a graph do
+not depend on the order in which its edges are processed, and the union–find structure used by the
+package returns exactly these components for any processing order [@galler1964improved;
+@tarjan1975efficiency]. $\square$
+
+The components are computed with union–find (path compression and union by smaller index), in
+$O\big((|V| + |E|)\,\alpha(|V|)\big)$ time, where $\alpha$ is the inverse Ackermann function
+[@tarjan1975efficiency]. Title edges are only formed inside buckets of equal $\kappa$, so the
+quadratic pair scan is over bucket sizes, which are small in practice.
+
+**Remark (transitivity).** Because components are transitive closures, two records with different
+DOIs can fall in one component through a third record that has no DOI and the same title key. The
+rule that a title edge needs at least one missing DOI makes this rare; [TODO: report the number of
+such components in the case study, and add a diagnostic to `sr_merge()` that lists them].
+
+## Linking to a common metadata source
+
+Each component $g$ is linked to at most one OpenAlex work $w(g)$ [@priem2022openalex] by the first
+rule that applies: (a) an OpenAlex record in $g$; (b) a DOI of $g$ found in OpenAlex; (c) when no
+record of $g$ has a DOI, an OpenAlex title search whose best candidate $c$ satisfies
+$s(x_g, x_c) \ge \theta$ and $|y_g - y_c| \le \Delta$, with $\theta = 0.95$
+(`merge$enrich_title_similarity`). Components linked to the same work are merged, so the final
+partition is a coarsening of the components of $G$. A merged record with a work is *retrieved*; one
+without a work is *not retrieved* and is excluded from the analysed corpus, because references and
+citation counts are measured in one source. Look-ups are cached, so that a rerun reproduces the
+linkage without network access.
+
+## Flow accounting
+
+Let $h_d = \sum_{b \in \mathcal B} h_{db}$ be the block hits of database $d$, $u_d = |V_d|$ the
+distinct records of $d$, $r$ the number of extra identifiers that the linkage reveals inside one
+database (two identifiers of the same work in $d$), and $N$ the number of merged records. The package
+reports
+$$
+D_{\mathrm{within}} = \sum_d h_d - \sum_d u_d + r, \qquad
+D_{\mathrm{across}} = \sum_d u_d - N - r .
+$$
+
+**Proposition 2 (flow identities).** The block counts satisfy
+$$
+D_{\mathrm{within}} + D_{\mathrm{across}} = \sum_d h_d - N,
+\qquad
+N = N_{\mathrm{retrieved}} + N_{\mathrm{not\,retrieved}},
+$$
+and for the intersection searches, with $U_{\mathcal X}$ unique records screened,
+$$
+U_{\mathcal X} = I + E, \qquad E = E_{\mathrm{inc}} + E_{\mathrm{exc}},
+$$
+where $I$ is the number of records kept and $E_{\mathrm{inc}}$, $E_{\mathrm{exc}}$ are the exclusions
+for the two reasons defined below.
+
+*Proof.* The first identity follows by adding the two definitions; $r$ cancels. The second holds
+because every merged record either has a linked work or not. The last two hold because the record
+decision $D(\cdot)$ below takes values in $\{0, 1\}$ and every excluded record receives exactly one
+of the two reasons. $\square$
+
+These identities are what a reader of a PRISMA 2020 diagram needs to check that the boxes add up;
+the package returns each count with its definition (`m$flow`) and writes them as LaTeX macros, so
+that no count in a manuscript is typed by hand.
+
+## Screening rule and recorded decisions
+
+Intersection records are screened on their titles. A declared rule is a pair of Perl regular
+expressions $(P_{\mathrm{inc}}, P_{\mathrm{exc}})$, matched case-insensitively; for a title $x$,
+$$
+\rho(x) = \mathbb 1[x \in L(P_{\mathrm{inc}})] \cdot \big(1 - \mathbb 1[x \in L(P_{\mathrm{exc}})]\big),
+$$
+where $L(P)$ is the set of strings that contain a match of $P$ (an absent $P_{\mathrm{inc}}$ matches
+every title, an absent $P_{\mathrm{exc}}$ none). A record $i$ returned by the intersection searches
+$Q_i \subseteq \mathcal X$ receives, for each $q \in Q_i$, the decision
+$$
+d(i, q) = \begin{cases} o(i, q) & \text{if a hand decision } o(i, q) \in \{0, 1\} \text{ is recorded},\\
+\rho(x_i) & \text{otherwise,}\end{cases}
+\qquad
+D(i) = \max_{q \in Q_i} d(i, q),
+$$
+so a record is kept when it is relevant to at least one of the searches that found it. Hand decisions
+live in a separate file with the source of each decision (author or assistant), which keeps the
+declared rule and the human reading apart, as PRISMA 2020 item 8 requires.
+
+[TODO before submission: define the exclusion reason of a record that the rule keeps but a hand
+decision excludes; the current version labels it with the inclusion reason (fix planned for 1.1.1).]
+
+## Agreement between reviewers
+
+When two reviewers read the same records, \pkg{sysrevR} reports the observed agreement $p_o$ and
+Cohen's kappa [@cohen1960coefficient],
+$$
+\hat\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad p_e = \sum_{c \in \{0, 1\}} p_{1c}\, p_{2c},
+$$
+where $p_{kc}$ is the share of records that reviewer $k$ assigns to class $c$, computed on the
+records both reviewers decided. [TODO: add the large-sample standard error and the conventional
+reading of @landis1977measurement as optional output.]
+
+## Bibliometric descriptors
+
+Let $\mathcal C$ be the analysed corpus, $B(i) \subseteq \mathcal B$ the blocks that returned record
+$i$, and $\mathrm{ref}(i) \subseteq \mathcal C$ the references of $i$ that are themselves in the corpus
+(OpenAlex identifiers). The package reports:
+
+- the citation flow between blocks,
+  $F_{ab} = \sum_{i \in \mathcal C} \sum_{j \in \mathrm{ref}(i)} \mathbb 1[a \in B(i)]\,\mathbb 1[b \in B(j)]$,
+  and the within-block share $\sum_a F_{aa} / \sum_{a, b} F_{ab}$ (a record in several blocks
+  contributes to every pair of its blocks);
+- the bridge share $\beta_{ab}$, the percentage of records of block $a$ that cite at least one record of
+  block $b$;
+- the Jaccard overlap of the reference lists of two blocks, $J_{ab} = |R_a \cap R_b| / |R_a \cup R_b|$,
+  with $R_a = \bigcup_{i: a \in B(i)} \mathrm{ref}^{*}(i)$ the set of all references (in or out of the
+  corpus) of block $a$;
+- for user-declared patterns $p_k$, the share of a block's records whose title, abstract or keywords
+  match $p_k$.
+
+## Coverage of the field by a manuscript
+
+Let $\mathcal M$ be the works a manuscript cites, matched to the corpus by DOI, OpenAlex identifier
+or, for works without DOI, a title similarity $s \ge 0.90$. For the $k$ most cited works $T_k$ of the
+corpus, the coverage is $|T_k \cap \mathcal M| / k$; the same measure is computed for the works the
+corpus itself cites most, for the leading works of each block and for the included intersection
+records. Uncited works are prompts for the authors, not errors.
+
+## Co-citation clusters
+
+Let $A \in \{0, 1\}^{|\mathcal C| \times n}$ indicate whether corpus record $i$ cites work $j$, for the
+$n$ works the corpus cites most. The co-citation matrix is $C = A^{\top} A$ [@small1973cocitation];
+off-diagonal entries below a threshold $m$ are set to zero. Clusters are the communities that the
+Louvain method finds by maximising the modularity
+$$
+Q = \frac{1}{2W} \sum_{j, l} \Big(C_{jl} - \frac{k_j k_l}{2W}\Big)\, \mathbb 1[c_j = c_l],
+\qquad k_j = \sum_l C_{jl},\ W = \tfrac12 \sum_{j,l} C_{jl},
+$$
+[@blondel2008fast; @newman2006modularity], run with a fixed seed; without \CRANpkg{igraph} the
+connected components of the thresholded graph are used.
+
+## Resumable retrieval
+
+Each pair (database, query) is a state $\sigma = (q, \text{position}, \text{records}, \text{done})$,
+saved after every page. A run starts from the saved state, requests pages until the reported total
+is reached or a page is empty, and stops cleanly when a quota is exhausted.
+
+**Proposition 3 (resumption).** If the database returns the same ordered result list for $\tau_d(q)$
+during the download, the records obtained by a download interrupted any number of times and resumed
+equal those of an uninterrupted download.
+
+*Proof.* The state after page $k$ holds exactly the first $k$ pages and the position of page $k+1$;
+resuming requests page $k+1$ onward. By induction on the number of interruptions, the concatenated
+pages are the pages of the ordered list. $\square$
+
+The assumption is checked rather than trusted: the package refuses to resume when the core string of
+the design differs from the saved one, records the date of every download, and keeps the earlier round
+when a search is updated (`sr_update()`).
+
+# Typical workflow
+
+[TODO, about 3 pages; all chunks run offline.]
+
+```{r workflow-config}
+f <- sr_example()            # example project with cached downloads; no key needed
+cfg <- sr_config(f)
+cfg
+sr_translate(cfg$searches$query[1], "scopus", cfg)
+```
+
+```{r workflow-merge}
+m <- sr_merge(cfg)
+k <- setNames(m$flow$n, m$flow$key)
+# Proposition 2, checked on the example
+c(identity_1 = k[["dup_within"]] + k[["dup_across"]] == k[["hits_blocks"]] - k[["union"]],
+  identity_2 = k[["union"]] == k[["retrieved"]] + k[["not_retrieved"]])
+```
+
+```{r workflow-screen}
+s <- sr_screen(m, cfg)
+pc <- sr_prisma(m, cfg, s, draw = FALSE)
+pc[pc$key %in% c("hits_blocks", "dup_within", "dup_across", "union", "corpus",
+                 "screened_x", "included_x"), c("key", "n")]
+```
+
+[TODO: `sr_screen_sheet()` → `sr_screen_agreement()` → `sr_screen_apply()`; `sr_checklist()`;
+`sr_latex()`; `sr_audit()` and `sr_cite_sheet()`.]
+
+# Case study: a three-database search
+
+[TODO, about 3 pages.] The search behind the bibliometric positioning of a study of
+prospect-theory preferences, investor sentiment and reinforcement learning: four block searches and
+four intersection searches in OpenAlex, Web of Science and Scopus; 10,178 block hits, 4,154 duplicates,
+6,024 unique records, 185 not retrieved, 5,839 analysed; 1,110 intersection hits, 785 screened.
+
+Points to show: the flow table with its identities; coverage by database (records in one, two or
+three databases); the screening worksheet with recorded decisions; resumption across quota limits;
+run time. Raw Web of Science and Scopus records cannot be redistributed, so the case study is
+reported through counts and the scripts that produce them; the reproducible part of the paper uses
+the offline example and an OpenAlex-only run.
+
+# Performance and limitations
+
+[TODO, about 1 page.] Time of each step as a function of the number of records (merge, linkage,
+screening), memory, and the cost of title look-ups; limits: Scopus period filter by year only,
+interfaces without API enter through `imports:`, title-only screening, the transitivity remark,
+dependence on the coverage and the metadata quality of OpenAlex.
+
+# Summary
+
+[TODO, about half a page.]
+
+# Acknowledgements
+
+[TODO.]

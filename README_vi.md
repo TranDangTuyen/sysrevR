@@ -1,4 +1,4 @@
-# sysrevR 1.3.0 (tiếng Việt)
+# sysrevR 1.3.1 (tiếng Việt)
 
 *English: [README.md](README.md).*
 
@@ -142,12 +142,14 @@ source(system.file("validation", "tai_lap_paper8_v03.R", package = "sysrevR"))
 
 * v0.1 — cấu hình yml, khoá, tìm 3 nguồn, gộp, sàng lọc, PRISMA, báo cáo ngắn. **Xong (45/45 khớp paper8).**
 * v0.2 — `sr_biblio()` (bibliometrix), `sr_figures()` F01–F11, `sr_latex()` macro + bảng. **Xong (46/46 khớp Phần D paper8).**
-* v1.2 — `sr_biblio_report()`: báo cáo mẫu bibliometrix (Aria & Cuccurullo 2022), sáu mục, bộ hình 1a–6c cho toàn corpus (`"all"`), các bản ghi giao đã giữ (`"kept"`) và từng khối (`"blocks"`); kết quả ở `biblio/report/<corpus>/`.
+* v1.2 — `sr_biblio_report()`: báo cáo mẫu bibliometrix (Aria và Cuccurullo, 2017), sáu mục, bộ hình 1a–6c cho toàn corpus (`"all"`), các bản ghi giao đã giữ (`"kept"`) và từng khối (`"blocks"`); kết quả ở `biblio/report/<corpus>/`.
 * v0.2.1 — câu thông báo tiếng Việt chuyển ra `inst/i18n/vi.json`; mã R chỉ còn ký tự ASCII (yêu cầu của CRAN). **Xong.**
 * v0.3 — phiếu đọc tiêu đề cho tác giả + kappa Cohen, `sr_audit()` (A1–A13), `sr_coverage()`, `sr_checklist()` (PRISMA 2020), `sr_example()`, vignette. **Xong (R CMD check 0 lỗi/0 note; 20/20 khớp Phần A paper8).**
 * v0.4 — bản thảo .docx (Zotero/Mendeley/EndNote + gõ tay), `sr_cocitation()` (C3), `sr_update()` (cập nhật định kỳ), vignette tiếng Việt. **Xong (test 207/207; R CMD check --as-cran không lỗi, không cảnh báo).**
 * v1.1 — `sr_cite_sheet()` (phiếu chọn tài liệu nên trích thêm, .xlsx có ô chọn) và `sr_cite_apply()` (mục BibTeX cho các tài liệu được chọn). Chỉ đưa lên GitHub.
 * v1.0 — PubMed, `sr_import()`/`sr_export()`, test HTTP giả lập cho 4 nguồn, README tiếng Anh, pkgdown, CONTRIBUTING, codemeta, bản thảo bài JOSS. Nộp CRAN sau khi 0.2.1 được nhận.
+* v1.3 — tổng quan hệ thống đầy đủ: `sr_screen_blind()`/`sr_screen_collect()` (sàng lọc mù hai người đọc, kappa), `sr_fulltext_sheet()`/`sr_fulltext_apply()` (toàn văn, mẫu kiểm), `sr_extract_sheet()`/`sr_extract_collect()` (trích xuất, đánh giá chất lượng), `sr_snowball()` (tìm theo trích dẫn), `sr_prisma_review()` (luồng PRISMA của tổng quan); mục `review:` trong `sysrev.yml`. Chỉ đưa lên GitHub.
+* v1.3.1 — hoàn thiện hướng dẫn `vignette("sysrevR")` và `vignette("sysrev-yml")` (cả bản tiếng Việt) cho tổng quan đầy đủ; tiêu đề và `citation("sysrevR")` theo phạm vi mới; thêm `CITATION.cff`.
 
 ---
 

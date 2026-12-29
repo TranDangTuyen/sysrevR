@@ -1,4 +1,4 @@
-# sysrevR <img src="https://img.shields.io/badge/version-1.3.0-blue" alt="version 1.3.0"/>
+# sysrevR <img src="https://img.shields.io/badge/version-1.3.1-blue" alt="version 1.3.1"/>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/TranDangTuyen/sysrevR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/TranDangTuyen/sysrevR/actions/workflows/R-CMD-check.yaml)
@@ -20,6 +20,9 @@ diagram. *Phiên bản tiếng Việt: [README_vi.md](README_vi.md).*
 - **Describe the field** with the standard bibliometrix report (figures 1a-6c: production, citations,
   co-citation, historiograph, keywords, thematic map, collaboration) for the whole corpus, the kept
   records and each search block -- new in 1.2.0, `sr_biblio_report()`.
+- **Run a full systematic review** on the records found -- new in 1.3.0: blinded title/abstract screening
+  by two reviewers (Cohen's kappa, calibration), full-text assessment with a check sample, data extraction
+  and appraisal declared in `sysrev.yml`, citation searching in OpenAlex, and the PRISMA 2020 flow of the review.
 - **Check a manuscript** (LaTeX or Word): thirteen citation checks, coverage of the most cited works of
   the field, co-citation clusters.
 - **Update** the searches months later with the same design, and **export** record sets to Zotero,
@@ -27,7 +30,7 @@ diagram. *Phiên bản tiếng Việt: [README_vi.md](README_vi.md).*
 
 Authors: Phan Dinh Khoi ([ORCID](https://orcid.org/0000-0001-9097-1043)) and Tran Dang Tuyen
 (maintainer, [ORCID](https://orcid.org/0009-0000-1493-067X)), Can Tho University. Cite with
-`citation("sysrevR")`.
+`citation("sysrevR")`. Documentation site: <https://trandangtuyen.github.io/sysrevR/>.
 
 ## Installation
 
